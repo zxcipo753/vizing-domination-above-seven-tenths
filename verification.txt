@@ -1,0 +1,8 @@
+[PASS] Pillar 1: Algebraic preliminaries (theta=7/12, p_max bounds, disjoint-copy padding)
+[PASS] Pillar 1B: Exact rational verification of solver-free Theorem 2 (2/3 + 29/200 and 137/200)
+[PASS] Pillar 2 (cert_vizing_1401_2000.json): d=1401/2000 (0.7005), p_max=251/500, bytes=45496, sha256=eeba738401005170, farkas_leaves=97, pruned_leaves=25, max_depth=17, max_y=982185, exact_area=63001/250000, pt_checks=485
+[PASS] Pillar 3 (Uyar zenodo:24852112 refutation at p=q=7/50): covered by leaf [251/2000,251/1600]x[251/2000,251/1600] (nnz=39), direct L_0(7/50)=161/310 (0.519355)
+[PASS] Pillar 2 (cert_vizing_7_10.json): d=7/10 (0.7000), p_max=1/2, bytes=20431, sha256=9e7456d0935bc6f3, farkas_leaves=46, pruned_leaves=8, max_depth=13, max_y=7677169, exact_area=1/4, pt_checks=230
+[PASS] Pillar 4 (Finite-graph adversarial stress test): instances=630, exact_constraint_checks=57042, L2_checks=1260, vars_exercised_nonzero=60/60, edge_coverage={'p_eq_1': 448, 'p_lt_1': 182, 's_zero': 360, 'delta_zero': 580, 'delta_pos': 310, 'padded': 315}
+[PASS] Pillar 5 (AST audit): 0 ast.Assert nodes in verify_vizing_1401_2000.py and generate_cert_vizing.py
+ALL VERIFICATION PILLARS PASSED (100% EXACT FRACTION REPLAY, ZERO ERRORS).

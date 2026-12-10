@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+.verify_*/
+*.aux
+*.log
+*.out
+*.xdv
+/vizing-domination-above-seven-tenths-v*.tar.gz
+/SHA256SUMS.txt
