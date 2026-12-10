@@ -230,10 +230,10 @@ def build_mccormick_box_lp(d, p0, p1, q0, q1, return_meta=False):
     # Occupancy, unreserved-points, and projection bounds
     add_le({MPB: F1, MPW: Fraction(2), etaH: -p1, kHP: Fm1, lHP: Fm1, VP: Fm1, VW: F1}, F0)
     add_le({MBP: F1, MWP: Fraction(2), etaG: -q1, kGP: Fm1, lGP: Fm1, VQ: Fm1, VW: F1}, F0)
-    add_le({MPW: Fm1, MBW: Fm1, eH: Fm1, VP: F1, VW: F1}, F0)
-    add_le({MPW: Fm1, MBW: Fm1, MPB: Fm1, MBB: Fm1, VP: F1, VW: F1}, F0)
-    add_le({MWP: Fm1, MWB: Fm1, eG: Fm1, VQ: F1, VW: F1}, F0)
-    add_le({MWP: Fm1, MWB: Fm1, MBP: Fm1, MBB: Fm1, VQ: F1, VW: F1}, F0)
+    add_le({MPW: Fm1, MBW: Fm1, eH: Fm1, VP: F1, VW: Fm1}, F0)
+    add_le({MPW: Fm1, MBW: Fm1, MPB: Fm1, MBB: Fm1, VP: F1, VW: Fm1}, F0)
+    add_le({MWP: Fm1, MWB: Fm1, eG: Fm1, VQ: F1, VW: Fm1}, F0)
+    add_le({MWP: Fm1, MWB: Fm1, MBP: Fm1, MBB: Fm1, VQ: F1, VW: Fm1}, F0)
 
     # Leftover-leftover (W_G x W_H) covering bounds (r = 1, 2, 3)
     add_le({MBW: Fraction(-2), MWB: Fm1, MWW: Fraction(-3), lHB: Fraction(2), lHW: Fraction(2), kHW: F1, etaH: (2 - 3 * p1), etaG: 2 * (1 - q1), VP: Fraction(-3), VQ: Fraction(-2), VW: Fraction(3)}, Fraction(-2))
@@ -278,7 +278,21 @@ def verify_preliminaries():
             require(fp >= d, f"Boundary bound failed for d={d}, p_max={p_max}: f={fp}")
         # Verify disjoint-copy padding fits inside V(vG □ H) since u/v < 1 => u*k*l < v*k*l <= |V(vG □ H)|
         require(d.numerator < d.denominator, "d must be < 1 for disjoint-copy padding")
-    print("[PASS] Pillar 1: Algebraic preliminaries (theta=7/12, p_max bounds, disjoint-copy padding)")
+
+    # Verify exact row-by-row identity between box builder (at degenerate point) and point builder!
+    d_chk, p_chk, q_chk = Fraction(1401, 2000), Fraction(1, 4), Fraction(1, 5)
+    box_rows = build_mccormick_box_lp(d_chk, p_chk, p_chk, q_chk, q_chk)
+    pt_rows, _, _ = build_point_lp_general_d(d_chk, p_chk, q_chk)
+    pt_expanded = []
+    for _, kind, coeffs, rhs in pt_rows:
+        pt_expanded.append((coeffs, rhs))
+        if kind == "==":
+            pt_expanded.append(({k: -v for k, v in coeffs.items()}, -rhs))
+    # First 11 rows of box_rows are box/band/McCormick; remaining rows must match pt_expanded identically!
+    require(len(box_rows) - 11 == len(pt_expanded), f"Row count drift: {len(box_rows)-11} vs {len(pt_expanded)}")
+    for idx, (br, pr) in enumerate(zip(box_rows[11:], pt_expanded)):
+        require(br == pr, f"Box-vs-point LP drift at non-box row {idx}: {br} != {pr}")
+    print("[PASS] Pillar 1: Algebraic preliminaries (theta=7/12, p_max bounds, disjoint-copy padding, box==point parity)")
 
 
 def verify_elementary_theorem2():
@@ -968,6 +982,41 @@ def verify_finite_graphs():
                     else:
                         require(lhs <= rhs, f"LE {rname} violated on {gname}x{hname}: {lhs} > {rhs}")
                 instances += 1
+
+    # Explicit adversarial check on C4 □ C4 with D = {(0,0),(0,2),(2,1),(2,3)} (tight on projection/unreserved rows)
+    c4_adj = cycle(4)
+    c4_PG = [0]
+    D_c4 = {(0, 0), (0, 2), (2, 1), (2, 3)}
+    H_c4 = compute_dir_quantities(4, c4_adj, 2, c4_PG, 4, c4_adj, 2, c4_PG, D_c4)
+    G_c4 = compute_dir_quantities(4, c4_adj, 2, c4_PG, 4, c4_adj, 2, c4_PG, {(h, g) for g, h in D_c4})
+    vec_c4 = [Fraction(0)] * NV
+    for idx, nm in enumerate(["e", "j", "k", "l", "d", "eta", "z", "xi"]):
+        vec_c4[idx] = H_c4[nm]
+        vec_c4[8 + idx] = G_c4[nm]
+    c4_cls = [{0}, {1, 3}, {2}]
+    for idx, (Gs, Hs) in enumerate([(a, b) for a in c4_cls for b in c4_cls]):
+        vec_c4[16 + idx] = Fraction(sum(1 for g, h in D_c4 if g in Gs and h in Hs), 4)
+    vec_c4[25], vec_c4[26], vec_c4[27] = H_c4["kP"], H_c4["kB"], H_c4["kW"]
+    vec_c4[28], vec_c4[29], vec_c4[30] = G_c4["kP"], G_c4["kB"], G_c4["kW"]
+    vec_c4[31], vec_c4[32], vec_c4[33] = H_c4["lP"], H_c4["lB"], H_c4["lW"]
+    vec_c4[34], vec_c4[35], vec_c4[36] = G_c4["lP"], G_c4["lB"], G_c4["lW"]
+    vec_c4[37], vec_c4[38], vec_c4[39] = H_c4["TP"], H_c4["TB"], H_c4["TW"]
+    vec_c4[40], vec_c4[41], vec_c4[42] = H_c4["IP"], H_c4["IB"], H_c4["IW"]
+    vec_c4[43], vec_c4[44], vec_c4[45] = G_c4["TP"], G_c4["TB"], G_c4["TW"]
+    vec_c4[46], vec_c4[47], vec_c4[48] = G_c4["IP"], G_c4["IB"], G_c4["IW"]
+    vec_c4[49], vec_c4[50], vec_c4[51] = H_c4["ej0"], H_c4["ej1"], H_c4["Iy"]
+    vec_c4[52], vec_c4[53], vec_c4[54] = G_c4["ej0"], G_c4["ej1"], G_c4["Iy"]
+    vec_c4[55], vec_c4[56] = H_c4["mu"], G_c4["mu"]
+    vec_c4[57], vec_c4[58], vec_c4[59] = Fraction(1, 2), Fraction(1, 2), Fraction(1, 4)
+    rows_c4, _, _ = build_point_lp_general_d(Fraction(1), Fraction(1, 2), Fraction(1, 2))
+    for rname, kind, coeffs, rhs in rows_c4:
+        lhs = sum(c * vec_c4[idx] for idx, c in coeffs.items())
+        checks += 1
+        if kind == "==":
+            require(lhs == rhs, f"EQ {rname} violated on explicit C4xC4 witness: {lhs} != {rhs}")
+        else:
+            require(lhs <= rhs, f"LE {rname} violated on explicit C4xC4 witness: {lhs} > {rhs}")
+    instances += 1
 
     nz_count = sum(1 for x in nonzero_vars if x)
     require(nz_count == NV, f"Only {nz_count}/{NV} variables exercised nonzero")

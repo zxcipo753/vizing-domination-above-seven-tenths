@@ -3,9 +3,9 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-11",
-  "version": "1.0.0",
-  "doi": "10.5281/zenodo.25072916",
-  "description": "<p>For any finite nonempty graph <i>G</i>, let γ(<i>G</i>) denote its domination number and ρ(<i>G</i>) its 2-packing number. We prove that γ(<i>G</i> □ <i>H</i>) > (1401/2000) γ(<i>G</i>)γ(<i>H</i>) = 0.7005 γ(<i>G</i>)γ(<i>H</i>) for all finite nonempty graphs <i>G</i> and <i>H</i>, strictly surpassing the 7/10 threshold for Vizing's conjecture. We also give a short, solver-free elementary proof of the companion bounds γ(<i>G</i> □ <i>H</i>) ≥ (2/3) γ(<i>G</i>)γ(<i>H</i>) + (29/200) ρ(<i>G</i>)ρ(<i>H</i>) and γ(<i>G</i> □ <i>H</i>) > (137/200) γ(<i>G</i>)γ(<i>H</i>).</p><p>Our argument avoids histogram binning and multi-layer decompositions altogether, combining a negatively correlated θ-random subset lemma on 2-limited sets (θ = 1/2 and θ = 7/12), two-sided center-cross surplus and 2×2 triple-deletion caps on maximum packing blocks, a clean-row excess split with a Δ-free row-weight bound, leftover–leftover covering inequalities on <i>W</i><sub><i>G</i></sub> × <i>W</i><sub><i>H</i></sub>, and an exact rational McCormick relaxation closed by a 97-leaf binary-tree Farkas certificate (45,496 bytes).</p>",
+  "version": "1.1.0",
+  "doi": "10.5281/zenodo.25073823",
+  "description": "<p>For any finite nonempty graph <i>G</i>, let γ(<i>G</i>) denote its domination number and ρ(<i>G</i>) its 2-packing number. We prove that γ(<i>G</i> □ <i>H</i>) > (1401/2000) γ(<i>G</i>)γ(<i>H</i>) = 0.7005 γ(<i>G</i>)γ(<i>H</i>) for all finite nonempty graphs <i>G</i> and <i>H</i>, strictly surpassing the 7/10 threshold for Vizing's conjecture. We also give a short, solver-free elementary proof of the companion bounds γ(<i>G</i> □ <i>H</i>) ≥ (2/3) γ(<i>G</i>)γ(<i>H</i>) + (29/200) ρ(<i>G</i>)ρ(<i>H</i>) and γ(<i>G</i> □ <i>H</i>) > (137/200) γ(<i>G</i>)γ(<i>H</i>).</p><p>Our argument avoids histogram binning and multi-layer decompositions altogether, combining a negatively correlated θ-random subset lemma on 2-limited sets (θ = 1/2 and θ = 7/12), two-sided center-cross surplus and 2×2 triple-deletion caps on maximum packing blocks, a clean-row excess split with a Δ-free row-weight bound, leftover–leftover covering inequalities on <i>W</i><sub><i>G</i></sub> × <i>W</i><sub><i>H</i></sub>, and an exact rational McCormick relaxation closed by a 97-leaf binary-tree Farkas certificate (45,496 bytes). This revision refines the exposition throughout with explicit coordinate-and-row correspondence tables, sharpens the parameter-range discussion for correlated sampling and the <i>p</i> = <i>q</i> = 7/50 obstruction, and aligns four lifted projection signs with the exact graph inequalities.</p>",
   "creators": [
     {
       "name": "Wu, Peiwei",
@@ -27,7 +27,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/vizing-domination-above-seven-tenths/tree/v1.0.0",
+      "identifier": "https://github.com/zxcipo753/vizing-domination-above-seven-tenths/tree/v1.1.0",
       "scheme": "url",
       "relation": "isSupplementTo",
       "resource_type": "software"

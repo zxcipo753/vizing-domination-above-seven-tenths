@@ -2,7 +2,7 @@
 
 **Authors:** Peiwei Wu (ORCID: `0009-0008-3096-1669`) and Qian Peng (corresponding author, `qianpeng@student.unimelb.edu.au`, ORCID: `0009-0009-2486-2485`)
 
-**Preprint (Zenodo):** [10.5281/zenodo.25072916](https://doi.org/10.5281/zenodo.25072916) (concept DOI: [10.5281/zenodo.25072915](https://doi.org/10.5281/zenodo.25072915))
+**Preprint (Zenodo):** [10.5281/zenodo.25073823](https://doi.org/10.5281/zenodo.25073823) (concept DOI: [10.5281/zenodo.25072915](https://doi.org/10.5281/zenodo.25072915))
 
 ## Main results
 
@@ -22,7 +22,7 @@ The proof avoids histogram binning and multi-layer decompositions altogether, co
 
 ## Repository contents
 
-- `vizing_domination_above_seven_tenths.pdf` — compiled preprint (19 pages).
+- `vizing_domination_above_seven_tenths.pdf` — compiled preprint (21 pages).
 - `vizing_domination_above_seven_tenths.tex` — LaTeX source (builds cleanly with `tectonic`).
 - `verify_vizing_1401_2000.py` — standalone, zero-dependency Python standard-library verifier (`fractions.Fraction` only; zero floating-point arithmetic, zero LP solvers, zero `assert` statements).
 - `cert_vizing_1401_2000.json` — $97$-leaf exact rational binary-tree Farkas certificate for $d = 1401/2000$ ($45{,}496$ bytes).
@@ -40,9 +40,9 @@ python3 -W error -O verify_vizing_1401_2000.py
 ```
 
 Both invocations produce byte-identical output and exit with code `0`, independently replaying:
-- all exact rational preliminaries and Theorem 1.2 bounds (`29/200` and `137/200`),
+- all exact rational preliminaries, box-versus-point row-identity parity, and Theorem 1.2 bounds (`29/200` and `137/200`),
 - exact binary-tree structural induction and `Fraction` Farkas verification for every leaf of `cert_vizing_1401_2000.json` and `cert_vizing_7_10.json`,
-- adversarial finite-graph checks across 630 Cartesian product instances (57,042 exact constraint checks, 1,260 exact $2$-limited checks, 60/60 variables exercised strictly positive, zero violations), and
+- adversarial finite-graph checks across 631 Cartesian product instances (57,144 exact constraint checks, 1,262 exact $2$-limited checks, 60/60 variables exercised strictly positive, including the tight $C_4 \square C_4$ witness $D = \{(0,0),(0,2),(2,1),(2,3)\}$, zero violations), and
 - an AST audit confirming zero `assert` statements across both Python scripts.
 
 ## Author contributions and use of AI

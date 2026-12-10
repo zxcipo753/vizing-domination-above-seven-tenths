@@ -2,10 +2,17 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
+\usepackage{array,booktabs,tabularx}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A domination bound above 7/10 for Cartesian products of graphs},
+  pdfauthor={Peiwei Wu and Qian Peng}
+}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -13,752 +20,1554 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\cart}{\mathbin{\square}}
-\newcommand{\calB}{\mathcal{B}}
-\newcommand{\calL}{\mathcal{L}}
-\newcommand{\sh}{\mathrm{sh}}
-\newcommand{\adj}{\mathrm{adj}}
-\newcommand{\non}{\mathrm{non}}
-\newcommand{\iso}{\mathrm{iso}}
-\newcommand{\edge}{\mathrm{edge}}
+\newcommand{\bud}{\mathcal B}
 \newcommand{\ej}{\mathrm{ej}}
-\newcommand{\one}{\mathbf{1}}
+\newcommand{\bw}{\mathrm{bw}}
+\newcommand{\pos}[1]{\bigl(#1\bigr)_+}
+\newcommand{\maincert}{\texttt{cert\_vizing\_1401\_2000.json}}
+\newcommand{\othercert}{\texttt{cert\_vizing\_7\_10.json}}
+\newcommand{\verifier}{\texttt{verify\_vizing\_1401\_2000.py}}
 
 \title{A domination bound above $7/10$ for Cartesian products of graphs}
-
 \author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
-
 \date{December 11, 2026}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-For any finite nonempty graph $G$, let $\gamma(G)$ denote its domination number and $\rho(G)$ its $2$-packing number. Vizing's conjecture asserts that $\gamma(G \cart H) \ge \gamma(G)\gamma(H)$ for all finite graphs $G$ and $H$. Building on the Clark--Suen and Aliabadi--Krop fiber-partition framework, we prove that
-\[
-\gamma(G \cart H) > \frac{1401}{2000}\,\gamma(G)\gamma(H) = 0.7005\,\gamma(G)\gamma(H)
-\]
-for all finite nonempty graphs $G$ and $H$, crossing the $7/10$ threshold unconditionally. We also give a short, completely solver-free elementary proof of the two companion bounds
-\[
-\gamma(G \cart H) \ge \frac{2}{3}\,\gamma(G)\gamma(H) + \frac{29}{200}\,\rho(G)\rho(H)
-\qquad\text{and}\qquad
-\gamma(G \cart H) > \frac{137}{200}\,\gamma(G)\gamma(H).
-\]
-Our argument avoids histogram binning and multi-layer decompositions altogether. Its main new ingredients are: (i) a negatively correlated $\theta$-random subset lemma on $2$-limited sets ($\theta = 1/2$ and $\theta = 7/12$), which directly refutes the extremal $p = q = 7/50$ obstruction encountered by binned single-side relaxations; (ii) two-sided center-cross surplus and $2 \times 2$ triple-deletion caps on maximum packing blocks; (iii) a clean-row excess split with a $\Delta$-free row-weight bound; and (iv) leftover--leftover covering inequalities on $W_G \times W_H$. Lifting the packing ratios $(p, q, pq)$ into the linear relaxation via an exact McCormick envelope closes the entire parameter band using $60$ nonnegative variables and a $97$-leaf exact rational binary-tree Farkas certificate ($45{,}496$ bytes), replayed without floating-point arithmetic or external solvers.
+We prove that the domination number of the Cartesian product of two finite
+nonempty graphs is strictly greater than \(1401/2000\) times the product of
+their domination numbers. The proof relates the points of a dominating set
+near a packing in one factor to the cost of covering subsets of the other
+factor. A correlated sampling argument bounds the size of a \(2\)-limited
+set; a two-sided count in disjoint packing boxes then couples the resulting
+bounds in the two factors. The final infeasibility calculation has \(60\)
+nonnegative variables and an exact rational certificate with \(97\) Farkas
+leaves. Independently of this calculation, we prove the lower bound
+\(\frac23\gamma(G)\gamma(H)+\frac{29}{200}\rho(G)\rho(H)\), where \(\rho\)
+is the \(2\)-packing number, and the strict multiplicative bound
+\(\frac{137}{200}\gamma(G)\gamma(H)\).
 \end{abstract}
 
 \section{Introduction}
 
-All graphs in this paper are finite, simple, and nonempty. For a graph $G = (V(G), E(G))$ and $v \in V(G)$, let $N_G(v)$ and $N_G[v] = N_G(v) \cup \{v\}$ denote its open and closed neighborhoods. A subset $S \subseteq V(G)$ \emph{dominates} a subset $U \subseteq V(G)$ if $U \subseteq N_G[S] := \bigcup_{v \in S} N_G[v]$. The \emph{domination number} $\gamma(G)$ is the minimum size of a dominating set of $V(G)$, and $\gamma_G(U)$ denotes the minimum size of a subset of $V(G)$ dominating $U$. A subset $P \subseteq V(G)$ is a \emph{$2$-packing} (hereafter simply a \emph{packing}) if the closed neighborhoods $N_G[v]$, $v \in P$, are pairwise disjoint; the \emph{$2$-packing number} $\rho(G)$ is the maximum size of a packing in $G$. Every dominating set meets every closed neighborhood of a packing, so $1 \le \rho(G) \le \gamma(G)$.
+All graphs are finite, simple, and nonempty; they need not be connected.
+We write \(N_F[z]\) and \(N_F(z)\) for the closed and open neighborhoods
+of \(z\) in \(F\), and \(N_F[S]=\bigcup_{z\in S}N_F[z]\).
+A set \(S\) dominates \(U\) if \(U\subseteq N_F[S]\). Let
+\(\gamma_F(U)\) be the minimum cardinality of such an \(S\), with no
+restriction that \(S\subseteq U\), and put
+\(\gamma(F)=\gamma_F(V(F))\). A \emph{packing} is a set of vertices with
+pairwise disjoint closed neighborhoods; its maximum cardinality is
+\(\rho(F)\). Every dominating set meets the closed neighborhood of each
+packing vertex, so \(1\le\rho(F)\le\gamma(F)\).
 
-The \emph{Cartesian product} $G \cart H$ has vertex set $V(G) \times V(H)$, with $(g_1, h_1)$ adjacent to $(g_2, h_2)$ if either $g_1 = g_2$ and $h_1 h_2 \in E(H)$, or $h_1 = h_2$ and $g_1 g_2 \in E(G)$. In 1963 and 1968, Vizing~\cite{Vizing1963,Vizing1968} conjectured that
-\[
-\gamma(G \cart H) \ge \gamma(G)\gamma(H)
-\]
-for all graphs $G$ and $H$; see~\cite{BresarEtAl2012} for a comprehensive survey.
-
-A landmark universal lower bound was established by Clark and Suen~\cite{ClarkSuen2000}, who proved $\gamma(G \cart H) \ge \frac{1}{2}\gamma(G)\gamma(H)$. Subsequent work sharpened additive lower-order terms~\cite{SuenTarr2012,Bresar2017,Zerbib2019} without changing the leading constant $1/2$. In June 2026, Steiner~\cite{Steiner2026} achieved the first universal multiplicative improvement, obtaining $\gamma(G \cart H) \ge \frac{5+\sqrt{73}}{24}\gamma(G)\gamma(H) \approx 0.5643\,\gamma(G)\gamma(H)$. Shortly thereafter, Aliabadi and Krop~\cite{AliabadiKrop2026} raised the universal constant to $2/3$ using a three-way fiber-partition and packing framework (see also Fang~\cite{Fang2026} for split-graph realizations of the factor-parameter profiles achieving their factor-only minimum $2/3$). Most recently, Uyar~\cite{Uyar2026} proved $\gamma(G \cart H) \ge \frac{1397}{2000}\gamma(G)\gamma(H) = 0.6985\,\gamma(G)\gamma(H)$ via a $39$-bin, $5$-layer linear programming relaxation ($376{,}032$ rows and a $472$-node, $19.5$\,MB exact rational certificate), while showing that explicit primal obstructions occur inside that framework at $6999/10000$ and $7/10$ near the symmetric packing ratio $p = q = 7/50$.
-
-In this paper we break past the $7/10$ barrier unconditionally with a substantially simpler bin-free argument.
+In the Cartesian product \(G\cart H\), an edge changes one coordinate
+along an edge of its factor and leaves the other coordinate fixed.
+Vizing's conjecture~\cite{Vizing1963,Vizing1968} asserts that
+\(\gamma(G\cart H)\ge\gamma(G)\gamma(H)\); see~\cite{BresarEtAl2012}
+for a survey. Clark and Suen~\cite{ClarkSuen2000} proved the universal
+multiplicative bound \(1/2\). Subsequent improvements included additive
+terms~\cite{SuenTarr2012,Bresar2017,Zerbib2019}.
+Steiner~\cite{Steiner2026} obtained the multiplicative constant
+\((5+\sqrt{73})/24\), and Aliabadi and Krop~\cite{AliabadiKrop2026}
+obtained \(2/3\) by a partition argument using packings in the factors.
+Fang~\cite{Fang2026} studied the factor profiles at the minimum of that
+bound. Uyar~\cite{Uyar2026} proved a multiplicative bound of \(1397/2000\)
+using a binned linear relaxation and exhibited an obstruction to that
+relaxation near the symmetric packing ratio \(7/50\).
 
 \begin{theorem}\label{thm:main}
-For all finite nonempty graphs $G$ and $H$,
+For all finite nonempty graphs \(G,H\),
 \[
-\gamma(G \cart H) > \frac{1401}{2000}\,\gamma(G)\gamma(H) = 0.7005\,\gamma(G)\gamma(H).
+  \gamma(G\cart H)>
+  \frac{1401}{2000}\,\gamma(G)\gamma(H)
+  =0.7005\,\gamma(G)\gamma(H).
 \]
-In particular, $\gamma(G \cart H) > \frac{7}{10}\,\gamma(G)\gamma(H)$.
 \end{theorem}
-
-Along the way, we obtain two completely solver-free elementary inequalities.
 
 \begin{theorem}\label{thm:elementary}
-For all finite nonempty graphs $G$ and $H$,
-\[
-\gamma(G \cart H) \ge \frac{2}{3}\,\gamma(G)\gamma(H) + \frac{29}{200}\,\rho(G)\rho(H)
-\qquad\text{and}\qquad
-\gamma(G \cart H) > \frac{137}{200}\,\gamma(G)\gamma(H).
-\]
+For all finite nonempty graphs \(G,H\),
+\begin{align*}
+ \gamma(G\cart H)&\ge
+ \frac23\,\gamma(G)\gamma(H)+\frac{29}{200}\,\rho(G)\rho(H),\\
+ \gamma(G\cart H)&>\frac{137}{200}\,\gamma(G)\gamma(H).
+\end{align*}
 \end{theorem}
 
-\paragraph{Why single-side binning stalls at $7/10$, and how to bypass it.}
-In the fiber-partition approach, a dominating set $D$ of $G \cart H$ of normalized size $d = |D|/(\gamma(G)\gamma(H))$ is analyzed through maximum packings $P_G \subseteq V(G)$ and $P_H \subseteq V(H)$ of normalized sizes $p = \rho(G)/\gamma(G)$ and $q = \rho(H)/\gamma(H)$. Near $p = q = 7/50$ and $d = 7/10$, the leftover parts outside $N_H[P_H]$ can leave uncovered subsets $F_i \subseteq V(G)$ whose trimmed $2$-limited cores $S_i \subseteq F_i$ escape one-sided degree-binned bounds unless $2$-limited subsets are controlled directly by the global excess $t = 3d - 2$. Naively sampling a uniform random subset of a $2$-limited set $S$ incurs an overlap penalty on every edge of the induced subgraph $G[S]$. Because $G[S]$ has maximum degree at most $1$ (it is a disjoint union of isolated vertices and edges), correlating the sampling choices negatively on each edge eliminates adjacent overlap at inclusion probability $\theta = 1/2$ and trades it favorably against local layer slacks at $\theta = 7/12$. Combining this bound with two-sided $3 \times 3$ block coupling across $(P_G, N_G[P_G]\setminus P_G, W_G) \times (P_H, N_H[P_H]\setminus P_H, W_H)$—specifically center-cross surplus and $2 \times 2$ triple-deletion caps, a $\Delta$-free clean-row split, and leftover--leftover covering inequalities—produces a $57$-variable bin-free system that already refutes $d = 1401/2000$. Lifting $(p, q, pq)$ into the linear relaxation via an exact McCormick envelope reduces box-relaxation error from linear to quadratic in box width, allowing a $97$-leaf ($44.4$\,KB) exact rational Farkas tree to cover the entire two-dimensional parameter band.
+The distinction between factor data and product data is important here.
+A packing in \(H\) gives disjoint blocks of columns. An economical
+dominating set in the product must use many rows of a particular kind
+in those blocks: each such row dominates a whole packing neighborhood
+in \(H\), while its neighbors in \(G\) have no points in the block.
+These rows can be counted first using the partition of \(H\), and again
+using packing inequalities in \(G\). This gives the scalar inequalities
+behind Theorem~\ref{thm:elementary}, whose proof uses no linear program.
 
-\paragraph{Organization.}
-Section~\ref{sec:master} fixes notation, establishes the master partition identity, and proves the disjoint-copy padding reduction to a fixed rational slice $d = u/v$. Section~\ref{sec:clean} proves the clean-row lemma, the reserved/unreserved-point bounds, the exact band boundary $p_{\max}$, and the local $r$-group cover bounds ($r \le 5$). Section~\ref{sec:theta} proves the negatively correlated $\theta$-random subset lemma and shows how $\theta = 1/2$ directly refutes the $p = q = 7/50$ obstruction. Section~\ref{sec:elementary} gives the self-contained solver-free proof of Theorem~\ref{thm:elementary}. Section~\ref{sec:twosided} derives all remaining inequalities of the $57$-variable two-sided system. Section~\ref{sec:certificate} formulates the $60$-variable exact rational McCormick box relaxation, completes the proof of Theorem~\ref{thm:main}, and summarizes the standalone zero-dependency verification.
+For Theorem~\ref{thm:main} we retain the locations of the counted points
+relative to the packings in \emph{both} factors. Two difficulties arise.
+Removing points to control multiplicities in one direction must not obscure
+what they dominate in the other; and the uncovered subsets in a partition
+need not be packings, even after the most useful deletions. We address the
+first difficulty by charging two deletion lists to the original dominating
+set, and the second by sampling from sets that meet each closed neighborhood
+in at most two vertices. The remaining numerical assertion is small enough
+to verify by exact rational arithmetic. We specify the full system and its
+certificate in Section~\ref{sec:cert}.
 
-\section{Notation, the master partition identity, and reduction to a fixed slice}\label{sec:master}
+\section{A partition identity}\label{sec:master}
 
-Fix finite nonempty graphs $G$ and $H$ with $k = \gamma(G) \ge 1$, $l = \gamma(H) \ge 1$, $u = \rho(G) \ge 1$, and $v = \rho(H) \ge 1$. Let $D \subseteq V(G) \times V(H)$ be an \emph{arbitrary} dominating set of $G \cart H$ (not assumed to be minimum), and put $M = |D|$. Define
+Write
 \[
-d = \frac{M}{kl}, \qquad p = \frac{u}{k}, \qquad q = \frac{v}{l}, \qquad t = 3d - 2,
-\qquad \calB_H = t + p - q, \qquad \calB_G = t + q - p.
+ k=\gamma(G),\quad l=\gamma(H),\quad u=\rho(G),\quad v=\rho(H),
+ \qquad n=kl .
 \]
-Clearly $0 < p \le 1$ and $0 < q \le 1$. For each $h \in V(H)$ and $g \in V(G)$, set
+Fix an arbitrary dominating set \(D\) of \(G\cart H\), put \(M=|D|\), and
+set
+\begin{equation}\label{eq:ratios}
+ d=M/n,\quad p=u/k,\quad q=v/l,\quad w=pq,\quad t=3d-2,
+ \qquad \bud_H=t+p-q,\quad \bud_G=t+q-p .
+\end{equation}
+A row has fixed \(G\)-coordinate, a column fixed \(H\)-coordinate. Write
 \[
-A_h = \{g \in V(G) : (g, h) \in D\}, \quad x_h = |A_h|,
-\qquad
-T_g = \{h \in V(H) : (g, h) \in D\}, \quad y_g = |T_g|.
+ A_h=\{g:(g,h)\in D\},\quad x_h=|A_h|,\qquad
+ T_g=\{h:(g,h)\in D\},\quad y_g=|T_g|.
 \]
-For $C \subseteq V(H)$ and $R \subseteq V(G)$, write $x(C) = \sum_{h \in C} x_h$ and $y(R) = \sum_{g \in R} y_g$.
+We use \(x(C)=\sum_{h\in C}x_h\) and \(y(R)=\sum_{g\in R}y_g\).
 
-A subset $S \subseteq V(F)$ of a graph $F$ is \emph{$i$-limited} if $|S \cap N_F[z]| \le i$ for every $z \in V(F)$. Thus a $1$-limited set is a packing. For any $U \subseteq V(F)$, define the pair-cover defect
-\[
-\delta_F(U) := |U| + \rho(F) - 2\gamma_F(U).
-\]
+\subsection{Working at a prescribed density}
 
-\begin{lemma}[Subset pair-cover and triple-trimming]\label{lem:trim}
-For every graph $F$ and every subset $U \subseteq V(F)$, we have $\delta_F(U) \ge 0$, and there exists a $2$-limited subset $S \subseteq U$ with $|S| \ge |U| - 3\delta_F(U)$.
+An infeasibility certificate at equality \(d=c\) does not, by itself,
+exclude a smaller domination number: the normalization denominator might
+not even admit equality. Taking disjoint copies clears the denominator of
+\(c\) without changing the packing ratios. We may then add points, which
+is the reason for working throughout with arbitrary dominating sets.
+
+\begin{lemma}\label{lem:padding}
+Let \(c=u_0/v_0\in(2/3,1)\), with \(u_0,v_0\) positive integers. If
+\(\gamma(G\cart H)\le ckl\), then a product with the same two packing
+ratios has a dominating set of normalized size exactly \(c\).
 \end{lemma}
 
 \begin{proof}
-Form an auxiliary graph on $U$ by joining two distinct vertices $x, y \in U$ if $N_F[x] \cap N_F[y] \ne \varnothing$. In a maximal matching of this auxiliary graph, the unmatched vertices form a packing of $F$ (hence at most $\rho(F)$ vertices), and each matched pair is dominated by one vertex of $F$. Thus $2\gamma_F(U) \le |U| + \rho(F)$, proving $\delta_F(U) \ge 0$.
-
-Next, repeatedly remove triples of remaining vertices of $U$ contained in a common closed neighborhood $N_F[z]$ until no such triple remains. If $j$ triples are removed and the remainder is $S$, then $S$ is $2$-limited, $|S| = |U| - 3j$, and covering the $j$ triples by $j$ vertices plus covering $S$ by the pair bound above gives
+Take \(G'\) to be the disjoint union of \(v_0\) copies of \(G\).
+Domination and packing numbers are additive across these copies, and
+\(G'\cart H\) is a disjoint union of copies of \(G\cart H\). Copies of a
+minimum dominating set occupy at most \(u_0kl\) points. Since
 \[
-2\gamma_F(U) \le 2j + |S| + \rho(F) = |U| - j + \rho(F),
+ u_0kl<v_0kl\le |V(G'\cart H)|,
 \]
-so $j \le \delta_F(U)$ and $|S| \ge |U| - 3\delta_F(U)$. Both claims hold trivially when $U = \varnothing$.
+we can increase their number to exactly \(u_0kl\). The new normalization
+denominator is \(v_0kl\).
 \end{proof}
 
-For each $h \in V(H)$, set $U_h = V(G) \setminus N_G[A_h]$ and $b_h = x(N_H(h))$. Every $(g, h)$ with $g \in U_h$ must be dominated by a point in $\{g\} \times N_H(h)$, so $|U_h| \le b_h$. Also $A_h$ plus any cover of $U_h$ dominates $G$, so $k \le x_h + \gamma_G(U_h)$. The trivial bound $\gamma_G(U_h) \le |U_h|$ and Lemma~\ref{lem:trim} give the nonnegative \emph{layer slacks}
+\subsection{Covering defects}
+
+Call \(S\subseteq V(F)\) \emph{\(i\)-limited} if
+\(|S\cap N_F[z]|\le i\) for every \(z\in V(F)\). Thus the \(1\)-limited
+sets are precisely the packings. We shall use the defect
 \[
-E_h := x(N_H[h]) - k \ge 0, \qquad J_h := x_h + x(N_H[h]) - (2k - u) \ge 0,
+ \delta_F(U)=|U|+\rho(F)-2\gamma_F(U).
 \]
-which satisfy the exact identity
-\begin{equation}\label{eq:J_decomp}
-J_h = (b_h - |U_h|) + \delta_G(U_h) + 2\bigl(x_h + \gamma_G(U_h) - k\bigr).
+Its usefulness is not only that it is nonnegative: it pays for reducing
+the multiplicity of a set to two.
+
+\begin{lemma}\label{lem:trim}
+For every \(U\subseteq V(F)\), \(\delta_F(U)\ge0\), and \(U\) has a
+\(2\)-limited subset of size at least \(|U|-3\delta_F(U)\).
+\end{lemma}
+
+\begin{proof}
+Join two vertices of \(U\) in an auxiliary graph if they have a common
+closed-neighborhood dominator in \(F\). The unmatched vertices of a maximal
+matching form a packing in \(F\). One dominator per matched pair and one
+per unmatched vertex give \(2\gamma_F(U)\le |U|+\rho(F)\).
+
+Remove triples lying in a common closed neighborhood until none remains.
+If \(j\) triples are removed, their dominators and a pair cover of the
+remainder give
+\[
+ 2\gamma_F(U)\le 2j+|U|-3j+\rho(F).
+\]
+Thus \(j\le\delta_F(U)\), and the remainder is \(2\)-limited. This
+includes \(U=\varnothing\), for which \(\delta_F(U)=\rho(F)\).
+\end{proof}
+
+Let \(U_h=V(G)\setminus N_G[A_h]\) and \(b_h=x(N_H(h))\).
+Each \(g\in U_h\) requires a point in its own row over \(N_H(h)\);
+thus \(|U_h|\le b_h\). Also \(k\le x_h+\gamma_G(U_h)\). In particular
+the layer quantities
+\[
+ E_h=x(N_H[h])-k,\qquad
+ J_h=x_h+x(N_H[h])-(2k-u)
+\]
+are nonnegative: for \(E_h\) use \(\gamma_G(U_h)\le |U_h|\), and for
+\(J_h\) use
+\begin{equation}\label{eq:J}
+ J_h=(b_h-|U_h|)+\delta_G(U_h)+2(x_h+\gamma_G(U_h)-k).
 \end{equation}
-Transposing the roles of $G$ and $H$ yields $U_g^* = V(H) \setminus N_H[T_g]$ and the nonnegative row slacks
-\[
-E_g^* := y(N_G[g]) - l \ge 0, \qquad J_g^* := y_g + y(N_G[g]) - (2l - v) \ge 0,
-\]
-with $J_g^* = E_g^* + y_g - (1 - q)l$ and $J_h = E_h + x_h - (1 - p)k$.
+In the opposite direction write \(U_g^*=V(H)\setminus N_H[T_g]\) and
+\begin{equation}\label{eq:star}
+ E_g^*=y(N_G[g])-l,\qquad
+ J_g^*=y_g+y(N_G[g])-(2l-v)=E_g^*+y_g-(1-q)l .
+\end{equation}
 
-\subsection{The master partition identity}
+\subsection{The identity and a replacement inequality}
 
-Let $P \subseteq V(H)$ be any subset of size $r = |P|$ (not necessarily a packing). Put $B = N_H[P] \setminus P$, $W = V(H) \setminus N_H[P]$, $s = \gamma_H(W)$, and $\Delta = r + s - l$. Because $P$ together with a minimum cover of $W$ dominates $H$, we have $\Delta \ge 0$. Fix a minimum cover $\{z_1, \dots, z_s\}$ of $W$ and partition $W$ into disjoint parts $\pi_1, \dots, \pi_s$ with $\pi_i \subseteq N_H[z_i]$ (taking $s = 0$ and no parts if $W = \varnothing$). Set
+For disjoint packing blocks there is no multiplicity charge. Later we will
+need the same count for a random set of centers whose blocks can overlap.
+It is convenient to make the charge explicit now, so that no packing
+assumption enters the identity itself.
+
+Take any \(P\subseteq V(H)\) of size \(r\), and let
 \[
-a = x(P), \quad b = x(B), \quad w = x(W), \qquad \omega_H(P) = \sum_{h \in V(H)} \bigl(|P \cap N_H[h]| - 1\bigr)_+ x_h,
+ B=N_H[P]\setminus P,\quad W=V(H)\setminus N_H[P],\quad
+ s=\gamma_H(W),\quad \Delta=r+s-l.
 \]
-where $(x)_+ = \max(x, 0)$. For each $i \in \{1, \dots, s\}$, let $X_i = \bigcup_{h \in \pi_i} A_h$ be the $G$-projection of $D$ over $\pi_i$, and put $F_i = V(G) \setminus N_G[X_i]$. For each $g \in V(G)$, set
+We have \(\Delta\ge0\), since \(P\) and a minimum cover of \(W\) dominate
+\(H\). Choose such a cover \(z_1,\dots,z_s\) and assign the vertices of
+\(W\) to parts \(\pi_i\subseteq N_H[z_i]\). If \(s=0\) there are no parts.
+Put
 \[
-a_g = |T_g \cap P|, \quad b_g = |T_g \cap B|, \quad w_g = |T_g \cap W|, \quad m_g = |\{i : g \in F_i\}|, \quad c_g = |\{i : g \in X_i\}|,
+ X_i=\bigcup_{h\in\pi_i}A_h,\qquad F_i=V(G)\setminus N_G[X_i].
 \]
-and define the row-wise and total partition slacks
+In row \(g\), let \(a_g,b_g,w_g\) count the points over \(P,B,W\),
+respectively, and put
 \[
-K_g = y_g - a_g - m_g, \qquad L_g = w_g - c_g, \qquad K = \sum_{g \in V(G)} K_g, \qquad L = \sum_{g \in V(G)} L_g, \qquad V = \sum_{i=1}^s \delta_G(F_i).
+ \begin{split}
+ m_g&=|\{i:g\in F_i\}|,\qquad c_g=|\{i:g\in X_i\}|,\\
+ K_g&=y_g-a_g-m_g,\qquad L_g=w_g-c_g .
+ \end{split}
+\]
+Write \(K=\sum_gK_g,\ L=\sum_gL_g,\ V=\sum_i\delta_G(F_i)\),
+\(E=\sum_{h\in P}E_h,\ J=\sum_{h\in P}J_h\), and
+\[
+ \omega_H(P)=\sum_{h\in V(H)}\pos{|P\cap N_H[h]|-1}\,x_h ,
+ \qquad (a)_+=\max(a,0).
 \]
 
-\begin{lemma}[Master partition identity and replacement bound]\label{lem:master}
-In the notation above, $K_g \ge 0$ and $L_g \ge 0$ for every $g \in V(G)$, $m_g + c_g \le s$, $V \ge 0$, and with $E = \sum_{h \in P} E_h$ and $J = \sum_{h \in P} J_h$,
+\begin{lemma}\label{lem:master}
+For every row \(g\), \(m_g+c_g\le s\) and \(K_g,L_g\ge0\). Moreover,
 \begin{equation}\label{eq:master}
-3M - rk - l(2k - u) = E + J - 2\omega_H(P) + (2k - u)\Delta + K + 2L + V + 2\sum_{i=1}^s \bigl(|X_i| + \gamma_G(F_i) - k\bigr).
-\end{equation}
-Moreover, if for each $g \in V(G)$ a subset $C_g \subseteq P \setminus T_g$ satisfies $N_H[h] \subseteq N_H[T_g]$ for all $h \in C_g$, then
-\begin{equation}\label{eq:K_replace}
-K_g \ge (|C_g| - \Delta)_+ \qquad\text{for every } g \in V(G).
-\end{equation}
-\end{lemma}
-
-\begin{proof}
-Clearly $c_g \le w_g$, so $L_g \ge 0$, and $g \in X_i$ implies $g \notin F_i$, so $m_g + c_g \le s$. For any $g \in F_i$ and $h \in \pi_i$, no point of $D$ lies in $N_G[g] \times \pi_i$, and no vertex of $P$ dominates $h \in W$; hence $T_g \setminus P$ dominates $\pi_i$. Replacing the $m_g$ centers $z_i$ ($g \in F_i$) in the cover $P \cup \{z_1, \dots, z_s\}$ of $H$ by $T_g \setminus P$ leaves a dominating set of $H$ of size at most $(r + s) - m_g + (y_g - a_g)$. In fact, if we also drop $P \cap T_g$ (dominated by $T_g$) and $C_g$ (whose closed neighborhoods are dominated by $T_g$), the set
-\[
-T_g \cup \bigl(P \setminus (T_g \cup C_g)\bigr) \cup \{z_i : g \notin F_i\}
-\]
-dominates $H$, since $P \cap T_g$ and $C_g$ are disjoint subsets of $P$ and $P$ is disjoint from $\{z_1, \dots, z_s\}$ (as $W \cap N_H[P] = \varnothing$). Hence $l \le y_g + (r - a_g - |C_g|) + (s - m_g) = l + \Delta + K_g - |C_g|$, giving $K_g \ge |C_g| - \Delta$. Repeating the replacement using only the $s$-cover of $W$ (omitting $P$ and replacing only the $m_g$ centers $z_i$ by $T_g \setminus P$) gives $s \le (s - m_g) + (y_g - a_g)$, so $K_g \ge 0$, which proves~\eqref{eq:K_replace}.
-
-For~\eqref{eq:master}, double-counting points over $N_H[P]$ gives $\sum_{h \in P} x(N_H[h]) = a + b + \omega_H(P)$ (noting that points in $B$ may lie in multiple closed neighborhoods of $P$, and points in $P$ may also see adjacent vertices of $P$; in both cases $|P \cap N_H[h]| - 1$ counts the excess multiplicity). Therefore
-\[
-rk + E = a + b + \omega_H(P), \qquad r(2k - u) + J = 2a + b + \omega_H(P).
-\]
-Meanwhile, $K = b + w - \sum_i |F_i|$, $L = w - \sum_i |X_i|$, and $V + 2\sum_i(|X_i| + \gamma_G(F_i) - k) = \sum_i |F_i| + 2\sum_i |X_i| - s(2k - u)$, so
-\[
-K + 2L + V + 2\sum_{i=1}^s\bigl(|X_i| + \gamma_G(F_i) - k\bigr) = b + 3w - s(2k - u).
-\]
-Adding $E + J - 2\omega_H(P) + (2k - u)\Delta = 3a + 2b - rk - (r - \Delta)(2k - u)$ and using $a + b + w = M$ and $r + s - \Delta = l$ yields~\eqref{eq:master}.
-\end{proof}
-
-Fix maximum packings $P_H \subseteq V(H)$ ($|P_H| = v = ql$) and $P_G \subseteq V(G)$ ($|P_G| = u = pk$), and partition
-\[
-V(G) = P_G \sqcup B_G^\sh \sqcup W_G, \qquad V(H) = P_H \sqcup B_H^\sh \sqcup W_H,
-\]
-where $B_G^\sh = N_G[P_G] \setminus P_G$, $W_G = V(G) \setminus N_G[P_G]$, and similarly for $H$. Applying Lemma~\ref{lem:master} to $P = P_H$ (for which $\omega_H(P_H) = 0$) and dividing $E$, $J$, $K$, $L$, and $V$ by $kl$ defines the nonnegative scalars $e_H, j_H, k_H, \ell_H, d_H$ together with $\eta_H = \Delta_H / l \ge 0$. Transposing defines $e_G, j_G, k_G, \ell_G, d_G$ and $\eta_G = \Delta_G / k \ge 0$. Since $|X_i| + \gamma_G(F_i) \ge k$,~\eqref{eq:master} gives the master budgets
-\begin{equation}\label{eq:budgets}
 \begin{aligned}
-e_H + j_H + k_H + 2\ell_H + d_H + (2 - p)\eta_H &\le \calB_H = t + p - q, \\
-e_G + j_G + k_G + 2\ell_G + d_G + (2 - q)\eta_G &\le \calB_G = t + q - p.
+ 3M-rk-l(2k-u)
+   ={}&E+J-2\omega_H(P)+(2k-u)\Delta+K+2L+V\\
+      &+2\sum_i\bigl(|X_i|+\gamma_G(F_i)-k\bigr).
 \end{aligned}
 \end{equation}
-In particular $t \ge |p - q|$ and $d \ge 2/3$. Also, the packing identities above read
-\begin{equation}\label{eq:ab_id}
-\frac{a_H}{kl} = q(1 - p) - e_H + j_H, \qquad \frac{b_H}{kl} = pq + 2e_H - j_H, \qquad \frac{w_H}{kl} = d - q - e_H,
+If \(C_g\subseteq P\setminus T_g\) and \(N_H[h]\subseteq N_H[T_g]\)
+for every \(h\in C_g\), then
+\begin{equation}\label{eq:replace}
+ K_g\ge\pos{|C_g|-\Delta}.
 \end{equation}
-and analogously in direction $G$.
-
-\subsection{Disjoint-copy padding reduction}
-
-\begin{lemma}[Reduction to a fixed rational slice]\label{lem:padding}
-Let $c = u_0 / v_0 \in (2/3, 1)$ with $u_0, v_0 \in \mathbb{Z}_{>0}$. If there exist finite nonempty graphs $G, H$ with $\gamma(G \cart H) \le c\,\gamma(G)\gamma(H)$, then there exist finite nonempty graphs $G', H$ and a dominating set $D'$ of $G' \cart H$ with exact normalized size $|D'| / (\gamma(G')\gamma(H)) = c$.
 \end{lemma}
 
 \begin{proof}
-Let $D_0$ be a minimum dominating set of $G \cart H$, with $k = \gamma(G)$ and $l = \gamma(H)$, so $v_0 |D_0| \le u_0 kl$. Let $G'$ be the disjoint union of $v_0$ copies of $G$. Then $\gamma(G') = v_0 k$, $\rho(G') = v_0 \rho(G)$, and $|V(G' \cart H)| = v_0 |V(G)| |V(H)| \ge v_0 kl > u_0 kl$ since $u_0 < v_0$. Taking $v_0$ disjoint copies of $D_0$ inside $G' \cart H$ gives a dominating set of size $v_0 |D_0| \le u_0 kl$, and adding $u_0 kl - v_0 |D_0|$ arbitrary remaining vertices of $G' \cart H$ produces a dominating set $D'$ of exact size $u_0 kl = c\,\gamma(G')\gamma(H)$.
-\end{proof}
-
-Because every inequality in Sections~\ref{sec:master}--\ref{sec:certificate} holds for an arbitrary dominating set $D$, proving infeasibility on the fixed slice $d = c$ establishes the strict inequality $\gamma(G \cart H) > c\,\gamma(G)\gamma(H)$ for all finite nonempty graphs $G$ and $H$.
-
-\section{Clean rows, unreserved points, and local group-cover bounds}\label{sec:clean}
-
-\subsection{Clean rows inside packing blocks}
-
-For each $h \in P_H$, project $D \cap (V(G) \times N_H[h])$ onto $V(G)$, let $\xi_h \ge 0$ be the cardinality of $D \cap (V(G) \times N_H[h])$ minus the size of this projection (the row-repetition count within block $N_H[h]$), and set $\xi_H = \frac{1}{kl}\sum_{h \in P_H} \xi_h$. Define $\xi_G$ symmetrically.
-
-\begin{lemma}[Clean-row lemma]\label{lem:clean_row}
-For every $h \in P_H$, there exists a packing $R_h \subseteq U_h$ in $G$ such that
-\begin{equation}\label{eq:clean_row}
-|R_h| \ge b_h - 2E_h + \xi_h
-\qquad\text{and}\qquad
-N_H[h] \subseteq N_H[T_g] \quad \text{for every } g \in R_h.
-\end{equation}
-Moreover, for every $g \in R_h$, no other vertex $g' \in N_G[g] \setminus \{g\}$ has a point of $D$ in $\{g'\} \times N_H[h]$.
-\end{lemma}
-
-\begin{proof}
-Let $B \subseteq V(G)$ be the set of distinct row coordinates of $D \cap (V(G) \times N_H(h))$ outside $A_h$. Since $D \cap (V(G) \times N_H[h])$ has size $x_h + b_h$ and projection $A_h \sqcup B$, we have $|B| = b_h - \xi_h$, and $U_h \subseteq B$ because every row in $U_h$ must have a point over $N_H(h)$.
-
-In each connected component of $G[B]$ of size at least $2$, the smaller color class of a spanning tree dominates the component using at most half its vertices. Among the isolated vertices of $G[B]$ that belong to $U_h$, maximally match pairs sharing a common closed-neighborhood dominator in $G$, and let $R_h$ be the set of unmatched vertices. Then $R_h \subseteq U_h$ is a packing of $G$, and covering all of $U_h$ via the tree color classes, one dominator per matched pair, and $R_h$ itself gives
+The inequalities \(c_g\le w_g\) and \(m_g+c_g\le s\) follow from the
+definitions and \(X_i\cap F_i=\varnothing\). If \(g\in F_i\), there is
+no point of \(D\) in \(N_G[g]\times\pi_i\), so \(T_g\) must dominate
+\(\pi_i\). No vertex of \(P\) helps to dominate \(\pi_i\subseteq W\).
+Replacing the \(m_g\) corresponding centers by \(T_g\setminus P\) still
+covers \(W\). Hence \(s\le s-m_g+y_g-a_g\), proving \(K_g\ge0\).
+For a cover of all of \(H\), take
 \[
-k - x_h \le \gamma_G(U_h) \le \frac{|B| + |R_h|}{2} = \frac{b_h - \xi_h + |R_h|}{2}.
+ T_g\ \cup\ \bigl(P\setminus(T_g\cup C_g)\bigr)\
+       \cup\ \{z_i:g\notin F_i\}.
 \]
-Using $E_h = x_h + b_h - k$ yields $|R_h| \ge 2(k - x_h) - b_h + \xi_h = b_h - 2E_h + \xi_h$. Finally, let $g \in R_h$. Because $g \in U_h$, $N_G[g] \cap A_h = \varnothing$; because $g$ is isolated in $G[B]$, $(N_G[g] \setminus \{g\}) \cap B = \varnothing$. Thus no vertex $g' \in N_G[g] \setminus \{g\}$ has any point of $D$ over $N_H[h]$. Consequently every $(g, h')$ with $h' \in N_H[h]$ must be dominated within row $g$, so $N_H[h] \subseteq N_H[T_g]$.
+The omitted packing or nonpacking centers in \(C_g\) have their entire
+closed neighborhoods dominated by \(T_g\). The displayed set thus
+dominates \(H\) and has size at most \(l+\Delta+K_g-|C_g|\).
+This proves~\eqref{eq:replace}.
+
+For the identity, abbreviate \(a=x(P),\,b=x(B),\,b'=x(W)\). Counting
+closed-block multiplicities gives
+\[
+ rk+E=a+b+\omega_H(P),\qquad
+ r(2k-u)+J=2a+b+\omega_H(P).
+\]
+On the other hand \(K=b+b'-\sum_i|F_i|\) and \(L=b'-\sum_i|X_i|\).
+Consequently
+\[
+ K+2L+V+2\sum_i(|X_i|+\gamma_G(F_i)-k)
+   =b+3b'-s(2k-u).
+\]
+Addition, using \(a+b+b'=M\) and \(r+s-\Delta=l\), gives
+\eqref{eq:master}.
 \end{proof}
 
-Define the clean-row deficit and row multiplicities
+Fix maximum packings \(P_G,P_H\). For \(F=G,H\) write
 \[
-z_H = \frac{1}{kl} \sum_{h \in P_H} (u - |R_h|), \qquad t_g = |\{h \in P_H : g \in R_h\}|.
+ B_F=N_F[P_F]\setminus P_F,\qquad W_F=V(F)\setminus N_F[P_F].
 \]
-Since $|R_h| \le \rho(G) = u$, we have $z_H \ge 0$. By~\eqref{eq:ab_id}, \eqref{eq:clean_row}, and~\eqref{eq:K_replace} with $C_g = \{h \in P_H : g \in R_h\} \subseteq P_H \setminus T_g$,
-\begin{equation}\label{eq:z_xi}
-z_H + \xi_H \le j_H, \qquad \sum_{g \in V(G)} t_g = (pq - z_H)kl, \qquad \sum_{g \in V(G)} (t_g - \Delta_H)_+ \le kl\, k_H.
-\end{equation}
+Apply Lemma~\ref{lem:master} with \(P=P_H\); denote the resulting
+parameters \(s,\Delta\) by \(s_H,\Delta_H\). Define
+\[
+ (e_H,j_H,k_H,\ell_H,d_H)=(E,J,K,L,V)/n,\qquad
+ \eta_H=\Delta_H/l .
+\]
+Thus \(d_H\) measures pair-cover defect, whereas \(d\) measures the size
+of \(D\). Define the transposed quantities with \(G,H\) exchanged, in
+particular \(\eta_G=\Delta_G/k\). Throughout, transposing a formula also
+exchanges \(k,l\), \(u,v\), and \(p,q\).
 
-\begin{lemma}[Threshold-free clean-row inequality]\label{lem:threshold_free}
-If $\sigma, c \ge 0$ satisfy $E_g^* + c y_g \ge \sigma l$ for every $g \in V(G)$, then
-\begin{equation}\label{eq:threshold_free}
-\sigma pq \le (1 + \sigma) z_H + \sigma k_H + c d \eta_H + q \calB_G.
+The packing has \(\omega_H(P_H)=0\), and \(X_i\) together with a cover
+of \(F_i\) dominates \(G\). We obtain the two budgets
+\begin{equation}\label{eq:budgets}
+\begin{aligned}
+ e_H+j_H+k_H+2\ell_H+d_H+(2-p)\eta_H&\le\bud_H,\\
+ e_G+j_G+k_G+2\ell_G+d_G+(2-q)\eta_G&\le\bud_G .
+\end{aligned}
 \end{equation}
-In particular, if $c d / (2 - p) \le 1 + \sigma$, then $\sigma pq \le (1 + \sigma)\calB_H + q\calB_G$.
+In particular \(t\ge|p-q|\) and \(d\ge2/3\). The two multiplicity
+identities in the proof give
+\begin{equation}\label{eq:margins}
+\begin{aligned}
+ x(P_H)/n &=q-w-e_H+j_H,\\
+ x(B_H)/n &=w+2e_H-j_H,\\
+ x(W_H)/n &=d-q-e_H ,
+\end{aligned}
+\end{equation}
+and likewise for the three row totals in \(G\).
+
+\section{Counting in disjoint blocks}\label{sec:blocks}
+
+\subsection{Reserved points and the parameter band}
+
+The projection onto \(H\) of the points in a \(G\)-packing block dominates
+\(H\), but this observation alone says little about the points left for
+the opposite direction. We reserve a sufficient subcollection whose
+off-center columns are independent. At any one column, all the reservations
+in a block can then be represented by a single row coordinate.
+
+\begin{lemma}\label{lem:reserve}
+Writing \(M_{WW}=|D\cap(W_G\times W_H)|/n\), we have
+\begin{equation}\label{eq:reserve}
+ d\ge p+q-w,\qquad M_{WW}\le d-p-q+w.
+\end{equation}
+If \(p<1\), every \(i\)-limited \(S\subseteq V(H)\) satisfies
+\begin{equation}\label{eq:limitedreserve}
+ |S|/l\le i R_d(p),\qquad R_d(x)=\frac{d-x}{1-x}.
+\end{equation}
 \end{lemma}
 
 \begin{proof}
-Applying transposed~\eqref{eq:master} to each packing $R_h$ ($h \in P_H$) yields $\sum_{g \in R_h} (E_g^* + J_g^*) \le kl\calB_G + (u - |R_h|)l$. Summing over $h \in P_H$ gives
-\begin{equation}\label{eq:ej_total}
-\sum_{g \in V(G)} t_g (E_g^* + J_g^*) \le vkl\calB_G + kl^2 z_H.
-\end{equation}
-Since $J_g^* \ge 0$, multiplying $E_g^* + c y_g \ge \sigma l$ by $\min(t_g, \Delta_H) \ge 0$ and summing over $g \in V(G)$ yields
-\[
-\sigma l \sum_{g \in V(G)} \min(t_g, \Delta_H) \le \sum_{g \in V(G)} t_g E_g^* + c \Delta_H \sum_{g \in V(G)} y_g \le kl^2 (q\calB_G + z_H + c d \eta_H).
-\]
-By~\eqref{eq:z_xi}, $\sum_g \min(t_g, \Delta_H) = \sum_g t_g - \sum_g (t_g - \Delta_H)_+ \ge (pq - z_H - k_H)kl$. Dividing by $kl^2$ proves~\eqref{eq:threshold_free}, including when $\Delta_H = 0$. The second claim follows from~\eqref{eq:budgets} and $z_H \le j_H$.
+For each \(g\in P_G\) choose a maximal independent set \(Q_g\) of
+\(H[U_g^*]\). Reserve all points of row \(g\), and, for each \(h\in Q_g\),
+one point in \(N_G(g)\times\{h\}\); such a point exists by domination.
+The reserved columns \(T_g\cup Q_g\) dominate \(H\), so at least \(l\)
+points are reserved in each of the \(u\) disjoint blocks.
+
+For each \(h\in V(H)\) there are at least \(k-u\) unreserved points over
+\(N_H[h]\). To see this, project these unreserved points onto \(G\) and
+adjoin one vertex per \(g\in P_G\): the reserved witness's row at \(h\)
+if \(h\in Q_g\), and \(g\) otherwise. Consider a point of \(D\) dominating
+\((x,h)\). An unreserved point is represented by its own row. For a
+reserved point in the block of \(g\), if \(h\in Q_g\) then
+\(T_g\cap N_H[h]=\varnothing\), and no other column of \(Q_g\) is in
+\(N_H[h]\). Only the chosen witness can serve. If \(h\notin Q_g\), a
+center-row point is represented by \(g\); a shell witness must lie at a
+different column and hence in row \(x\in N_G(g)\), also dominated by \(g\).
+The constructed projection therefore dominates \(G\), proving the claim.
+
+The reserved points and the unreserved points over the \(v\) disjoint
+\(H\)-blocks all avoid \(W_G\times W_H\). Together they number at least
+\(ul+v(k-u)\), proving~\eqref{eq:reserve}. Summing the per-column
+unreserved count over \(S\) counts each of at most \(M-ul\) points at
+most \(i\) times. Thus \(|S|(k-u)\le i(M-ul)\), as required.
 \end{proof}
 
-\subsection{Unreserved points, band boundary, and local \texorpdfstring{$r$}{r}-group covers}
+We may exchange factors so that \(q\le p\). For the certificate it is
+useful to put the curved parameter region inside a square with a small
+rational side length. There is no need to approximate the root defining
+its extreme coordinate from within.
 
-\begin{lemma}[Unreserved-points bound]\label{lem:unreserved}
-The following hold for every dominating set $D$ of $G \cart H$:
-\begin{enumerate}[label=\textup{(\alph*)}, nosep]
-\item $d \ge p + q - pq$ and $M_{WW} := |D \cap (W_G \times W_H)| / (kl) \le d - p - q + pq$.
-\item If $p < 1$, then every $i$-limited subset $S \subseteq V(H)$ satisfies $|S| \le i l \frac{d - p}{1 - p}$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-For each $g \in P_G$, fix a maximal independent set $I_g$ of $H[U_g^*]$. Reserve all points of $D$ in $\{g\} \times V(H)$, and for each $h \in I_g$ reserve one point of $D$ in $N_G(g) \times \{h\}$ (which exists because $h \in U_g^*$). Since $I_g$ dominates $U_g^*$, the $H$-coordinates of the reserved points in block $N_G[g] \times V(H)$ dominate $H$; thus at least $l$ points are reserved in each of the $u$ disjoint blocks $N_G[g] \times V(H)$, giving at least $ul$ reserved points in $N_G[P_G] \times V(H)$ in total.
-
-We claim that for every $h \in V(H)$, there are at least $k - u$ \emph{unreserved} points of $D$ in $V(G) \times N_H[h]$. Indeed, form a subset $R \subseteq V(G)$ by taking the $G$-projections of all unreserved points over $N_H[h]$ together with one vertex per $g \in P_G$: if $h \in I_g$, add the row coordinate of the point reserved at $h$ for block $g$; otherwise add $g$. We verify that $R$ dominates $G$. Take any $x \in V(G)$ and consider a point $(x', h') \in D$ dominating $(x, h)$ (so $x' \in N_G[x]$ and $h' = h$, or $x' = x$ and $h' \in N_H(h)$). If $(x', h')$ is unreserved, then $x' \in R$ dominates $x$. Suppose $(x', h')$ is reserved in block $N_G[g] \times V(H)$ ($g \in P_G$). If $h \in I_g$, then $h \in U_g^*$, so $T_g \cap N_H[h] = \varnothing$ (hence $x' \ne g$), and by independence of $I_g$ no vertex of $I_g \setminus \{h\}$ lies in $N_H[h]$; therefore $h' = h$ and $x'$ is the exact vertex added to $R$ for block $g$, dominating $x$. If $h \notin I_g$, then either $x' = g \in R$ (dominating $x$), or $x' \in N_G(g)$ with $h' \in I_g \setminus \{h\}$, which forces $h' \ne h$ and hence $x = x' \in N_G(g)$, again dominated by $g \in R$. Thus $|R| \ge k$, proving the claim.
-
-Since all reserved points lie in $N_G[P_G] \times V(H)$ and the blocks $V(G) \times N_H[h]$ ($h \in P_H$) are disjoint and lie outside $W_G \times W_H$, the union of all reserved points and all unreserved points over $N_H[P_H]$ has size at least $ul + v(k - u) = (p + q - pq)kl$ and is disjoint from $W_G \times W_H$. This proves~(a). For~(b), summing the unreserved count over an $i$-limited set $S \subseteq V(H)$ counts each of the at most $M - ul$ unreserved points at most $i$ times, so $|S|(k - u) \le i(M - ul)$, giving $|S| \le il(d - p)/(1 - p)$.
-\end{proof}
-
-\begin{corollary}[Exact band boundary]\label{cor:pmax}
-Assume $q \le p$. If $d = 1401/2000$ ($t = 203/2000$), then $p \le 251/500$. If $d = 7/10$ ($t = 1/10$), then $p \le 1/2$.
+\begin{corollary}\label{cor:cap}
+If \(q\le p\) and \(d=1401/2000\), then \(p<251/500\). If \(q\le p\)
+and \(d=7/10\), then \(p\le1/2\).
 \end{corollary}
 
 \begin{proof}
-By~\eqref{eq:budgets} and Lemma~\ref{lem:unreserved}(a), $q \ge p - t$ and $d \ge p + q(1 - p) \ge p + (p - t)(1 - p) =: f(p)$. On $[0, 1]$, $f'(p) = 2(1 - p) + t \ge t > 0$, so $f$ is strictly increasing. For $d = 1401/2000$, $f(251/500) = 701449/1000000 > 1401/2000$, so $p < 251/500$. For $d = 7/10$, $f(1/2) = 7/10$, so $p \le 1/2$.
+Since \(q\ge p-t\), \eqref{eq:reserve} gives
+\(d\ge f(p)=p+(p-t)(1-p)\). Here \(f'(p)=2(1-p)+t>0\) on the two
+slices. For the first, \(t=203/2000\) and
+\(f(251/500)=701449/1000000>1401/2000\). For the second,
+\(t=1/10\) and \(f(1/2)=7/10\).
 \end{proof}
 
-\begin{lemma}[Local $r$-group cover]\label{lem:local_r}
-Let $L_p$ be any upper bound on $|S|/l$ over all $2$-limited subsets $S \subseteq V(H)$. Then for every $g \in V(G)$:
-\begin{enumerate}[label=\textup{(\alph*)}, nosep]
-\item $E_g^* + y_g \ge (1 - q)l$ and $E_g^* + 2y_g \ge \bigl(2 - \tfrac{3}{2}q - \tfrac{1}{2}L_p\bigr)l$.
-\item If $p < 1$, then for every integer $r \ge 4$, writing $H_4^r = \sum_{j=4}^r 1/j$,
-\[
-E_g^* + (r - 1)y_g \ge \left((r - 1) - \frac{r}{2}q - \frac{r}{6}L_p - r H_4^r \frac{d - p}{1 - p}\right)l.
-\]
-\item Without using $L_p$, if $p < 1$, then
-\[
-E_g^* + 3y_g \ge \left(3 - 2q - \frac{7}{3}\frac{d - p}{1 - p}\right)l, \qquad
-E_g^* + 4y_g \ge \left(4 - \frac{5}{2}q - \frac{47}{12}\frac{d - p}{1 - p}\right)l.
-\]
-\end{enumerate}
+\subsection{Clean rows}
+
+A point in the open shell of an \(H\)-block need not give a useful row:
+its row might be repeated or might see a neighboring row already occupied
+in the block. We retain rows for which neither interference nor the cost
+of extracting a packing is large. The resulting condition concerns the
+entire closed neighborhood of the center, as needed for replacement
+in~\eqref{eq:replace}.
+
+For \(h\in P_H\), let \(\xi_h\) be the number of points over \(N_H[h]\)
+minus the cardinality of their projection onto \(G\), and put
+\(\xi_H=\sum_{h\in P_H}\xi_h/n\).
+
+\begin{lemma}\label{lem:clean}
+There is a packing \(R_h\subseteq U_h\) of size at least
+\(b_h-2E_h+\xi_h\). For each \(g\in R_h\), no neighbor of \(g\) has
+a point over \(N_H[h]\), and \(N_H[h]\subseteq N_H[T_g]\).
 \end{lemma}
 
 \begin{proof}
-For $U = U_g^* \subseteq V(H)$, we have $l - y_g \le \gamma_H(U)$ and $|U| \le l + E_g^* - y_g$. For~(a), $J_g^* \ge 0$ gives the first inequality; trimming triples from $U$ down to a $2$-limited set $S$ ($|S| \le L_p l$) and applying the pair bound to $S$ gives $\gamma_H(U) \le \frac{|U| - |S|}{3} + \frac{|S| + v}{2} \le \frac{|U|}{3} + \frac{q}{2}l + \frac{L_p}{6}l$, yielding the second.
-
-For~(b) and~(c), greedily remove $r$-element subsets of $U$ sharing a common closed-neighborhood dominator, then $(r - 1)$-element subsets, down to pairs. Let $n_j$ be the remaining size before processing $j$-groups ($n_r = |U|$). For $j < r$, the remaining set is $j$-limited, so $n_1 \le v = ql$, $n_2 \le L_p l$ (or $n_2 \le 2l(d - p)/(1 - p)$ for~(c)), and $n_j \le jl(d - p)/(1 - p)$ for $3 \le j \le r - 1$ by Lemma~\ref{lem:unreserved}(b). The total covering cost is at most
+Let \(B'\) be the set of row coordinates of points over \(N_H(h)\)
+outside \(A_h\). The projection of the closed block is \(A_h\sqcup B'\),
+so \(|B'|=b_h-\xi_h\), and \(U_h\subseteq B'\). Each nontrivial
+component of \(G[B']\) is dominated by the smaller color class of a
+spanning tree. Among the isolated vertices belonging to \(U_h\), maximally
+match pairs with a common dominator in \(G\); let \(R_h\) be the
+unmatched set. This is a packing, and the tree classes, pair dominators
+and unmatched vertices cover \(U_h\). Hence
 \[
-n_1 + \sum_{j=2}^r \frac{n_j - n_{j-1}}{j} = \frac{|U|}{r} + \sum_{j=1}^{r-1} \frac{n_j}{j(j + 1)}.
+ k-x_h\le\gamma_G(U_h)\le (|B'|+|R_h|)/2 .
 \]
-Since $\sum_{j=3}^{r-1} \frac{j}{j(j+1)} = H_4^r$ (and $\sum_{j=2}^{3} \frac{1}{j+1} = \frac{7}{12}$, $\sum_{j=2}^{4} \frac{1}{j+1} = \frac{47}{60}$), substituting $|U| \le l + E_g^* - y_g$ and $l - y_g \le \gamma_H(U)$ and multiplying by $r$ yields~(b) and~(c).
+This gives the size bound. A row \(g\in R_h\) has no neighbor in \(A_h\)
+because \(g\in U_h\), and none in \(B'\) because it is isolated there.
+Every \((g,h')\) with \(h'\in N_H[h]\) must therefore be dominated
+within row \(g\).
 \end{proof}
 
-\section{Correlated \texorpdfstring{$\theta$}{theta}-random subsets and \texorpdfstring{$2$}{2}-limited bounds}\label{sec:theta}
-
-A key obstacle in single-side fiber arguments is bounding the size of an arbitrary $2$-limited subset $S \subseteq V(G)$ in terms of the global excess $t = 3d - 2$. If we select each vertex of $S$ independently with probability $\theta$ and apply the transposed master identity~\eqref{eq:master}, every edge $uv \in E(G[S])$ incurs an overlap term $-2\theta^2(y_u + y_v)$ from $u$ and $v$ lying in each other's closed neighborhood. Because $S$ is $2$-limited, every vertex of $S$ has degree at most $1$ in $G[S]$, so $G[S]$ is simply a disjoint union of edges and isolated vertices. Negatively correlating the two endpoints of each edge completely eliminates adjacent overlap when $\theta = 1/2$, and for $\theta \in (1/2, 1)$ makes the weight $c_y$ on $y_g$ strictly exceed the weight $c_E$ on $E_g^*$, enabling us to invoke the higher-order local bounds of Lemma~\ref{lem:local_r}.
-
-\begin{lemma}[Correlated $\theta$-random subset lemma]\label{lem:theta}
-Let $S \subseteq V(G)$ be $2$-limited, and let $\theta \in [1/2, 1]$. Put
+Fix these packings and define
 \[
-c_E(\theta) = \theta(2 - \theta), \qquad c_y(\theta) = \theta + \min\bigl(\theta^2,\, 2(1 - \theta)^2\bigr).
+ z_H=\frac1n\sum_{h\in P_H}(u-|R_h|),\quad
+ t_g=|\{h\in P_H:g\in R_h\}|,\quad
+ \tau_g=\pos{t_g-\Delta_H},\quad t_g^0=\min(t_g,\Delta_H).
+\]
+The deficit \(z_H\) is nonnegative. Summing the size bound and using
+\eqref{eq:margins} gives the first inequality below; counting memberships
+gives the equality:
+\begin{equation}\label{eq:cleanbudget}
+ z_H+\xi_H\le j_H,\qquad \sum_g t_g=n(w-z_H).
+\end{equation}
+The centers counted by \(t_g\) lie outside \(T_g\), and row \(g\)
+dominates their neighborhoods. By~\eqref{eq:replace}, and since each
+such center requires a point in its own open shell,
+\begin{equation}\label{eq:rowclean}
+ \tau_g\le K_g,\qquad t_g\le b_g,\qquad a_g+t_g\le v.
+\end{equation}
+Use the transposed construction to define \(\xi_G,z_G\) and the
+corresponding column counts.
+
+\subsection{Two scalar consequences}
+
+To compare a clean row with a packing in the other factor, one must
+account for the possibility that \(R_h\) is smaller than \(P_G\).
+The deficit in packing size is exactly what \(z_H\) measures. This
+gives a bound without choosing a threshold for the row size \(y_g\).
+
+\begin{lemma}\label{lem:scalar}
+Put \(S_g^*=E_g^*+J_g^*\). Then
+\begin{equation}\label{eq:Sbudget}
+ \frac1{nl}\sum_g t_g S_g^*\le q\bud_G+z_H .
+\end{equation}
+If \(c,\sigma\ge0\) and \(E_g^*+cy_g\ge\sigma l\) for all \(g\), then
+\begin{equation}\label{eq:scalar}
+ \sigma w\le (1+\sigma)z_H+\sigma k_H+cd\eta_H+q\bud_G .
+\end{equation}
+If also \(cd/(2-p)\le1+\sigma\), the right side may be replaced by
+\((1+\sigma)\bud_H+q\bud_G\).
+\end{lemma}
+
+\begin{proof}
+Use \(R_h\) in the transposed identity~\eqref{eq:master}. There is no
+overlap charge, and discarding nonnegative terms gives
+\[
+ \sum_{g\in R_h} S_g^*\le n\bud_G+(u-|R_h|)l .
+\]
+Sum over \(h\in P_H\) to get~\eqref{eq:Sbudget}. Now
+\(\sum_g t_g^0=\sum_g(t_g-\tau_g)\ge n(w-z_H-k_H)\).
+Multiply the local inequality by \(t_g^0\), sum, and use
+\(t_g^0E_g^*\le t_gS_g^*\) and \(\sum_g t_g^0y_g\le\Delta_H M\).
+Division by \(nl\) gives~\eqref{eq:scalar}. For the last assertion use
+\(z_H\le j_H\) and~\eqref{eq:budgets}.
+\end{proof}
+
+A second consequence limits the occupancy of a row whose points fall
+outside the center columns. It uses the fact that part membership and
+failure of domination in that part are mutually exclusive:
+\begin{equation}\label{eq:occrow}
+ b_g+2w_g=m_g+c_g+K_g+L_g\le s_H+K_g+L_g .
+\end{equation}
+Let \(r_g=\pos{a_g+b_g-v}\). This is at most the number of repetitions
+of row \(g\) across the \(v\) blocks, so \(\sum_g r_g\le n\xi_H\).
+Adding \(2a_g+b_g\le2v+r_g\) to~\eqref{eq:occrow} and summing over
+\(g\in P_G\) bounds \(2y(P_G)\). Substitute
+\(s_H=(1-q+\eta_H)l\), use the transpose of~\eqref{eq:margins},
+and then \(\xi_H\le j_H-z_H\). The result is
+\begin{equation}\label{eq:occscalar}
+ p(1-3q)\le 2e_G-2j_G+k_H+\ell_H+j_H-z_H+p\eta_H .
+\end{equation}
+
+\section{Limited sets and local covering costs}\label{sec:limited}
+
+In what follows \(L_q\) denotes an upper bound for \(|S|/k\) over
+\(2\)-limited sets in \(G\); \(L_p\) bounds \(|S|/l\) in \(H\). The
+subscripts reflect the opposite-factor ratios in the reservation bound.
+No estimate using \(R_d(x)\) will be needed at \(x=1\): by
+\eqref{eq:reserve}, \(p=1\) or \(q=1\) already gives \(d\ge1\).
+
+\subsection{Local covers by groups}
+
+Pair covers alone give only \(E_g^*+y_g\ge(1-q)l\). A large uncovered
+set may be cheaper to cover by triples or larger groups, and the
+remainder after exhausting a group size has bounded multiplicity. Keeping
+track of these remainder sizes gives several local inequalities from the
+same greedy cover.
+
+\begin{lemma}\label{lem:local}
+For each indicated pair \((c,\sigma)\) one has \(E_g^*+cy_g\ge\sigma l\)
+for all \(g\):
+\begin{equation}\label{eq:locals}
+\begin{array}{c|l}
+ c&\sigma\\ \hline
+ 1 & 1-q\\
+ 2 & 2-3q/2-L_p/2\\
+ r-1,\ r=4,5 &(r-1)-rq/2-rL_p/6-rH_4^r R_d(p),
+\end{array}
+\qquad H_4^r=\sum_{j=4}^r\frac1j .
+\end{equation}
+The last line assumes \(p<1\). Under the same assumption two bounds not
+using \(L_p\) are
+\begin{equation}\label{eq:nolocalL}
+ (c,\sigma)=
+ \bigl(3,3-2q-\tfrac73 R_d(p)\bigr),\qquad
+ \bigl(4,4-\tfrac52 q-\tfrac{47}{12}R_d(p)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+With \(U=U_g^*\), we have \(l-y_g\le\gamma_H(U)\) and
+\(|U|\le l+E_g^*-y_g\). Exhaust subsets of \(U\) of size \(r\) in a
+common closed neighborhood, then those of size \(r-1\), and so on down
+to pairs. Write \(n_r=|U|\) and \(n_j\) for the size before processing
+groups of size \(j\), with \(n_1\) the final remainder. The cost is at most
+\[
+ n_1+\sum_{j=2}^r\frac{n_j-n_{j-1}}j
+   =\frac{|U|}{r}+\sum_{j=1}^{r-1}\frac{n_j}{j(j+1)} .
+\]
+For \(j<r\) the remainder is \(j\)-limited. In particular \(n_1\le ql\),
+\(n_2\le L_p l\) when \(2<r\), and \(n_j\le jlR_d(p)\) when \(p<1\).
+Substitute the bounds and multiply by \(r\); this yields
+\eqref{eq:locals} for \(r=2,3,4,5\). Using \(2lR_d(p)\) for \(n_2\)
+instead gives~\eqref{eq:nolocalL}, since
+\(\sum_{j=2}^3 1/(j+1)=7/12\) and
+\(\sum_{j=2}^4 1/(j+1)=47/60\).
+\end{proof}
+
+\subsection{Correlated sampling}
+
+Independent sampling from a \(2\)-limited set pays for choosing both
+endpoints of an induced edge, even though at marginal \(1/2\) one can
+always choose exactly one of them. In fact the induced edges have no
+common endpoints. Correlating only the choices on each such edge removes
+adjacent overlap at \(1/2\), while preserving independence on the
+nonadjacent pairs whose contributions must cancel in the partition
+identity.
+
+\begin{lemma}\label{lem:theta}
+Let \(S\subseteq V(G)\) be \(2\)-limited and \(1/2\le\theta\le1\). Set
+\[
+ c_E=\theta(2-\theta),\qquad
+ c_y=\theta+\min\{\theta^2,2(1-\theta)^2\}.
 \]
 Then
-\begin{equation}\label{eq:theta_raw}
-(t + q)kl \ge \theta(q - \theta)|S|l + c_E(\theta)\sum_{g \in S} E_g^* + c_y(\theta)\sum_{g \in S} y_g.
+\begin{equation}\label{eq:theta}
+ (t+q)n\ge \theta(q-\theta)|S|l+
+             c_E\sum_{g\in S}E_g^*+c_y\sum_{g\in S}y_g .
 \end{equation}
-In particular:
-\begin{enumerate}[label=\textup{(\alph*)}, nosep]
-\item At $\theta = 1/2$, every $2$-limited $S \subseteq V(G)$ satisfies $|S|/k \le L_q^0 := \frac{4(t + q)}{2 - q}$.
-\item If $c > 1$ and $\sigma > 0$ satisfy $E_g^* + c y_g \ge \sigma l$ for all $g \in V(G)$, and if $w_2 = \frac{c_y(\theta) - c_E(\theta)}{c - 1} \ge 0$, $w_1 = c_E(\theta) - w_2 \ge 0$, and $D_\theta := \theta(q - \theta) + w_1(1 - q) + w_2 \sigma > 0$, then
-\begin{equation}\label{eq:theta_bound}
-\frac{|S|}{k} \le \frac{t + q}{\theta(q - \theta) + w_1(1 - q) + w_2 \sigma}.
-\end{equation}
-\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Since $S$ is $2$-limited and $g \in N_G[g]$ for each $g \in S$, each component of $G[S]$ is either an isolated vertex or a single edge. Sample a random subset $P' \subseteq S$ independently across components as follows: include each isolated vertex with probability $\theta$, and for each edge $\{u, v\}$ of $G[S]$ select $\{u, v\}$ with probability $2\theta - 1 \ge 0$, $\{u\}$ with probability $1 - \theta \ge 0$, and $\{v\}$ with probability $1 - \theta \ge 0$. Every vertex $g \in S$ has marginal probability $\Pr[g \in P'] = \theta$; every edge $\{u, v\}$ satisfies $\Pr[\{u, v\} \subseteq P'] = 2\theta - 1$; and every nonadjacent pair $\{g_1, g_2\} \subseteq S$ lies in distinct components and satisfies $\Pr[\{g_1, g_2\} \subseteq P'] = \theta^2$.
+The components of \(G[S]\) are isolated vertices and single edges.
+Independently across components, include each isolated vertex with
+probability \(\theta\); on each edge choose both endpoints, the first
+alone, or the second alone with probabilities \(2\theta-1,1-\theta,
+1-\theta\). Let \(P'\) be the result. The marginal is \(\theta\), and
+the joint inclusion probability of a nonadjacent pair is \(\theta^2\).
 
-Applying transposed~\eqref{eq:master} to $P'$, dropping the nonnegative slacks $\Delta_G(P'), K, L, V$, and the cover-excess sum, we obtain
+Apply the transposed identity~\eqref{eq:master} to \(P'\) and discard
+nonnegative terms. Since \(l+E_g^*+J_g^*=ql+2E_g^*+y_g\), taking
+expectations yields
 \[
-(t + q)kl = 3M - k(2l - v) \ge |P'|l + \sum_{g \in P'} (E_g^* + J_g^*) - 2\omega_G(P').
+ (t+q)n\ge \theta ql|S|+2\theta\sum_{g\in S}E_g^*
+                +\theta y(S)-2\mathbb E\omega_G(P').
 \]
-Since $l + E_g^* + J_g^* = ql + 2E_g^* + y_g$, taking expectations gives
+Let \(M_1,M_a,M_b\) be the \(y\)-masses of vertices whose closed
+neighborhoods meet \(S\) in one vertex, an adjacent pair, and a
+nonadjacent pair, respectively. These exhaust the positive
+multiplicities. Hence
 \[
-(t + q)kl \ge \theta q l |S| + 2\theta \sum_{g \in S} E_g^* + \theta y(S) - 2\mathbb{E}[\omega_G(P')].
+ \sum_{g\in S}E_g^*=M_1+2M_a+2M_b-|S|l,\qquad
+ \mathbb E\omega_G(P')=(2\theta-1)M_a+\theta^2 M_b.
 \]
-For each $x \in V(G)$, $|N_G[x] \cap S| \in \{0, 1, 2\}$. Let $M_1$ be the sum of $y_x$ over $x$ seeing exactly one vertex of $S$, $M_\adj$ the sum over $x$ seeing an adjacent pair in $S$, and $M_\non$ the sum over $x$ seeing a nonadjacent pair in $S$. Then
-\[
-\sum_{g \in S} E_g^* = M_1 + 2M_\adj + 2M_\non - |S|l,
-\qquad
-\mathbb{E}[\omega_G(P')] = (2\theta - 1)M_\adj + \theta^2 M_\non.
-\]
-Subtracting and adding $\theta^2 \sum_{g \in S} E_g^*$ cancels $M_\non$ identically:
+Eliminating \(M_b\) gives
 \begin{align*}
-2\theta \sum_{g \in S} E_g^* - 2\mathbb{E}[\omega_G(P')]
-&= \theta(2 - \theta)\sum_{g \in S} E_g^* - \theta^2 |S|l + \theta^2 M_1 + 2(1 - \theta)^2 M_\adj.
+ 2\theta\sum_{g\in S}E_g^*-2\mathbb E\omega_G(P')
+  ={}&c_E\sum_{g\in S}E_g^*-\theta^2|S|l\\
+     &+\theta^2M_1+2(1-\theta)^2M_a .
 \end{align*}
-Every $g \in S$ contributes $y_g$ to $M_1$ if $g$ is isolated in $G[S]$ and to $M_\adj$ if $g$ belongs to an edge of $G[S]$; hence $\theta^2 M_1 + 2(1 - \theta)^2 M_\adj \ge \min(\theta^2, 2(1 - \theta)^2) y(S)$. Substituting into the expectation inequality proves~\eqref{eq:theta_raw}.
-
-At $\theta = 1/2$, $c_E(1/2) = c_y(1/2) = 3/4$, and $E_g^* + y_g \ge (1 - q)l$ yields
-\[
-(t + q)kl \ge \left(\frac{1}{2}\left(q - \frac{1}{2}\right) + \frac{3}{4}(1 - q)\right)|S|l = \frac{2 - q}{4}|S|l,
-\]
-proving~(a). For~(b), $c_E(\theta) E_g^* + c_y(\theta) y_g = w_1(E_g^* + y_g) + w_2(E_g^* + c y_g) \ge (w_1(1 - q) + w_2 \sigma)l$, and~\eqref{eq:theta_raw} gives~\eqref{eq:theta_bound}.
+The mass \(y_g\) of a vertex \(g\in S\) occurs in \(M_1\) if \(g\) is
+isolated in \(G[S]\) and in \(M_a\) otherwise. The last two terms thus
+contribute at least \((c_y-\theta)y(S)\), proving~\eqref{eq:theta}.
 \end{proof}
 
-\begin{corollary}[Leftover $2$-limited trimming]\label{cor:trim_global}
-For any valid upper bound $L_q$ on $|S|/k$ over $2$-limited $S \subseteq V(G)$,
-\begin{equation}\label{eq:trim_global}
-(1 - q + \eta_H) L_q \ge d - q(1 - p) + e_H - j_H - k_H - 3d_H,
+At \(\theta=1/2\), both coefficients are \(3/4\). The first local bound
+in~\eqref{eq:locals} gives
+\begin{equation}\label{eq:Lzero}
+ |S|/k\le L_q^0=\frac{4(t+q)}{2-q},
 \end{equation}
-and symmetrically in direction $G$.
+since \(\frac12(q-\frac12)+\frac34(1-q)=(2-q)/4\).
+
+To use the higher-order local covers we need more weight on \(y_g\)
+than on \(E_g^*\). The difference \(c_y-c_E\) is the minimum of
+\(\theta(2\theta-1)\) and \((1-\theta)(2-3\theta)\), so it is positive
+on \((1/2,2/3)\), not on all of \((1/2,1)\). We use \(7/12\), a rational
+choice in this interval for which the two terms defining \(c_y\) are
+close and the decomposition below has positive coefficients for all three
+higher-order covers.
+
+At \(\theta=7/12\) the edge probabilities are \(1/6,5/12,5/12\) and
+\[
+ c_E=119/144,\qquad c_y=133/144,\qquad c_y-c_E=7/72 .
+\]
+Given a local pair \((c,\sigma)\) with \(c>1\), write
+\(w_2=(c_y-c_E)/(c-1)\), \(w_1=c_E-w_2\). If \(w_1,w_2\ge0\), then
+\[
+ c_E E_g^*+c_y y_g
+ =w_1(E_g^*+y_g)+w_2(E_g^*+cy_g).
+\]
+Consequently, whenever the denominator is positive,
+\begin{equation}\label{eq:thetaquot}
+ |S|/k\le
+ \frac{t+q}{\theta(q-\theta)+w_1(1-q)+w_2\sigma}.
+\end{equation}
+
+\subsection{Trimming the leftover parts}
+
+For the partition belonging to \(P_H\), each \(F_i\) need not itself be
+\(2\)-limited. Its defect, however, has already been charged to the
+master budget. Applying Lemma~\ref{lem:trim} separately to these sets
+therefore makes a global \(2\)-limited bound available without any
+classification by local degree.
+
+\begin{corollary}\label{cor:trim}
+For any valid \(L_q\), and likewise in the transposed direction,
+\begin{equation}\label{eq:globaltrim}
+ (1-q+\eta_H)L_q\ge d-q+w+e_H-j_H-k_H-3d_H .
+\end{equation}
 \end{corollary}
 
 \begin{proof}
-Apply Lemma~\ref{lem:trim} to each $F_i$ ($1 \le i \le s_H$) to obtain a $2$-limited $S_i \subseteq F_i$ with $|S_i| \ge |F_i| - 3\delta_G(F_i)$. Summing over $i = 1, \dots, s_H = (1 - q + \eta_H)l$ gives
-\[
-s_H L_q k \ge \sum_{i=1}^{s_H} |S_i| \ge \sum_{i=1}^{s_H} |F_i| - 3V_H = M - a_H - K_H - 3V_H.
-\]
-Dividing by $kl$ and substituting $a_H/(kl) = q(1 - p) - e_H + j_H$ from~\eqref{eq:ab_id} gives~\eqref{eq:trim_global} (including when $s_H = 0$).
+The \(2\)-limited remainders together have size at most \(s_H L_q k\)
+and at least \(\sum_i|F_i|-3V=M-x(P_H)-K-3V\). Use
+\(s_H=(1-q+\eta_H)l\) and~\eqref{eq:margins}. The argument also applies
+when there are no parts.
 \end{proof}
 
-\begin{remark}[Direct refutation of the $p = q = 7/50$ binned obstruction]\label{rem:uyar}
-At $d = 6999/10000$ ($t = 997/10000$) and $p = q = 7/50$, Uyar~\cite{Uyar2026} exhibits an explicit feasible point of the $39$-bin, $5$-layer LP with $e_H \ge 0.04209$, $j_H \le 0.00214$, $k_H \le 0.01609$, $d_H \le 0.03898$, and $\eta_H = 1591/7116862$. With $L_q^0 = \frac{4(t + q)}{2 - q} = \frac{2397}{4650} \approx 0.51548$, inequality~\eqref{eq:trim_global} gives
+\begin{remark}\label{rem:profile}
+Consider the explicit binned profile of~\cite{Uyar2026} at
+\(d=6999/10000\), \(p=q=7/50\). The stated profile has
+\(\eta_H=1591/7116862\), \(e_H\ge0.04209,\ j_H\le0.00214,\)
+\(k_H\le0.01609,\ d_H\le0.03898\). Here \(L_q^0=2397/4650\), so the
+left side of~\eqref{eq:globaltrim} using \(L_q^0\) is approximately
+\(0.44343\) and is less than \(0.44344\). Its right side is at least
 \[
-(1 - q + \eta_H) L_q^0 \approx 0.44343 < 0.48674 \le d - q(1 - p) + e_H - j_H - k_H - 3d_H,
+ 0.6999-0.14(0.86)+0.04209-0.00214-0.01609-3(0.03898)
+ =0.48642 .
 \]
-violating~\eqref{eq:trim_global} by more than $0.043$ without any binning. Even at $d = 1401/2000$, $L_q^0(7/50) = 161/310 \approx 0.51935$.
+Thus the \(1/2\)-sampling bound excludes this profile by more than
+\(0.0429\). This calculation excludes the specified profile, not all
+assignments with those packing ratios. At \(d=1401/2000\) the initial
+bound at \(q=7/50\) is \(L_q^0=161/310\).
 \end{remark}
 
-In Theorem~\ref{thm:main}, we use only the single rational choice $\theta = 7/12$, for which
-\[
-2\theta - 1 = \frac{1}{6}, \qquad 1 - \theta = \frac{5}{12}, \qquad c_E\left(\frac{7}{12}\right) = \frac{119}{144}, \qquad c_y\left(\frac{7}{12}\right) = \frac{133}{144}, \qquad c_y - c_E = \frac{7}{72},
-\]
-so $w_2 = \frac{7}{72(c - 1)} > 0$ and $w_1 = \frac{119}{144} - w_2 > 0$ for every $c \in \{2, 3, 4\}$. Starting from $L_q \le \min\bigl(\frac{4(t+q)}{2-q}, \frac{2(d-q)}{1-q}\bigr)$ and its transpose, two iterations of Lemma~\ref{lem:local_r}(a)--(b) ($r \le 5$) and Lemma~\ref{lem:theta}(b) at $\theta = 7/12$ yield sharp exact rational upper bounds on $(L_q, L_p)$.
+\section{The two solver-free bounds}\label{sec:analytic}
 
-\section{Solver-free proof of Theorem~\texorpdfstring{\ref{thm:elementary}}{1.2}}\label{sec:elementary}
+We prove Theorem~\ref{thm:elementary} before introducing the matrix
+relaxation. All terminating decimals in the proof stand for the
+corresponding exact rationals.
 
-Before constructing the two-sided matrix coupling for Theorem~\ref{thm:main}, we record the short elementary proof of Theorem~\ref{thm:elementary}.
+\subsection{The packing term}
 
-\subsection{The occupancy inequality}
+A small value of \(t\) relative to \(pq\) forces the packing ratios both
+to be small and to be close. The order-five local cover is useful in
+this range: its coefficient can absorb the cost of \(\eta\) in
+Lemma~\ref{lem:scalar}. We choose the packing coefficient by requiring
+the resulting one-variable inequalities to hold on the whole range,
+without subdividing the \((p,q)\)-plane.
 
-\begin{lemma}[Occupancy inequality]\label{lem:occ}
-In direction $H$,
-\begin{equation}\label{eq:occ_scalar}
-p(1 - 3q) \le 2e_G - 2j_G + k_H + \ell_H + j_H - z_H + p\eta_H,
+\begin{proof}[Proof of the first assertion of Theorem~\ref{thm:elementary}]
+Put \(\beta=29/200,\ \lambda=3\beta=87/200\). Suppose
+\(d<2/3+\beta pq\), so \(t<\lambda pq\), and take \(q\le p\).
+First,
+\begin{equation}\label{eq:smallrange}
+ q<9/20,\qquad p<1/2,\qquad d<6993/10000.
 \end{equation}
-and symmetrically in direction $G$.
-\end{lemma}
+Indeed \(p\le d<2/3+\beta p\) by~\eqref{eq:reserve}, so
+\(p<(2/3)/(1-\beta)<1/(1+\beta)\). The function
+\(S(p,q)=p+q-(1+\beta)pq\) is increasing in each coordinate in this
+range, and \(S(p,q)<2/3\). Since \(S(9/20,9/20)>2/3\), we have
+\(q<9/20\). Also \(p-q\le t<\lambda pq\) gives
+\(q\ge p/(1+\lambda p)\). This lower bound increases in \(p\);
+at \(p=1/2\) it is \(200/487\) and \(S(1/2,200/487)=329/487>2/3\).
+Hence \(p<1/2\), and \(d<2/3+\beta(9/40)<6993/10000\).
 
-\begin{proof}
-For each $g \in V(G)$, the definitions $K_g = y_g - a_g - m_g$ and $L_g = w_g - c_g$ together with $y_g = a_g + b_g + w_g$ and $m_g + c_g \le s_H$ give the exact identity and inequality
-\begin{equation}\label{eq:row_occ}
-b_g + 2w_g = 2y_g - 2a_g - b_g = m_g + c_g + K_g + L_g \le s_H + K_g + L_g.
-\end{equation}
-Moreover, $a_g \le |P_H| = v$, and $r_g := (a_g + b_g - v)_+$ counts excess points of row $g$ over $N_H[P_H]$ beyond one per block $N_H[h]$ ($h \in P_H$), so $\sum_{g \in V(G)} r_g \le \sum_{h \in P_H} \xi_h = kl\,\xi_H$. Since $2a_g + b_g \le 2v + r_g$, summing $2y_g \le s_H + K_g + L_g + 2v + r_g$ over $g \in P_G$ ($|P_G| = pk$) gives
+Use the transpose of the second pair in~\eqref{eq:nolocalL}, with
 \[
-2y(P_G) \le pk(l - v + \Delta_H + 2v) + K_H + L_H + kl\,\xi_H.
+ \sigma=4-\tfrac52 p-\tfrac{47}{12}R_d(q),\qquad
+ h_0=\frac{\lambda}{1-\lambda}=\frac{87}{113}.
 \]
-Dividing by $kl$, substituting $y(P_G)/(kl) = p(1 - q) - e_G + j_G$ from transposed~\eqref{eq:ab_id}, and using $\xi_H \le j_H - z_H$ from~\eqref{eq:z_xi} yields~\eqref{eq:occ_scalar}.
+To separate the symmetric estimate from the cost of the gap \(p-q\), set
+\[
+ s_0(x)=4-\tfrac52x-
+       \tfrac{47}{12}\frac{2/3-x+\beta x^2}{1-x}.
+\]
+We claim
+\begin{equation}\label{eq:sigmaanalytic}
+ \sigma\ge s_0(q)-3(p-q),\qquad
+ s_0(q)\ge11/10,\qquad s_0(q)\ge h_0(1+q).
+\end{equation}
+For the first inequality use
+\(d-q<2/3-q+\beta q^2+\beta q(p-q)\). The cost per unit gap is at most
+\(5/2+(47/12)\beta(9/11)<3\). For the other two inequalities,
+\((1-x)(s_0(x)-A-Cx)\) has coefficients, in ascending powers of \(x\),
+\[
+ \frac{25}{18}-A,\qquad -\frac{31}{12}+A-C,\qquad
+ \frac{4637}{2400}+C .
+\]
+For \((A,C)=(11/10,0)\) the constant and leading coefficients are
+positive and \(4c_0c_2-c_1^2=1747/54000>0\). For
+\((A,C)=(h_0,h_0)\) the same coefficients are positive and
+\(4c_0c_2-c_1^2=8982416/551620800>0\). This proves the claim.
+
+In particular \(\sigma\ge11/10-3\lambda(9/40)>0.806\), while
+\[
+ \frac{4d}{2-q}<\frac{4(0.6993)}{1.55}<1.806<1+\sigma .
+\]
+The simplified inequality of Lemma~\ref{lem:scalar}, transposed, now
+gives
+\[
+ \sigma pq\le(1+\sigma+p)t-(1+\sigma-p)(p-q).
+\]
+With \(t<\lambda pq\), this says that
+\[
+ [(1-\lambda)\sigma-\lambda(1+p)]pq+(1+\sigma-p)(p-q)<0 .
+\]
+Yet~\eqref{eq:sigmaanalytic} bounds the left side below by
+\[
+ [1+\sigma-p-(3-2\lambda)pq](p-q)\ge0,
+\]
+since the bracket exceeds
+\(1+0.806-1/2-(3-2\lambda)9/40>0\). This contradiction proves the
+packing term.
 \end{proof}
 
-\subsection{Proof of the packing-product bound}
+\subsection{The strict multiplicative estimate}
 
-Put $\beta = 29/200$ and $\lambda = 3\beta = 87/200$. Suppose for contradiction that $d < 2/3 + \beta pq$, so $t < \lambda pq$. Swap $G$ and $H$ if needed so that $q \le p$. We claim that
-\begin{equation}\label{eq:sec4_range}
-q < \frac{9}{20}, \qquad p < \frac{1}{2}, \qquad d < \frac{6993}{10000}.
+The packing term controls large \(pq\), while trimming is most effective
+when the packing ratios are small. To combine them, we keep the mean
+packing ratio and the square of the gap: the latter appears with opposite
+signs in \(pq\) and in the averaged clean-row budget. The case endpoints
+below are rational points at which the resulting scalar estimates overlap.
+
+\begin{proof}[Proof of the second assertion of Theorem~\ref{thm:elementary}]
+Suppose \(d\le d_0=137/200\), so \(0\le t\le T=11/200\). Write
+\[
+ A=(p+q)/2,\qquad b=|p-q|/2,\qquad m=\max(p,q)=A+b.
+\]
+The first assertion gives \(pq=A^2-b^2\le11/87\), and \(b\le T/2\).
+Since \(0.39(0.39-T)>11/87\), we have \(m<0.39\).
+
+We first record a uniform coefficient for the order-four local bound,
+with a slightly larger one available at small \(A\). By the first pair
+in~\eqref{eq:nolocalL}, a lower bound on \(\sigma\) in either direction
+at \(c=3\) is
+\begin{equation}\label{eq:orderfour}
+ \frac23-2m+\frac{0.735}{1-\min(p,q)},
 \end{equation}
-Indeed, $p \le d < 2/3 + \beta p$ gives $p < \frac{2/3}{1 - \beta} < \frac{1}{1 + \beta}$. By Lemma~\ref{lem:unreserved}(a), $p + q - (1 + \beta)pq < 2/3$, whose left-hand side increases in each variable on $[0, 1/(1 + \beta)]$. Evaluating at $p = q = 9/20$ exceeds $2/3$, so $q < 9/20$. Since $p - q \le t < \lambda pq$, we have $q \ge p / (1 + \lambda p)$. If $p \ge 1/2$, evaluating $p + q - (1 + \beta)pq$ at $p = 1/2$ and $q = (1/2)/(1 + \lambda/2)$ already exceeds $2/3$; hence $p < 1/2$, and $d < 2/3 + \beta(9/40) < 6993/10000$.
+since \((7/3)(1-d_0)=0.735\). For \(m\le0.35\) substitute
+\(\max(0,m-T)\) for the minimum. This bound decreases: above \(T\) its
+derivative is at most \(-2+0.735/(1-0.35+T)^2<0\), and below \(T\)
+it has slope \(-2\). Its value at \(0.35\) exceeds \(1\). If
+\(A\le0.268\), then \(m\le0.2955<0.296\), where the bound still exceeds
+\(26/25\).
 
-Apply transposed Lemma~\ref{lem:local_r}(c) ($r = 5$), setting $\sigma = 4 - \frac{5}{2}p - \frac{47}{12}\frac{d - q}{1 - q}$. Define $s_0(x) = 4 - \frac{5}{2}x - \frac{47}{12}\frac{2/3 - x + \beta x^2}{1 - x}$ and $h_0 = \frac{\lambda}{1 - \lambda} = \frac{87}{113}$. We verify that
-\begin{equation}\label{eq:sec4_sigma}
-\sigma \ge s_0(q) - 3(p - q), \qquad s_0(q) \ge \frac{11}{10}, \qquad s_0(q) \ge h_0(1 + q).
+For \(0.35\le m<0.39\), use the simplified Lemma~\ref{lem:scalar} in the
+direction with the smaller budget, at \(c=1,\ \sigma=1-m\). The
+absorption condition holds since \(d/(2-m)<1\). This gives
+\[
+ (1-m)pq\le2t-2(1-m)|p-q|.
+\]
+Consequently \(|p-q|\le T/(1-0.39)-0.35(0.35-T)/2<0.04\).
+Substitute \(m-0.04\) for the minimum in~\eqref{eq:orderfour}. Again
+the bound decreases, since \(-2+0.735/(1-0.39+0.04)^2<0\), and its
+value at \(0.39\) exceeds \(1\). Thus \(c=3,\sigma=1\) works everywhere
+in both directions, and \(\sigma=26/25\) works if \(A\le0.268\).
+
+Denote directional averages by bars, writing
+\(\bar\delta=(d_H+d_G)/2\). From~\eqref{eq:budgets} and
+\eqref{eq:occscalar},
+\begin{equation}\label{eq:average}
+\begin{aligned}
+ \bar e+\bar j+\bar k+2\bar\ell+(2-m)\bar\eta+\bar\delta&\le t,\\
+ A-3pq&\le2\bar e-\bar j-\bar z+\bar k+\bar\ell+m\bar\eta .
+\end{aligned}
 \end{equation}
-For the first inequality, $d - q < 2/3 - q + \beta q^2 + \beta q(p - q)$, and the resulting coefficient of $p - q$ is $\frac{5}{2} + \frac{47}{12}\beta\frac{q}{1 - q} < 3$ by~\eqref{eq:sec4_range}. For the other two, the numerator of $(1 - x)(s_0(x) - A - Cx)$ is the quadratic
+Eliminating \(\bar e\), using \(\bar j\ge\bar z\), and discarding
+\(3\bar\ell\) yields
 \[
-\left(\frac{25}{18} - A\right) + \left(-\frac{31}{12} + A - C\right)x + \left(\frac{5}{2} - \frac{47}{12}\beta + C\right)x^2.
+ 4\bar z+\bar k+(4-3m)\bar\eta+2\bar\delta\le2t-A+3pq .
 \]
-For both $(A, C) = (11/10, 0)$ and $(A, C) = (h_0, h_0)$, the constant and quadratic coefficients are positive and the discriminant is strictly negative, proving~\eqref{eq:sec4_sigma}.
-
-In particular $\sigma \ge \frac{11}{10} - 3\lambda\frac{9}{40} > 0.806$, while $\frac{4d}{2 - q} < \frac{4(0.6993)}{1.55} < 1.806 < 1 + \sigma$. Applying transposed Lemma~\ref{lem:threshold_free} (with $c = 4$) gives $\sigma pq \le (1 + \sigma + p)t - (1 + \sigma - p)(p - q)$. Because $t < \lambda pq$, this implies $(1 - \lambda)\sigma pq < \lambda(1 + p)pq - (1 + \sigma - p)(p - q)$. Yet~\eqref{eq:sec4_sigma} gives
-\[
-\bigl[(1 - \lambda)\sigma - \lambda(1 + p)\bigr]pq + (1 + \sigma - p)(p - q)
-\ge \bigl[1 + \sigma - p - (3 - 2\lambda)pq\bigr](p - q) \ge 0,
-\]
-where the bracket is strictly positive by~\eqref{eq:sec4_range} and $\sigma > 0.806$, a contradiction. Thus $\gamma(G \cart H) \ge \frac{2}{3}kl + \frac{29}{200}uv$.
-
-\subsection{Proof of the solver-free \texorpdfstring{$137/200$}{137/200} universal bound}
-
-Suppose $d \le d_0 = 137/200$, so $0 \le t \le T = 11/200 = 0.055$. Set $A = (p + q)/2$, $b_0 = |p - q|/2$, and $m = \max(p, q)$. Write unindexed symbols $z, e, j, k, \ell, \eta, \delta$ for averages of the two directional slacks (e.g.\ $z = (z_H + z_G)/2$, $\delta = (d_H + d_G)/2$). By the first part of Theorem~\ref{thm:elementary},
-\[
-pq = A^2 - b_0^2 \le \frac{d_0 - 2/3}{\beta} = \frac{11}{87}, \qquad b_0 \le \frac{T}{2}, \qquad m < 0.39,
-\]
-since $0.39(0.39 - T) > 11/87$.
-
-From Lemma~\ref{lem:local_r}(c) ($r = 4$), since $\frac{7}{3}(1 - d_0) = 0.735$, a lower bound on $\sigma$ in either direction is
-\begin{equation}\label{eq:sec5_sig}
-\frac{2}{3} - 2m + \frac{0.735}{1 - \min(p, q)}.
+Meanwhile \((q\bud_G+p\bud_H)/2=At+2b^2\), so averaged
+\eqref{eq:scalar} gives
+\begin{equation}\label{eq:avclean}
+ pq\le(1+1/\sigma)\bar z+\bar k+(3d/\sigma)\bar\eta+
+             (At+2b^2)/\sigma .
 \end{equation}
-For $m \le 0.35$, using $\min(p, q) \ge \max(0, m - T)$ yields a function decreasing on $[0, 0.35]$ (on $[T, 0.35]$ its derivative is $-2 + 0.735/(1 - m + T)^2 < 0$) whose value at $0.35$ exceeds $1$; if $A \le 0.268$ then $m \le 0.268 + T/2 = 0.2955 < 0.296$, where the value exceeds $26/25$. For $0.35 \le m < 0.39$, Lemma~\ref{lem:threshold_free} with $c = 1$, $\sigma = 1 - m$ in the smaller-budget direction gives $(1 - m)pq \le 2t - 2(1 - m)|p - q|$, whence $|p - q| \le T/(1 - 0.39) - 0.35(0.35 - T)/2 < 0.04$; substituting $\min(p, q) \ge m - 0.04$ into~\eqref{eq:sec5_sig} again decreases on $[0.35, 0.39]$ and exceeds $1$ at $0.39$. Thus $E_g^* + 3y_g \ge \sigma l$ and its transpose hold with $\sigma = 1$ everywhere (and $\sigma = 26/25$ when $A \le 0.268$).
-
-Averaging~\eqref{eq:budgets} and~\eqref{eq:occ_scalar} gives
-\begin{equation}\label{eq:avg_pair}
-e + j + k + 2\ell + (2 - m)\eta + \delta \le t,
-\qquad
-A - 3pq \le 2e - j - z + k + \ell + m\eta.
+Eliminate \(\bar k\) between these inequalities and use \(pq=A^2-b^2\).
+Writing \(\mathcal L=(2+A)t-A+2A^2\), we obtain
+\begin{equation}\label{eq:Lanalytic}
+\begin{aligned}
+ 2\bar z+(4-3m-3d)\bar\eta+2\bar\delta
+ + (1-1/\sigma)(\bar z+3d\bar\eta+At+2b^2)
+ \le \mathcal L .
+\end{aligned}
 \end{equation}
-Using $j \ge z$ to eliminate $e$ yields $4z + k + (4 - 3m)\eta + 2\delta \le 2t - A + 3pq$. Meanwhile, averaging~\eqref{eq:threshold_free} with $c = 3$ gives
-\begin{equation}\label{eq:avg_tf}
-pq \le (1 + 1/\sigma)z + k + (3d/\sigma)\eta + (At + 2b_0^2)/\sigma,
-\end{equation}
-using $(q\calB_G + p\calB_H)/2 = At + 2b_0^2$. Define $\calL = (2 + A)t - A + 2A^2$. Combining the two inequalities (canceling $b_0^2$ via $pq = A^2 - b_0^2$) gives, for any valid $\sigma \ge 1$,
-\begin{equation}\label{eq:calL}
-2z + (4 - 3m - 3d)\eta + 2\delta + \bigl(1 - 1/\sigma\bigr)(z + 3d\eta + At + 2b_0^2) \le \calL.
-\end{equation}
-Since $4 - 3m - 3d > 0$ for $m < 0.39$ and $d \le d_0$, taking $\sigma = 1$ gives $2z + (4 - 3m - 3d)\eta + 2\delta \le \calL$, and taking $\sigma = 26/25$ gives $\calL \ge At/26$ whenever $A \le 0.268$.
+Here \(4-3m-3d>0\). In particular \(2\bar\delta\le\mathcal L\) at
+\(\sigma=1\), and \(\mathcal L\ge At/26\) when \(A\le0.268\).
 
-\begin{itemize}[leftmargin=1.5em]
-\item \textbf{Case $0 \le A \le 0.21$.} Put $f(x) = 4(1 - x)(t + x)/(2 - x)$, which is concave since $f(x)/4 = t + x + 1 - (2 + t)/(2 - x)$. Averaging~\eqref{eq:trim_global} with $L_q^0, L_p^0$ bounds the left-hand side above by $f(A) + L_m^0 \eta$. On the right-hand side,~\eqref{eq:avg_pair} gives $e - j - k - 3\delta \ge 2e - t + 2\ell + (2 - m)\eta - 2\delta$, and substituting the second inequality of~\eqref{eq:avg_pair} plus $k \le t$ yields a lower bound $d - 2pq - 2t + (2 - 2m)\eta - 2\delta$. Since $L_m^0 \le 4(T + 0.39)/(2 - 0.39) < 2 - 2m$, we obtain
+\smallskip\noindent
+\emph{Small mean: \(A\le0.21\).}
+Put \(f_t(x)=4(1-x)(t+x)/(2-x)\). This is concave, since
+\(f_t(x)/4=t+x+1-(2+t)/(2-x)\). Average~\eqref{eq:globaltrim} and its
+transpose using \(L_q^0,L_p^0\). The average left side is at most
+\(f_t(A)+L_m^0\bar\eta\), and the right side is
+\(d-A+pq+\bar e-\bar j-\bar k-3\bar\delta\).
+The first inequality in~\eqref{eq:average} gives
 \[
-f(A) \ge d - 2pq - 2t - 2\delta \ge d + A - 4A^2 - (4 + A)t
+ \bar e-\bar j-\bar k-3\bar\delta
+ \ge 2\bar e-t+2\bar\ell+(2-m)\bar\eta-2\bar\delta .
 \]
-using $2\delta \le \calL$ and $pq \le A^2$. Replacing $t$ by $T$ weakens the inequality (since $d = (2 + t)/3$); on $[0, 0.21]$, the derivative of the right-hand side is at most $1$ while $f'(A) = 4[1 - (2 + T)/(2 - A)^2] > 1$, yet at $A = 0.21$ the right-hand side is $0.48705 > 4(0.79)(0.265)/1.79$, a contradiction.
-
-\item \textbf{Case $0.21 \le A \le 0.268$.} From $\calL \ge At/26$ we have $(2 + A - A/26)T - A + 2A^2 \ge 0$. This convex quadratic in $A$ is strictly negative at both $0.21$ and $0.268$, a contradiction.
-
-\item \textbf{Case $A \ge 0.268$.} Because $3d/(2 - m) < 2$, Lemma~\ref{lem:threshold_free} at $\sigma = 1, c = 3$ in the smaller-budget direction yields $pq \le (2 + m)t - 2(2 - m)b_0$, so
+Use the second inequality there to bound \(2\bar e\) below and use
+\(\bar k\le t\). The average right side is therefore at least
+\(d-2pq-2t+(2-2m)\bar\eta-2\bar\delta\).
+Since \(L_m^0\le4(T+0.39)/(2-0.39)<2-2m\), it follows that
 \[
-b_0 \le \frac{(2 + 0.39)T - 0.268^2 + (T/2)^2}{2(2 - 0.39)} < 0.02.
+ f_t(A)\ge d-2pq-2t-2\bar\delta
+          \ge d+A-4A^2-(4+A)t .
 \]
-Using $z + k + (2 - m)\eta \le t$ from~\eqref{eq:avg_pair} inside~\eqref{eq:avg_tf} at $\sigma = 1$ gives $A^2 - 3b_0^2 \le (1 + A)t + z + (t + m)\eta$. Since $t + m \le \frac{3}{5}(4 - 3m - 3d)$ for $m < 0.39$ and $t \le T$,~\eqref{eq:calL} implies $A^2 - 3b_0^2 \le (1 + A)t + \frac{3}{5}\calL$, i.e.\
+Increasing \(t\) to \(T\) raises the left side and lowers the right
+side, as \(d=(2+t)/3\). Yet \(f_T'(A)\ge
+4[1-(2+T)/(2-0.21)^2]>1\), while the right-side derivative is at most
+\(1\). Even at \(0.21\) the right side is \(0.48705\), greater than
+\(4(0.79)(0.265)/1.79\), a contradiction.
+
+\smallskip\noindent
+\emph{Intermediate mean: \(0.21\le A\le0.268\).}
+The bound \(\mathcal L\ge At/26\) requires
 \[
-3b_0^2 \ge -\frac{1}{5}A^2 + \frac{3}{5}A - \left(\frac{11}{5} + \frac{8}{5}A\right)t.
+ (2+A-A/26)T-A+2A^2\ge0 .
 \]
-At $t = T$, the right-hand side has derivative $(3 - 2A - 8T)/5 > 0$ on $[0.268, 0.39]$ and at $A = 0.268$ exceeds $3(0.02)^2$, contradicting $b_0 < 0.02$.
-\end{itemize}
-This completes the proof of Theorem~\ref{thm:elementary}.
+This convex quadratic is strictly negative at both endpoints. Indeed the
+positive term \((2+A-A/26)T\) there is \(2519/20800\) and \(6457/52000\),
+respectively, less than \(A-2A^2\) in each case.
 
-\section{Two-sided \texorpdfstring{$3 \times 3$}{3x3} coupling, center-cross caps, and \texorpdfstring{$W_G \times W_H$}{WG x WH} covering}\label{sec:twosided}
-
-We now assemble the complete $57$-variable bin-free linear system used to prove Theorem~\ref{thm:main}. All variables are manifestly nonnegative.
-
-\subsection{The \texorpdfstring{$3 \times 3$}{3x3} block matrix and class splits}
-
-Recall $V(G) = P_G \sqcup B_G^\sh \sqcup W_G$ and $V(H) = P_H \sqcup B_H^\sh \sqcup W_H$. Define the nine normalized block densities
+\smallskip\noindent
+\emph{Large mean: \(A\ge0.268\).}
+As \(3d/(2-m)<2\), the simplified Lemma~\ref{lem:scalar} in the
+smaller-budget direction gives \(pq\le(2+m)t-2(2-m)b\). Hence
 \[
-M_{\alpha\beta} = \frac{|D \cap (V_\alpha^G \times V_\beta^H)|}{kl}, \qquad \alpha, \beta \in \{P, B, W\}.
+ b\le\frac{(2+0.39)T-0.268^2+(T/2)^2}{2(2-0.39)}<0.02 .
 \]
-Splitting the nonnegative row slacks $K_g, L_g$ (direction $H$) and clean-row counts $t_g, (t_g - \Delta_H)_+$ across $V_\alpha^G$ defines, for $\alpha \in \{P, B, W\}$,
+Use \(\bar z+\bar k+(2-m)\bar\eta\le t\) in~\eqref{eq:avclean} at
+\(\sigma=1\). We get
+\(A^2-3b^2\le(1+A)t+\bar z+(t+m)\bar\eta\). But
+\(t+m\le(3/5)(4-3m-3d)\), as is seen at \(t=T,m=0.39,d=d_0\).
+Equation~\eqref{eq:Lanalytic} bounds the last two terms by
+\(3\mathcal L/5\), giving
 \[
-k_{H\alpha} = \frac{1}{kl}\sum_{g \in V_\alpha^G} K_g, \quad
-\ell_{H\alpha} = \frac{1}{kl}\sum_{g \in V_\alpha^G} L_g, \quad
-T_{H\alpha} = \frac{1}{kl}\sum_{g \in V_\alpha^G} t_g, \quad
-I_{H\alpha} = \frac{1}{kl}\sum_{g \in V_\alpha^G} (t_g - \Delta_H)_+,
+ 3b^2\ge -A^2/5+3A/5-(11/5+8A/5)t .
 \]
-and symmetrically $k_{G\beta}, \ell_{G\beta}, T_{G\beta}, I_{G\beta}$ in direction $G$. Together with the $16$ directional scalars $e_H, \dots, \xi_H$ and $e_G, \dots, \xi_G$, the six split scalars $\ej_{0H}, \ej_{1H}, I_{yH}, \ej_{0G}, \ej_{1G}, I_{yG}$, and the two discard scalars $\mu_H, \mu_G$ introduced below, this gives $16 + 9 + 24 + 6 + 2 = 57$ nonnegative variables.
-
-\begin{lemma}[Basic matrix and clean-row class inequalities]\label{lem:matrix_basic}
-The following equalities and inequalities hold (together with their transposes exchanging $G$ and $H$):
-\begin{enumerate}[label=\textup{(\alph*)}, nosep]
-\item $k_{HP} + k_{HB} + k_{HW} = k_H$, $\ell_{HP} + \ell_{HB} + \ell_{HW} = \ell_H$, and $T_{HP} + T_{HB} + T_{HW} + z_H = pq$.
-\item Row and column sums from~\eqref{eq:ab_id}:
-\begin{align*}
-M_{PP} + M_{PB} + M_{PW} + e_G - j_G &= p(1 - q), &
-M_{BP} + M_{BB} + M_{BW} - 2e_G + j_G &= pq, \\
-M_{WP} + M_{WB} + M_{WW} + e_G &= d - p,
-\end{align*}
-and the transposed column sums.
-\item Block bounds: $M_{PP} \le pq$, $M_{PP} + M_{PB} - \xi_H \le pq$, $M_{PP} + M_{PB} + M_{BP} \ge pq$, $M_{WW} \le d - p - q + pq$.
-\item Slack domination: $\ell_{H\alpha} \le M_{\alpha W}$, $k_{H\alpha} \le M_{\alpha B} + M_{\alpha W}$, $I_{H\alpha} \le \min(T_{H\alpha}, k_{H\alpha})$, $T_{H\alpha} \le M_{\alpha B}$ for all $\alpha \in \{P, B, W\}$, and $T_{HP} - I_{HP} \le p\eta_H$.
-\item Clean-row packing exclusivity:
-\[
-M_{PP} + T_{HP} + T_{HB} \le pq \qquad\text{and}\qquad M_{PP} + M_{PB} - \xi_H + T_{HB} \le pq.
-\]
-\item Matrix occupancy, unreserved-point, and projection bounds:
-\begin{align*}
-M_{PB} + 2M_{PW} - p\eta_H - k_{HP} - \ell_{HP} &\le p(1 - q), \\
-M_{PW} + M_{BW} + e_H &\ge p(1 - q), \\
-M_{PB} + M_{BB} + M_{PW} + M_{BW} &\ge p(1 - q).
-\end{align*}
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-Parts~(a)--(b) are direct restatements of~\eqref{eq:ab_id} and~\eqref{eq:z_xi}. In~(c), $M_{PP} \le pq$ holds because $|P_G \times P_H| = pqkl$; $M_{PP} + M_{PB} - \xi_H \le pq$ holds because the $G$-projection of $D \cap (P_G \times N_H[h])$ has size at most $|P_G| = pk$ while the repeated points in $P_G \times N_H[h]$ are at most $\xi_h$; $M_{PP} + M_{PB} + M_{BP} \ge pq$ holds because every $(g, h) \in P_G \times P_H$ requires a point of $D$ in the cross $(N_G[g] \times \{h\}) \cup (\{g\} \times N_H[h])$, and these crosses are pairwise disjoint; $M_{WW} \le d - p - q + pq$ is Lemma~\ref{lem:unreserved}(a).
-
-In~(d), $L_g \le w_g$, $K_g \le b_g + w_g$, $(t_g - \Delta_H)_+ \le \min(t_g, K_g)$ (by~\eqref{eq:K_replace}), and $t_g \le b_g$ (as each $h \in P_H$ with $g \in R_h \subseteq U_h$ requires a point in $\{g\} \times N_H(h)$); also $\sum_{g \in P_G} \min(t_g, \Delta_H) \le |P_G|\Delta_H = p\eta_H kl$ gives $T_{HP} - I_{HP} \le p\eta_H$.
-
-For~(e), fix $(g, h) \in P_G \times P_H$. Because $R_h$ is a packing, $|R_h \cap N_G[g]| \le 1$. If $(g, h) \in D$, then $N_G[g] \subseteq N_G[A_h]$ is disjoint from $U_h \supseteq R_h$, so $\one_{(g,h) \in D} + |R_h \cap N_G[g]| \le 1$; summing over $P_G \times P_H$ yields $M_{PP} + T_{HP} + T_{HB} \le pq$. For the second inequality, if $R_h \cap N_G(g)$ contains some $g'$, then Lemma~\ref{lem:clean_row} forbids any point of $D$ in $\{g\} \times N_H[h]$; hence $\one_{D \cap (\{g\} \times N_H[h]) \ne \varnothing} + |R_h \cap N_G(g)| \le 1$. Adding $(|D \cap (\{g\} \times N_H[h])| - 1)_+$, whose sum over $g \in P_G$ is at most $\xi_h$, and summing over $P_G \times P_H$ yields $M_{PP} + M_{PB} - \xi_H + T_{HB} \le pq$.
-
-For~(f), summing~\eqref{eq:row_occ} over $g \in P_G$ gives the first inequality. For the second, by the proof of Lemma~\ref{lem:unreserved}, each block $N_G[g] \times V(H)$ ($g \in P_G$) has at least $l$ reserved points out of $l + E_g^*$ total points, leaving at most $kl\,e_G$ unreserved points inside $N_G[P_G] \times V(H)$; thus the unreserved points in $V(G) \times N_H[P_H]$ (at least $q(1 - p)kl$ in number) satisfy $q(1 - p) \le e_G + M_{WP} + M_{WB}$. Substituting $M_{WP} + M_{WB} = (q + e_H) - (p + e_G - M_{PW} - M_{BW})$ from~(b) yields $M_{PW} + M_{BW} + e_H \ge p(1 - q)$. For the third, for each $g \in P_G$, the $H$-projection of $D \cap (N_G[g] \times V(H))$ dominates $H$, so it has size at least $l$ and therefore contains at least $l - |P_H| = (1 - q)l$ vertices in $B_H^\sh \cup W_H$; summing over $g \in P_G$ gives $M_{PB} + M_{BB} + M_{PW} + M_{BW} \ge p(1 - q)$.
+At \(t=T\) the right side increases on \([0.268,0.39]\), since its
+derivative is \((3-2A-8T)/5>0\). At \(0.268\) it is \(0.0018512\),
+greater than \(3(0.02)^2\). This contradicts the bound on \(b\) and
+completes the proof.
 \end{proof}
 
-\subsection{Two-sided center-cross surplus and \texorpdfstring{$2 \times 2$}{2x2} triple-deletion cap}
+\section{Coupling the two partitions}\label{sec:couple}
 
-Define the open-shell discard variables
+For the sharper bound we need to know \emph{where} the costs in the
+two budgets are incurred. A point outside \(P_H\), for instance, may
+still be in a packing block of each factor. Keeping a matrix of point
+counts and splitting the row costs by the same classes preserves this
+information without partitioning the range of row sizes.
+
+\subsection{Block counts, classes, and occupancy}
+
+Index the partitions \(P_G,B_G,W_G\) and \(P_H,B_H,W_H\) by \(P,B,W\),
+and write their classes as \(V_\alpha^G,V_\beta^H\). Define
 \[
-\mu_H = \frac{1}{kl}\sum_{h \in P_H} (b_h - |U_h|) \ge 0,
-\qquad
-\mu_G = \frac{1}{kl}\sum_{g \in P_G} (b_g^* - |U_g^*|) \ge 0,
+ M_{\alpha\beta}=\frac{|D\cap(V_\alpha^G\times V_\beta^H)|}{n},\qquad
+ (k_{H\alpha},\ell_{H\alpha},T_{H\alpha},I_{H\alpha})
+ =\frac1n\sum_{g\in V_\alpha^G}(K_g,L_g,t_g,\tau_g).
 \]
-where $b_g^* = y(N_G(g))$.
-
-\begin{lemma}[Center-cross surplus and $2 \times 2$ packing cap]\label{lem:cuts12}
-We have $\xi_H \le \mu_H \le \min(e_H, j_H)$, $\xi_G \le \mu_G \le \min(e_G, j_G)$,
-\begin{equation}\label{eq:cross_surplus}
-M_{PP} + M_{PB} + M_{BP} - pq \le \min(\mu_H + \xi_G,\, \mu_G + \xi_H),
+Direction \(G\) splits column quantities over the classes in \(H\);
+transposition interchanges the two indices of \(M\). A star in a
+matrix subscript denotes summation over that index. Directly from the
+definitions and~\eqref{eq:margins},
+\begin{equation}\label{eq:classKL}
+ \sum_\alpha k_{H\alpha}=k_H,\qquad
+ \sum_\alpha\ell_{H\alpha}=\ell_H ,
 \end{equation}
-and
-\begin{equation}\label{eq:two_pt_cap}
-2M_{PP} + M_{PB} + M_{BP} + M_{BB} \le 2pq + 3(j_H + j_G) - 2(\mu_H + \mu_G).
+together with the transposes, and
+\begin{equation}\label{eq:matrixmargins}
+\begin{aligned}
+ (M_{P*},M_{B*},M_{W*})
+  &=(p-w-e_G+j_G,\ w+2e_G-j_G,\ d-p-e_G),\\
+ (M_{*P},M_{*B},M_{*W})
+  &=(q-w-e_H+j_H,\ w+2e_H-j_H,\ d-q-e_H).
+\end{aligned}
 \end{equation}
-\end{lemma}
 
-\begin{proof}
-For each $h \in P_H$, retain one point of $D$ in $\{g\} \times N_H(h)$ for each $g \in U_h$, discarding $b_h - |U_h|$ open-shell points. The retained open-shell points have distinct row coordinates outside $A_h$, so the remaining points in $V(G) \times N_H[h]$ have zero repetitions; hence $b_h - |U_h| \ge \xi_h$. Since $x_h + |U_h| \ge k$, we have $b_h - |U_h| \le x_h + b_h - k = E_h$, and~\eqref{eq:J_decomp} gives $b_h - |U_h| \le J_h$. Summing over $h \in P_H$ gives $\xi_H \le \mu_H \le \min(e_H, j_H)$.
-
-For $(g, h) \in P_G \times P_H$, set $n_{gh} = |A_h \cap N_G[g]|$. A retained point in $\{g\} \times N_H(h)$ has row $g \in U_h$, which requires $n_{gh} = 0$, and at most one point is retained per pair $(g, h)$. Since $\sum_{g,h} n_{gh} = kl(M_{PP} + M_{BP})$ and $\sum_{g,h} (n_{gh} - 1)_+ \le kl\,\xi_G$ (repeated column coordinates within $G$-packing blocks), the number of pairs $(g, h) \in P_G \times P_H$ with $n_{gh} = 0$ is at most $kl(pq - M_{PP} - M_{BP} + \xi_G)$. Adding the at most $kl\,\mu_H$ discarded $PB$ points yields $M_{PB} \le pq - M_{PP} - M_{BP} + \xi_G + \mu_H$, proving~\eqref{eq:cross_surplus} by symmetry.
-
-For~\eqref{eq:two_pt_cap}, continue from the retained open-shell points in each block $h \in P_H$ (whose row coordinates form $U_h$): apply Lemma~\ref{lem:trim} to delete at most $3\delta_G(U_h)$ retained points so that the surviving open-shell points over $N_H(h)$ have distinct rows forming a $2$-limited subset of $U_h$. By~\eqref{eq:J_decomp}, $\delta_G(U_h) \le J_h - (b_h - |U_h|)$, so the total number of points deleted in direction $H$ is at most
-\[
-\sum_{h \in P_H} \bigl((b_h - |U_h|) + 3\delta_G(U_h)\bigr) \le \sum_{h \in P_H} \bigl(3J_h - 2(b_h - |U_h|)\bigr) = kl(3j_H - 2\mu_H).
-\]
-Perform the transposed marking in direction $G$ independently (using the original $D$ to define both deletion lists), marking at most $kl(3j_G - 2\mu_G)$ points.
-
-Consider any disjoint box $N_G[g] \times N_H[h]$ with $(g, h) \in P_G \times P_H$, and count its \emph{unmarked} points (points surviving both lists). If $(g, h) \in D$, then every other point of $D$ in $N_G[g] \times N_H[h]$ fails the avoidance test ($U_h$ or $U_g^*$) in at least one direction, so only $(g, h)$ survives; thus $(g, h)$ contributes $2$ to $2M_{PP} + M_{PB} + M_{BP} + M_{BB}$ while all other points in the box are marked. If $(g, h) \notin D$, a surviving $PB$ point and a surviving $BP$ point cannot coexist in the box, since a $BP$ point gives $A_h \cap N_G[g] \ne \varnothing$, forbidding $g \in U_h$. If no $BP$ point survives in the box, then all surviving points lie in $N_G[g] \times N_H(h)$; since surviving open-shell points over $N_H(h)$ have distinct rows forming a $2$-limited set, at most two points survive in the box. Symmetrically, if no $PB$ point survives, at most two points survive. Summing the cap of $2$ over all $pqkl$ disjoint boxes and adding the two deletion bounds proves~\eqref{eq:two_pt_cap}.
-\end{proof}
-
-\subsection{Clean-row \texorpdfstring{$(E^* + J^*)$}{(E* + J*)} split and \texorpdfstring{$\Delta$}{Delta}-free \texorpdfstring{$I_y$}{Iy} bound}
-
-Define the nonnegative split clean-row excess and row-weight variables
-\[
-\ej_{0H} = \frac{1}{kl^2}\sum_{g \in V(G)} \min(t_g, \Delta_H)(E_g^* + J_g^*),
-\qquad
-\ej_{1H} = \frac{1}{kl^2}\sum_{g \in V(G)} (t_g - \Delta_H)_+(E_g^* + J_g^*),
-\]
-\[
-I_{yH} = \frac{1}{kl^2}\sum_{g \in V(G)} (t_g - \Delta_H)_+ y_g,
-\]
-and analogously $\ej_{0G}, \ej_{1G}, I_{yG}$ in direction $G$.
-
-\begin{lemma}[Clean-row split and $\Delta$-free $I_y$ bound]\label{lem:ej_split}
-The following hold (together with their transposes):
-\begin{enumerate}[label=\textup{(\alph*)}, nosep]
-\item $\ej_{0H} + \ej_{1H} \le q\calB_G + z_H$.
-\item $I_{yH} \le \frac{1}{2}(I_{HP} + I_{HB} + I_{HW}) + \frac{q}{2}(k_H + \ell_H + \xi_H)$.
-\item Let $\mathrm{bw}_G := d - p(1 - q) + \calB_G$. Whenever $c_{\mathrm{use}}, s_{\mathrm{use}} \ge 0$ satisfy $E_g^* + J_g^* + c_{\mathrm{use}} y_g \ge s_{\mathrm{use}} l$ for all $g \in V(G)$, we have
-\begin{align*}
-s_{\mathrm{use}}(pq - z_H - I_{HP} - I_{HB} - I_{HW}) &\le \ej_{0H} + c_{\mathrm{use}} d \eta_H, \\
-s_{\mathrm{use}}(T_{HB} + T_{HW} - I_{HB} - I_{HW}) &\le \ej_{0H} + c_{\mathrm{use}} \mathrm{bw}_G \eta_H, \\
-s_{\mathrm{use}}(I_{HP} + I_{HB} + I_{HW}) &\le \ej_{1H} + c_{\mathrm{use}} I_{yH}.
-\end{align*}
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-Part~(a) is~\eqref{eq:ej_total} divided by $kl^2$. For~(b), take any $g \in V(G)$ with $\tau_g := t_g - \Delta_H > 0$. Recall $2y_g \le s_H + K_g + L_g + 2a_g + b_g$ from~\eqref{eq:row_occ}, where $s_H = l - v + \Delta_H$ and $a_g + b_g \le v + r_g$ with $r_g = (a_g + b_g - v)_+$. Because $g \in R_h \subseteq U_h$ implies $h \notin T_g$, the sets $T_g \cap P_H$ and $\{h \in P_H : g \in R_h\}$ are disjoint subsets of $P_H$, so $a_g + t_g \le v$, i.e.\ $a_g + \Delta_H \le v - \tau_g$. Substituting yields
-\[
-2y_g \le (l - v + \Delta_H) + K_g + L_g + (v - t_g) + (v + r_g) = (1 + q)l + (K_g - \tau_g) + L_g + r_g.
-\]
-By~\eqref{eq:K_replace}, $0 < \tau_g \le K_g$ (so $K_g - \tau_g \ge 0$), and $\tau_g \le t_g \le v = ql$. Multiplying by $\tau_g$ and bounding the second factor on $(K_g - \tau_g) + L_g + r_g$ by $ql$ gives
-\[
-2\tau_g y_g \le (1 + q)l\tau_g + ql(K_g - \tau_g) + ql L_g + ql r_g = l\tau_g + ql(K_g + L_g + r_g).
-\]
-This inequality also holds trivially when $t_g \le \Delta_H$. Summing over all $g \in V(G)$, using $\sum_g r_g \le kl\,\xi_H$, and dividing by $2kl^2$ proves~(b).
-
-For~(c), multiply $E_g^* + J_g^* + c_{\mathrm{use}} y_g \ge s_{\mathrm{use}} l$ by $\min(t_g, \Delta_H)$ and sum over $g \in V(G)$ (for the first inequality) and over $g \in B_G^\sh \cup W_G$ (for the second, observing that $\frac{1}{kl}\sum_{g \in B_G^\sh \cup W_G} y_g = d - a_G/(kl) = d - p(1 - q) + e_G - j_G \le \mathrm{bw}_G$ by~\eqref{eq:budgets}--\eqref{eq:ab_id}). Multiplying by $(t_g - \Delta_H)_+$ and summing over $g \in V(G)$ yields the third inequality.
-\end{proof}
-
-Notice that every local pair $(c, \sigma)$ from Lemma~\ref{lem:local_r}(a)--(b) gives two valid pairs $(c_{\mathrm{use}}, s_{\mathrm{use}})$ for Lemma~\ref{lem:ej_split}(c): $(c, \sigma)$ itself (since $J_g^* \ge 0$), and $(2c - 1, 2\sigma - 1 + q)$ (since $J_g^* = E_g^* + y_g - (1 - q)l$).
-
-\subsection{Leftover--leftover (\texorpdfstring{$W_G \times W_H$}{WG x WH}) covering bounds}
-
-\begin{lemma}[$W_G \times W_H$ covering bounds]\label{lem:ww}
-Let $X_{H}^{\mathrm{rem}} := M_{BW} - \ell_{HB} + M_{WW} - \ell_{HW}$ and $F_{H}^{\mathrm{rem}} := M_{WB} + M_{WW} - k_{HW}$. For any valid upper bound $L_q$ on $|S|/k$ over $2$-limited $S \subseteq V(G)$, the following three inequalities hold (together with their transposes):
+\begin{lemma}\label{lem:matrix}
+The following block bounds hold:
+\begin{equation}\label{eq:blockineq}
+\begin{aligned}
+ M_{PP}&\le w,& M_{WW}&\le d-p-q+w,\\
+ M_{PP}+M_{PB}&\le w+\xi_H,&
+ M_{PP}+M_{BP}&\le w+\xi_G,\\
+ M_{PP}+M_{PB}+M_{BP}&\ge w .
+\end{aligned}
+\end{equation}
+The following directional relations hold along with their transposes:
 \begin{align}
-X_{H}^{\mathrm{rem}} + F_{H}^{\mathrm{rem}} &\ge (1 - q)(1 - p) + (1 - p)\eta_H + (1 - q)\eta_G, \label{eq:ww1}\\
-2X_{H}^{\mathrm{rem}} + F_{H}^{\mathrm{rem}} &\ge (1 - q)(2 - 3p) + (2 - 3p)\eta_H + 2(1 - q)\eta_G, \label{eq:ww2}\\
-6X_{H}^{\mathrm{rem}} + 2F_{H}^{\mathrm{rem}} &\ge (1 - q)(6 - 9p - L_q) + (6 - 9p - L_q)\eta_H + 6(1 - q)\eta_G. \label{eq:ww3}
+ \ell_{H\alpha}&\le M_{\alpha W},&
+ k_{H\alpha}&\le M_{\alpha B}+M_{\alpha W}, \label{eq:KLdom}\\
+ \sum_\alpha T_{H\alpha}+z_H&=w,&
+ T_{HP}-I_{HP}&\le p\eta_H, \label{eq:Tsplit}\\
+ I_{H\alpha}&\le\min(T_{H\alpha},k_{H\alpha}),&
+ T_{H\alpha}&\le M_{\alpha B}. \label{eq:Idom}
+\end{align}
+In addition,
+\begin{equation}\label{eq:exclusive}
+ M_{PP}+T_{HP}+T_{HB}\le w,\qquad
+ M_{PP}+M_{PB}-\xi_H+T_{HB}\le w .
+\end{equation}
+The occupancy, unreserved-point, and projection inequalities are
+\begin{equation}\label{eq:matrixocc}
+\begin{aligned}
+ M_{PB}+2M_{PW}-k_{HP}-\ell_{HP}&\le p-w+p\eta_H,\\
+ M_{PW}+M_{BW}+e_H&\ge p-w,\\
+ M_{PW}+M_{BW}+M_{PB}+M_{BB}&\ge p-w ,
+\end{aligned}
+\end{equation}
+again with their transposes.
+\end{lemma}
+
+\begin{proof}
+The first bound on \(M_{PP}\) is capacity and the bound on \(M_{WW}\)
+is~\eqref{eq:reserve}. In each \(H\)-block at most \(u\) distinct center
+rows occur; restoring repetitions gives the bound with \(\xi_H\).
+The bound with \(\xi_G\) follows by transposition. Each \((g,h)\in
+P_G\times P_H\) needs a point on
+\((N_G[g]\times\{h\})\cup(\{g\}\times N_H[h])\). These crosses lie in
+disjoint boxes, proving the lower bound in~\eqref{eq:blockineq}.
+
+Sum \(L_g\le w_g,\ K_g\le b_g+w_g\) over each class
+for~\eqref{eq:KLdom}. For~\eqref{eq:Tsplit} use~\eqref{eq:cleanbudget}
+and \(\sum_{g\in P_G}t_g^0\le u\Delta_H\).
+Equation~\eqref{eq:Idom} follows from \(\tau_g\le t_g\) and
+\eqref{eq:rowclean}.
+
+Fix a center pair \(g,h\). At most one vertex of \(R_h\) lies in \(N_G[g]\).
+If \((g,h)\in D\), none does, since \(N_G[g]\cap U_h=\varnothing\).
+Summing this exclusion gives the first inequality in~\eqref{eq:exclusive}.
+If \(R_h\) meets the \emph{open} \(N_G(g)\), Lemma~\ref{lem:clean}
+forbids any point of row \(g\) over \(N_H[h]\). Otherwise the indicator
+of a nonempty segment in that row is at most one. Summing and restoring
+the repetitions, at cost at most \(n\xi_H\), proves the second inequality.
+
+Summing~\eqref{eq:occrow} over \(P_G\) proves the first line
+of~\eqref{eq:matrixocc}. For the second, the column sums give
+\(M_{PW}+M_{BW}+e_H=d-q-M_{WW}\); now use the unreserved-point bound
+\eqref{eq:reserve}. For the third, in each \(G\)-block the \(H\)-projection
+dominates \(H\), so at least \(l-v\) distinct columns lie outside \(P_H\).
+Summing over \(u\) blocks proves the claim. In both lower bounds the
+right side is \(u(l-v)/n=p-w\).
+\end{proof}
+
+\subsection{Surplus in a center cross}
+
+Repetitions alone do not measure the surplus on a cross: even points in
+distinct rows can be unnecessary to cover the center column. We first
+keep one shell witness per row that actually needs one. For the stronger
+box count, we trim the witnesses in both directions, marking against
+the original \(D\) so that removing a point in one direction cannot
+change the avoidance test in the other.
+
+Define the normalized discard counts
+\[
+ \mu_H=\frac1n\sum_{h\in P_H}(b_h-|U_h|),\qquad
+ \mu_G=\frac1n\sum_{g\in P_G}\bigl(y(N_G(g))-|U_g^*|\bigr).
+\]
+
+\begin{lemma}\label{lem:cap}
+We have
+\begin{equation}\label{eq:discard}
+ \xi_H\le\mu_H\le\min(e_H,j_H),\qquad
+ \xi_G\le\mu_G\le\min(e_G,j_G).
+\end{equation}
+Moreover,
+\begin{align}
+ M_{PP}+M_{PB}+M_{BP}-w
+ &\le \min(\mu_H+\xi_G,\mu_G+\xi_H),\label{eq:cross}\\
+ 2M_{PP}+M_{PB}+M_{BP}+M_{BB}
+ &\le 2w+3(j_H+j_G)-2(\mu_H+\mu_G).\label{eq:cap}
 \end{align}
 \end{lemma}
 
 \begin{proof}
-Fix any $H$-leftover part $\pi_i \subseteq W_H$ ($1 \le i \le s_H$). Because $W_G = V(G) \setminus N_G[P_G]$ has no edges to $P_G$, the subset $N_G[X_i] \cap W_G$ is dominated solely by $X_i \cap (B_G^\sh \cup W_G)$. Hence $X_i \cap (B_G^\sh \cup W_G)$ together with any cover of $F_i \cap W_G$ dominates all of $W_G$, yielding
+In the open shell of \(h\in P_H\), keep one point in each row in \(U_h\)
+and discard all others. The kept rows are distinct and outside \(A_h\),
+so the \(b_h-|U_h|\) discarded points eliminate all row repetitions in
+the closed block. This count is at most \(E_h\) by \(k\le x_h+|U_h|\)
+and at most \(J_h\) by~\eqref{eq:J}. Summation and transposition give
+\eqref{eq:discard}.
+
+For center pairs set \(n_{gh}=|A_h\cap N_G[g]|\). Then
+\(\sum n_{gh}=n(M_{PP}+M_{BP})\), and
+\(\sum\pos{n_{gh}-1}\le n\xi_G\) counts repetitions restricted to center
+columns. A kept \(PB\) point requires \(n_{gh}=0\), with at most one
+such point per pair. The number of zero entries is
+\(uv-\sum n_{gh}+\sum\pos{n_{gh}-1}\). Discarded \(PB\) points number at
+most \(n\mu_H\), proving the first upper bound in~\eqref{eq:cross}.
+Transpose for the second.
+
+Continue in the \(H\)-direction by deleting triples of the kept points
+as in Lemma~\ref{lem:trim}, applied to their distinct row coordinates
+\(U_h\). Mark both the initial discards and the triple deletions.
+By~\eqref{eq:J}, their total is at most
 \[
-|X_i \cap (B_G^\sh \cup W_G)| + \gamma_G(F_i \cap W_G) \ge \gamma_G(W_G) = s_G = (1 - p + \eta_G)k.
+ \sum_{h\in P_H}\bigl(b_h-|U_h|+3\delta_G(U_h)\bigr)
+       \le n(3j_H-2\mu_H).
 \]
-Bounding $\gamma_G(F_i \cap W_G)$ successively by:
-\begin{enumerate}[label=\textup{(\roman*)}, nosep]
-\item the trivial cover $|F_i \cap W_G|$,
-\item the pair-matching bound $(|F_i \cap W_G| + u)/2$ from Lemma~\ref{lem:trim}, and
-\item the triple-trimming bound $|F_i \cap W_G|/3 + u/2 + L_q k / 6$ (trimming triples from $F_i \cap W_G$ down to a $2$-limited remainder of size at most $L_q k$, then applying the pair bound)
-\end{enumerate}
-gives, after clearing denominators $1, 2, 6$,
-\begin{align*}
-|X_i \cap (B_G^\sh \cup W_G)| + |F_i \cap W_G| &\ge (1 - p + \eta_G)k, \\
-2|X_i \cap (B_G^\sh \cup W_G)| + |F_i \cap W_G| &\ge (2 - 3p + 2\eta_G)k, \\
-6|X_i \cap (B_G^\sh \cup W_G)| + 2|F_i \cap W_G| &\ge (6 - 9p - L_q + 6\eta_G)k.
-\end{align*}
-Now sum over $i = 1, \dots, s_H = (1 - q + \eta_H)l$. Since $\sum_i |X_i \cap (B_G^\sh \cup W_G)| = \sum_{g \in B_G^\sh \cup W_G} c_g = (M_{BW} - \ell_{HB} + M_{WW} - \ell_{HW})kl$ and $\sum_i |F_i \cap W_G| = \sum_{g \in W_G} m_g = (M_{WB} + M_{WW} - k_{HW})kl$, dividing by $kl$ and dropping the nonnegative product term $r\eta_H \eta_G$ ($r \in \{1, 2, 6\}$) yields~\eqref{eq:ww1}--\eqref{eq:ww3}.
+Independently form the transposed list from \(D\), of size at most
+\(n(3j_G-2\mu_G)\). Neither list marks centers of the boxes.
+
+Consider the points surviving both lists in \(N_G[g]\times N_H[h]\).
+If its center belongs to \(D\), each other point fails an avoidance test:
+an open-shell row in \(N_G[g]\) cannot be in \(U_h\), and the transposed
+test applies on the center column. Only the center survives. If the
+center is absent, surviving \(PB\) and \(BP\) points cannot coexist:
+already an original \(BP\) point prevents \(g\) from lying in \(U_h\).
+With no surviving \(BP\), all survivors lie over \(N_H(h)\), with
+distinct rows in a \(2\)-limited set meeting \(N_G[g]\) at most twice.
+With no surviving \(PB\), use the transpose. Thus the surviving weight
+is at most two per box, giving a center weight two and every other point
+weight one. All marked points have weight one. Adding the two bounds on
+their numbers to \(2uv\) proves~\eqref{eq:cap}.
 \end{proof}
 
-\section{Exact rational McCormick relaxation and proof of Theorem~\texorpdfstring{\ref{thm:main}}{1.1}}\label{sec:certificate}
+\subsection{Splitting the clean-row excess}
 
-\subsection{Why McCormick lifting makes the certificate compact}
+Equation~\eqref{eq:scalar} charges the mass of the first
+\(\min(t_g,\Delta_H)\) memberships of a row differently from its excess
+memberships. A direct bound on \(\tau_g y_g\) using the row occupancy
+would bring back a term \(\Delta_H\tau_g\). The disjointness
+\(a_g+t_g\le v\) removes that term before multiplication, giving a bound
+in the existing linear costs.
 
-To refute the $57$-variable system across the entire continuous two-dimensional band
+Define
+\begin{equation}\label{eq:ejdef}
+ (\ej_{0H},\ej_{1H},I_{yH})
+ =\frac1{nl}\sum_g(t_g^0 S_g^*,\,\tau_g S_g^*,\,\tau_g y_g).
+\end{equation}
+The transposed quantities are normalized by \(nk\). Write
+\(I_H=\sum_\alpha I_{H\alpha}\); this is an abbreviation, not an
+additional variable.
+
+\begin{lemma}\label{lem:split}
+The following inequalities hold in direction \(H\) and by transposition:
+\begin{align}
+ \ej_{0H}+\ej_{1H}-z_H&\le q\bud_G,\label{eq:ejbound}\\
+ I_{yH}&\le I_H/2+(q/2)(k_H+\ell_H+\xi_H).\label{eq:Iy}
+\end{align}
+Put \(\bw_G=d-p+w+\bud_G\). If \(c_*,s_*\ge0\) satisfy
+\(S_g^*+c_*y_g\ge s_*l\) for every row, then
+\begin{equation}\label{eq:couplings}
+\begin{aligned}
+ s_*(w-z_H-I_H)&\le\ej_{0H}+c_*d\eta_H,\\
+ s_*(T_{HB}+T_{HW}-I_{HB}-I_{HW})
+      &\le\ej_{0H}+c_*\bw_G\eta_H,\\
+ s_* I_H&\le\ej_{1H}+c_* I_{yH}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Equation~\eqref{eq:ejbound} is~\eqref{eq:Sbudget}. For \(\tau_g>0\),
+add \(2a_g+b_g\le(v-t_g)+(v+r_g)\) to~\eqref{eq:occrow}. Inserting
+\(s_H=l-v+\Delta_H\) gives
 \[
-B(d) = \{(p, q) \in [0, p_{\max}]^2 : q \le p,\ p - q \le t,\ p + q - pq \le d\},
+ 2y_g\le(1+q)l+(K_g-\tau_g)+L_g+r_g.
 \]
-a naive interval relaxation freezes $(p, q)$ to box extremes $[p_0, p_1] \times [q_0, q_1]$ independently in each equation, introducing $O(p_1 - p_0)$ slack into every row/column equality and requiring tens of thousands of tiny boxes. Instead, we adjoin three nonnegative variables $(p, q, w)$ representing $(p, q, pq)$ ($60$ nonnegative variables in total) constrained by the exact linear band inequalities and the four exact McCormick envelope inequalities on $R = [p_0, p_1] \times [q_0, q_1]$:
-\begin{align*}
-q_0 p + p_0 q - w &\le p_0 q_0, & q_1 p + p_1 q - w &\le p_1 q_1, \\
--q_0 p - p_1 q + w &\le -p_1 q_0, & -q_1 p - p_0 q + w &\le -p_0 q_1.
-\end{align*}
-Every equality in Lemma~\ref{lem:matrix_basic}(a)--(b) and every bilinear right-hand side in Lemma~\ref{lem:ww} and Corollary~\ref{cor:trim_global} then becomes \emph{exact linear} in $(p, q, w)$ with zero relaxation error, while the quadratic budgets $q\calB_G = tq + q^2 - w$ and $p\calB_H = tp + p^2 - w$ admit the exact convex secant bounds $q^2 \le (q_0 + q_1)q - q_0 q_1$ and $p^2 \le (p_0 + p_1)p - p_0 p_1$ with error $O((q_1 - q_0)^2)$.
-
-\subsection{Monotone exact rational box system \texorpdfstring{$\underline{A}(R)x \le \overline{b}(R)$}{A(R)x <= b(R)}}
-
-Fix a rational slice $d \in (2/3, 1)$ (specifically $d = 1401/2000$ with $p_{\max} = 251/500$, or $d = 7/10$ with $p_{\max} = 1/2$) and a closed rational rectangle $R = [p_0, p_1] \times [q_0, q_1] \subseteq [0, p_{\max}]^2$. Every real point $(p, q) \in R \cap B(d)$ satisfies the following exact rational bounds:
-
-\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=1.8em]
-\item \textbf{Initial $2$-limited upper bounds.} Because $x \mapsto \frac{4(t + x)}{2 - x}$ increases and $x \mapsto \frac{2(d - x)}{1 - x} = 2 - \frac{2(1 - d)}{1 - x}$ decreases on $[0, 1)$,
+The last three terms are nonnegative by~\eqref{eq:rowclean}, and
+\(\tau_g\le ql\). Hence
 \[
-\overline{L}_q^{(0)} = \min\left(\frac{4(t + q_1)}{2 - q_1},\, \frac{2(d - q_0)}{1 - q_0}\right),
-\qquad
-\overline{L}_p^{(0)} = \min\left(\frac{4(t + p_1)}{2 - p_1},\, \frac{2(d - p_0)}{1 - p_0}\right)
+ 2\tau_g y_g\le (1+q)l\tau_g+ql(K_g-\tau_g+L_g+r_g)
+               =l\tau_g+ql(K_g+L_g+r_g).
 \]
-upper-bound $|S|/k$ and $|S|/l$ on $R$ by Lemmas~\ref{lem:unreserved}(b) and~\ref{lem:theta}(a).
+The inequality also holds for \(\tau_g=0\). Sum and use
+\(\sum r_g\le n\xi_H\) for~\eqref{eq:Iy}.
 
-\item \textbf{Constant lower bounds on local inequalities.} Since $(d - p)/(1 - p) \le (d - p_0)/(1 - p_0)$ on $[p_0, p_1]$, replacing $q$ by $q_1$, $L_p$ by $\overline{L}_p$, and $(d - p)/(1 - p)$ by $(d - p_0)/(1 - p_0)$ in Lemma~\ref{lem:local_r}(a)--(b) ($r \le 5$) gives constant rational lower bounds $\underline{\sigma}(R)$ valid for all $(p, q) \in R$ (retaining only pairs with $\underline{\sigma}(R) > 0$), and symmetrically in direction $G$.
-
-\item \textbf{Two-step exact rational $\theta = 7/12$ bootstrap.} For $\theta = 7/12$ ($c_E = 119/144, c_y = 133/144$) and each local pair $(c, \underline{\sigma})$ with $c > 1$, the linear denominator $A_{\mathrm{lin}} q + C_{\mathrm{con}} = (\theta - w_1)q + (w_1 - \theta^2 + w_2 \underline{\sigma})$ is strictly positive on $[q_0, q_1]$ whenever it is positive at both endpoints $q_0, q_1$, in which case the fractional-linear function $(t + q)/(A_{\mathrm{lin}} q + C_{\mathrm{con}})$ is monotone on $[q_0, q_1]$ and attains its exact maximum at $\max\bigl(\frac{t + q_0}{A_{\mathrm{lin}} q_0 + C_{\mathrm{con}}}, \frac{t + q_1}{A_{\mathrm{lin}} q_1 + C_{\mathrm{con}}}\bigr)$. Two exact rational updates produce constant upper bounds $(\overline{L}_q, \overline{L}_p)$ and constant local lower bounds $(\underline{\sigma}_H, \underline{\sigma}_G)$ valid throughout $R$.
-
-\item \textbf{Constant rational matrix $\underline{A}(R)x \le \overline{b}(R)$.} Because all $60$ variables $x \in \mathbb{R}_{\ge 0}^{60}$ are nonnegative, replacing any parameter-dependent coefficient $a_{ij}(p, q)$ on the left-hand side of a $\le$-inequality by a valid rational lower bound on $R$ preserves validity:
-\begin{itemize}[nosep]
-\item in~\eqref{eq:budgets}, replace $2 - p \ge 2 - p_1$ and $2 - q \ge 2 - q_1$;
-\item in Lemma~\ref{lem:matrix_basic}(d),(f), replace $-p \ge -p_1$ and $-q \ge -q_1$;
-\item in Lemma~\ref{lem:ej_split}(b), replace $-q/2 \ge -q_1/2$ and $-p/2 \ge -p_1/2$;
-\item in Lemma~\ref{lem:ej_split}(c), $\mathrm{bw}_G(p, q) = d + t + q - p(2 - q)$ decreases in $p$ and increases in $q$ on $[0, 1]^2$, so $\mathrm{bw}_G \le d + t + q_1 - p_0(2 - q_1) =: \mathrm{bw}_G^{\max}$ (and symmetrically $\mathrm{bw}_H^{\max}$); for $(2c - 1, 2\sigma - 1 + q)$ use the constant lower bound $\underline{s} = 2\underline{\sigma} - 1 + q_0 > 0$, noting that each factor multiplying $s_{\mathrm{use}}$ in Lemma~\ref{lem:ej_split}(c) is nonnegative;
-\item in Lemma~\ref{lem:ww}, replace $1 - p \ge 1 - p_1$, $2 - 3p \ge 2 - 3p_1$, $6 - 9p - \overline{L}_q \ge 6 - 9p_1 - \overline{L}_q$, and $1 - q \ge 1 - q_1$ (and transposes);
-\item split each exact linear equality into two opposite $\le$-inequalities.
-\end{itemize}
-\end{enumerate}
-
-\subsection{Binary-tree Farkas certification and proof of Theorem~\texorpdfstring{\ref{thm:main}}{1.1}}
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Suppose for contradiction that finite nonempty graphs $G, H$ satisfy $\gamma(G \cart H) \le \frac{1401}{2000}\gamma(G)\gamma(H)$. By Lemma~\ref{lem:padding} (and swapping $G, H$ if needed), there exist finite nonempty graphs $G', H$ and a dominating set $D'$ of $G' \cart H$ with exact normalized size $d = 1401/2000$ and $0 < q \le p \le 1$. By Corollary~\ref{cor:pmax}, $(p, q)$ lies in the closed square $[0, 251/500]^2$.
-
-We construct a finite binary partition tree rooted at $[0, 251/500]^2$, where each internal node splits a rectangle $R = [p_0, p_1] \times [q_0, q_1]$ either vertically at an exact rational $p_m \in (p_0, p_1)$ or horizontally at an exact rational $q_m \in (q_0, q_1)$. By induction on the tree, $(p, q)$ lies in some leaf $R = [p_0, p_1] \times [q_0, q_1]$. Every leaf in the certificate \texttt{cert\_vizing\_1401\_2000.json} falls into one of four verified types:
-\begin{enumerate}[label=\textup{(\roman*)}, nosep]
-\item \emph{Symmetry pruning}: $q_0 > p_1$, contradicting $q \le p$;
-\item \emph{Gap pruning}: $p_0 - q_1 > t$, contradicting $p - q \le t$;
-\item \emph{Product pruning}: $p_0 + q_0 - p_0 q_0 > d$, contradicting $p + q - pq \le d$ since $(p, q) \mapsto 1 - (1 - p)(1 - q)$ increases in both coordinates on $[0, 1]^2$;
-\item \emph{Farkas contradiction}: an explicit sparse vector $y \in \mathbb{Z}_{\ge 0}^m$ of positive integer multipliers on the rows of $\underline{A}(R)x \le \overline{b}(R)$ satisfying $y^\top \underline{A}(R) \ge 0$ componentwise across all $60$ coordinates and $y^\top \overline{b}(R) < 0$ strictly in exact rational arithmetic. For the nonnegative vector $x \in \mathbb{R}_{\ge 0}^{60}$ realized by $(G', H, D')$, this gives the contradiction $0 \le (y^\top \underline{A}(R))x \le y^\top \overline{b}(R) < 0$.
-\end{enumerate}
-Every leaf is therefore impossible, proving $\gamma(G \cart H) > \frac{1401}{2000}\gamma(G)\gamma(H)$.
+Multiply the local inequality by \(t_g^0\) and sum, first over all rows
+and then over rows outside \(P_G\). Use \(t_g^0\le\Delta_H\) and, for
+the second sum, the bound
+\[
+ \frac{M-y(P_G)}n=d-p+w+e_G-j_G\le\bw_G
+\]
+from~\eqref{eq:budgets} and~\eqref{eq:margins}. The partial sum of the
+nonnegative excess is bounded by its full sum. This proves the first
+two lines of~\eqref{eq:couplings}; summation with weight \(\tau_g\)
+gives the third.
 \end{proof}
 
-\subsection{Certificate statistics and independent verification}
+Each local pair \((c,\sigma)\) in~\eqref{eq:locals} supplies the pair
+\((c,\sigma)\) itself for the lemma since \(J_g^*\ge0\). A second pair
+is \((2c-1,2\sigma-1+q)\), when its right side is nonnegative, since
+\[
+ S_g^*+(2c-1)y_g=2(E_g^*+cy_g)-(1-q)l .
+\]
 
-Table~\ref{tab:certs} summarizes the two exact binary-tree Farkas certificates bundled with the verification code: the main $1401/2000$ certificate proving Theorem~\ref{thm:main} and a smaller companion benchmark certificate directly at $d = 7/10$.
+\subsection{Covering the leftover rectangle}
+
+The marginal bound on \(M_{WW}\) does not say how a leftover part of \(H\)
+helps cover \(W_G\). A point of its projection on \(P_G\) cannot help
+at all: there are no edges from \(P_G\) into \(W_G\). Removing precisely
+those rows from the projection lets us charge the remaining covering
+cost to \(F_i\cap W_G\), for which three different group sizes are
+available.
+
+Put
+\[
+ X=M_{BW}-\ell_{HB}+M_{WW}-\ell_{HW},\qquad
+ F=M_{WB}+M_{WW}-k_{HW}.
+\]
+These symbols refer to direction \(H\) in the following lemma.
+
+\begin{lemma}\label{lem:WW}
+For each of the following three triples \((a,b,C(p))\),
+\[
+ (1,1,1-p),\qquad (2,1,2-3p),\qquad (6,2,6-9p-L_q),
+\]
+one has
+\begin{equation}\label{eq:WW}
+ aX+bF\ge (1-q)C(p)+C(p)\eta_H+a(1-q)\eta_G .
+\end{equation}
+The three transposed inequalities hold as well.
+\end{lemma}
+
+\begin{proof}
+For each part \(\pi_i\) of \(W_H\), the set \(X_i\setminus P_G\) and
+a cover of \(F_i\cap W_G\) together dominate \(W_G\). Thus their cost
+is at least \(s_G=(1-p+\eta_G)k\). With \(m=|F_i\cap W_G|\), upper
+bounds on the latter cover cost are
+\[
+ m,\qquad (m+u)/2,\qquad m/3+u/2+L_q k/6 .
+\]
+For the third, exhaust triples and apply the pair bound to the
+\(2\)-limited remainder. Clearing denominators gives
+\[
+ a|X_i\setminus P_G|+b|F_i\cap W_G|\ge (C(p)+a\eta_G)k
+\]
+in the three cases. The sums of the two cardinalities over \(i\) are
+\(nX,nF\): use \(c_g=w_g-L_g\) outside \(P_G\) and
+\(m_g=b_g+w_g-K_g\) on \(W_G\). Summing therefore gives the lower bound
+\((1-q+\eta_H)(C(p)+a\eta_G)\). Dropping its term
+\emph{\(+a\eta_H\eta_G\ge0\)} proves~\eqref{eq:WW}, irrespective of
+the sign of \(C(p)\).
+\end{proof}
+
+\section{The rational box system and certificate}\label{sec:cert}
+
+We now specify the finite assertion used for Theorem~\ref{thm:main}.
+In particular, this section distinguishes equations retained exactly in
+lifted variables from coefficients bounded on a parameter box. The
+graph-theoretic inequalities in the preceding sections suffice; neither
+Theorem~\ref{thm:elementary} nor sampled tests on finite graphs are
+premises of the certificate.
+
+\subsection{Lifting the product}
+
+Fix \(d=1401/2000\) or \(7/10\), and let \(p_{\max}=251/500\) or
+\(1/2\), respectively. By Corollary~\ref{cor:cap}, after exchanging
+factors it suffices to consider
+\[
+ \{(p,q)\in[0,p_{\max}]^2:q\le p,\ p-q\le t,\ p+q-pq\le d\}.
+\]
+At the first slice \(251/500\) is a strict rational outer cap, not the
+root of the boundary equation.
+
+Freezing \(p\) and \(q\) separately at box extremes would introduce
+first-order discrepancies even between row and column totals describing
+the same points. Instead, keep \(p,q\) and one common variable \(w\)
+in all the equations. The McCormick envelope allows this shared product
+to vary by only a product of the side lengths from its true value; it
+does not require every coefficient of the system to be approximated to
+that order.
+
+For \(R=[p_0,p_1]\times[q_0,q_1]\) in the square impose
+\begin{equation}\label{eq:box}
+ \begin{gathered}
+ p_0\le p\le p_1,\qquad q_0\le q\le q_1,\qquad
+ q\le p,\quad p-q\le t,\quad p+q-w\le d,\\
+ q_0p+p_0q-w\le p_0q_0,\qquad q_1p+p_1q-w\le p_1q_1,\\
+ -q_0p-p_1q+w\le-p_1q_0,\qquad -q_1p-p_0q+w\le-p_0q_1 .
+ \end{gathered}
+\end{equation}
+The last four planes are the convex envelope inequalities for the lifted
+graph over the rectangle. At \(w=pq\) their slacks are the products of
+the corresponding distances to the sides; the hull description follows
+also by interpolating the four lifted corners. For a degenerate interval
+the product is linear and the planes enforce that value. In particular
+the error in \(w\) is \(O((p_1-p_0)(q_1-q_0))\); this is a statement
+about the lifted product. For squares such as \(q^2\) we use the secant
+\begin{equation}\label{eq:secant}
+ q^2\le(q_0+q_1)q-q_0q_1 ,
+\end{equation}
+whose excess is \((q-q_0)(q_1-q)\le(q_1-q_0)^2/4\), and similarly
+for \(p^2\). Coefficients multiplying nonnegative slacks will still be
+bounded conservatively on the entire box.
+
+\subsection{Local constants valid throughout a box}
+
+A better \(L_p\) improves the local costs on the rows, which in turn
+improve \(L_q\) through sampling; the transposed implication goes in the
+opposite direction. We use two iterations of this implication, not a
+fixed-point assumption. Computing the local coefficients before each
+update makes validity an induction starting from explicit bounds.
+
+Initialize
+\begin{equation}\label{eq:Linit}
+\begin{aligned}
+ \overline L_q&=\min\{4(t+q_1)/(2-q_1),\,2R_d(q_0)\},\\
+ \overline L_p&=\min\{4(t+p_1)/(2-p_1),\,2R_d(p_0)\}.
+\end{aligned}
+\end{equation}
+These bounds follow from~\eqref{eq:Lzero} and~\eqref{eq:limitedreserve}:
+\(4(t+x)/(2-x)\) is increasing, while \(R_d(x)=1-(1-d)/(1-x)\) is
+decreasing for \(d<1\). Form a list \(\mathcal C_H\) from
+\eqref{eq:locals} by substituting \(q_1,\overline L_p,R_d(p_0)\) for
+\(q,L_p,R_d(p)\), retaining positive right sides. These substitutions
+all lower the local right side. Form \(\mathcal C_G\) by transposition.
+
+In each of two iterations form \emph{both} lists from the current bounds.
+For each \((c,\sigma)\in\mathcal C_H\) with \(c>1\), take
+\(\theta=7/12\) and the weights in~\eqref{eq:thetaquot}. For nonnegative
+weights the denominator there, using the constant \(\sigma\), is
+\[
+ D(x)=(\theta-w_1)x+w_1-\theta^2+w_2\sigma .
+\]
+If \(D(q_0),D(q_1)>0\), replace \(\overline L_q\) by the minimum of its
+current value and
+\begin{equation}\label{eq:Lupdate}
+ \max\{(t+q_0)/D(q_0),\, (t+q_1)/D(q_1)\}.
+\end{equation}
+Indeed \(D\) is positive throughout, and a quotient
+\((t+x)/(Ax+C)\) has derivative \((C-At)/(Ax+C)^2\), of constant
+sign. Make the transposed updates to \(\overline L_p\) from
+\(\mathcal C_G\). After the second iteration recompute both lists with
+the final bounds. All operations are on rationals; a failed positivity
+test simply omits an update.
+
+\subsection{Coordinates and rows}
+
+Table~\ref{tab:variables} gives the coordinates of the nonnegative vector
+used by \texttt{build\_mccormick\_box\_lp}. The three class subscripts
+are always in the order \(P,B,W\). The directional scalar order in the
+first line is repeated, transposed, in the second line. In a graph
+realization \(w=pq\); the rectangle relaxation uses~\eqref{eq:box}.
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}rl@{}}
 \toprule
-Certificate & Slice $d$ & $p_{\max}$ & Farkas & Pruned & Depth & Bytes \\
+Indices & Coordinates\\
 \midrule
-\texttt{cert\_vizing\_1401\_2000.json} & $1401/2000$ & $251/500$ & $97$ & $25$ & $17$ & $45{,}496$ \\
-\texttt{cert\_vizing\_7\_10.json} & $7/10$ & $1/2$ & $46$ & $8$ & $13$ & $20{,}431$ \\
+\(0\)--\(7\)   & \(e_H,j_H,k_H,\ell_H,d_H,\eta_H,z_H,\xi_H\)\\
+\(8\)--\(15\)  & \(e_G,j_G,k_G,\ell_G,d_G,\eta_G,z_G,\xi_G\)\\
+\(16\)--\(24\) & \(M_{\alpha\beta}\), in row order\\
+\(25\)--\(30\) & \(k_{H\alpha}\), then \(k_{G\alpha}\)\\
+\(31\)--\(36\) & \(\ell_{H\alpha}\), then \(\ell_{G\alpha}\)\\
+\(37\)--\(42\) & \(T_{H\alpha}\), then \(I_{H\alpha}\)\\
+\(43\)--\(48\) & \(T_{G\alpha}\), then \(I_{G\alpha}\)\\
+\(49\)--\(54\) & \(\ej_{0H},\ej_{1H},I_{yH},\ej_{0G},\ej_{1G},I_{yG}\)\\
+\(55,56\)      & \(\mu_H,\mu_G\)\\
+\(57,58,59\)   & \(p,q,w\)\\
 \bottomrule
 \end{tabular}
-\caption{Exact rational binary-tree Farkas certificates. For \texttt{cert\_vizing\_1401\_2000.json}, the largest integer Farkas multiplier across all $97$ leaves is $982{,}185$.}\label{tab:certs}
+\caption{The \(60\) coordinates. A directional class subscript refers to
+a class in the opposite factor.}\label{tab:variables}
 \end{table}
 
-The standalone verifier \texttt{verify\_vizing\_1401\_2000.py} uses only the Python standard library (\texttt{fractions.Fraction}, zero floating-point arithmetic, zero LP solvers, zero \texttt{assert} statements) and executes identically under \texttt{python3 -W error -I -B} and \texttt{python3 -W error -O}. It independently checks:
-\begin{enumerate}[label=\textup{(\arabic*)}, nosep]
-\item all exact rational identities of Corollary~\ref{cor:pmax}, Lemma~\ref{lem:padding}, Lemma~\ref{lem:theta} ($\theta = 7/12$), and Theorem~\ref{thm:elementary} ($29/200$ and $137/200$);
-\item full structural induction and exact \texttt{Fraction} Farkas replay on every node and leaf of both certificates: \texttt{cert\_vizing\_1401\_2000.json} (exact area $63001/250000$, $485$ pointwise box-soundness checks, and explicit coverage of $p = q = 7/50$ by the leaf $[251/2000, 251/1600]^2$) and \texttt{cert\_vizing\_7\_10.json} (exact area $1/4$ and $230$ pointwise checks);
-\item adversarial finite-graph verification of all $60$ variables, exact $2$-limited sizes, and all linear constraints across $630$ Cartesian product instances built from $18$ graphs (including $K_1$, paths, cycles $C_4$--$C_7$, $K_3 \cart K_3$, the Petersen graph, disconnected graphs, graphs with $\Delta > 0$, random graphs, and both minimal and padded non-minimum dominating sets), totaling $57{,}042$ exact rational constraint checks and $1{,}260$ exact $2$-limited checks with $60/60$ variables exercised strictly positive and zero violations.
+For precision we describe the remaining box substitutions. They weaken
+the graph inequalities on \(R\). All equations in the lifted coordinates
+are entered as two opposite inequalities, and all other rows are entered
+in the form \(A_R x\le b_R\).
+
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item In~\eqref{eq:budgets} use \(2-p_1,2-q_1\) on the left.
+In~\eqref{eq:Tsplit} and the first line of~\eqref{eq:matrixocc}, use
+\(p_1\eta_H\) on the right in place of \(p\eta_H\), and \(q_1\eta_G\)
+in the transpose. The two lower bounds in~\eqref{eq:matrixocc} have
+\emph{no} endpoint substitution: in \(\le\) form each has \(+p-w\)
+on the left, or \(+q-w\) in the transpose.
+
+\item In~\eqref{eq:ejbound} use \eqref{eq:secant} in
+\(q\bud_G=tq+q^2-w\); the resulting row is
+\[
+ \ej_{0H}+\ej_{1H}-z_H-(t+q_0+q_1)q+w\le -q_0q_1 .
+\]
+In~\eqref{eq:Iy} use \(q_1/2\) as the coefficient of
+\(k_H+\ell_H+\xi_H\) on the right. Use the transposed rules in
+direction \(G\).
+
+\item In~\eqref{eq:couplings} use
+\[
+ \bw_{G,\max}=d+t+q_1-p_0(2-q_1).
+\]
+Indeed \(\bw_G=d+t+q-p(2-q)\) decreases in \(p\) and increases in \(q\).
+For each final \((c,\sigma)\in\mathcal C_H\), use both
+\((c_*,s_*)=(c,\sigma)\) and \((2c-1,2\sigma-1+q_0)\) when
+\(s_*>0,\ c_*\ge0\). Lowering the local right side is valid since
+each \emph{whole} factor multiplying \(s_*\) is a nonnegative
+membership count. Transpose, using \(p_0\) in the second pair and
+\(\bw_{H,\max}=d+t+p_1-q_0(2-p_1)\).
+
+\item In~\eqref{eq:WW} use the final \(\overline L_q\). Writing
+\(C(p)=C_0-C_1p\), enter
+\begin{equation}\label{eq:WWbox}
+\begin{aligned}
+ -aX-bF+C(p_1)\eta_H+a(1-q_1)\eta_G
+       -C_1p-C_0q+C_1w\le -C_0 .
+\end{aligned}
+\end{equation}
+Only the coefficients of \(\eta_H,\eta_G\) have been lowered:
+\((1-q)C(p)\) is expanded exactly in the lifted coordinates. In
+particular~\eqref{eq:WWbox} does not require
+\(6-9p-\overline L_q\) to have a fixed sign. Use the transpose for
+the other three rows.
+
+\item Finally, with the same \(\overline L_q\), \eqref{eq:globaltrim}
+reads
+\begin{equation}\label{eq:trimbox}
+ e_H-j_H-k_H-3d_H-\overline L_q\eta_H
+ -(1-\overline L_q)q+w\le\overline L_q-d .
+\end{equation}
+Use \(\overline L_p\) in the transposed row.
 \end{enumerate}
+
+Table~\ref{tab:rows} identifies the row families in construction order,
+counting rows from one. Let \(N_R\) be the number of accepted
+\((c_*,s_*)\) pairs, with multiplicity over both directions, and put
+\(a_R=93+3N_R\).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Rows & Source and content\\
+\midrule
+\(1\)--\(11\) & Box, ordered band, and four envelope
+planes~\eqref{eq:box}.\\
+\(12\)--\(31\) & Four class equalities~\eqref{eq:classKL} and six
+matrix marginals~\eqref{eq:matrixmargins}.\\
+\(32\)--\(48\) & Five block bounds~\eqref{eq:blockineq}, six
+\(\ell\)-bounds and six \(k\)-bounds~\eqref{eq:KLdom}.\\
+\(49\)--\(52\) & Master and clean-row budgets
+\eqref{eq:budgets}, \eqref{eq:cleanbudget}.\\
+\(53\)--\(80\) & Two \(T\)-equalities, class domination,
+center \(T-I\) bounds, and exclusivity:
+\eqref{eq:Tsplit}--\eqref{eq:exclusive}.\\
+\(81\)--\(89\) & Six discard bounds, two cross-surplus bounds and the
+weighted box cap~\eqref{eq:discard}--\eqref{eq:cap}.\\
+\(90\)--\(93\) & Two excess sums and two row-weight bounds
+\eqref{eq:ejbound}, \eqref{eq:Iy}.\\
+\(94\)--\(a_R\) & Three local couplings~\eqref{eq:couplings} per
+accepted pair, first in direction \(H\), then \(G\).\\
+\(a_R+1\)--\(a_R+6\) & Two occupancy rows, then unreserved points and
+projection in each direction~\eqref{eq:matrixocc}.\\
+\(a_R+7\)--\(a_R+12\) & Leftover covers~\eqref{eq:WWbox}, in order
+\(a=2,1,6\), each followed by its transpose.\\
+\(a_R+13,\ a_R+14\) & Leftover trimming~\eqref{eq:trimbox} in both
+directions.\\
+\bottomrule
+\end{tabularx}
+\caption{Row correspondence for the exact rational box system.}\label{tab:rows}
+\end{table}
+
+\begin{proposition}\label{prop:relax}
+Suppose a dominating set realizes the prescribed \(d\) and its ordered
+packing ratios belong to \(R\). Its coordinates in
+Table~\ref{tab:variables} satisfy \(x\ge0,\ A_Rx\le b_R\).
+\end{proposition}
+
+\begin{proof}
+The layer decomposition, the partition identity and
+Lemma~\ref{lem:clean} give nonnegativity of the directional costs and
+deficits. The remaining coordinates are normalized counts or sums of
+products of nonnegative quantities. Equations~\eqref{eq:Linit} and
+\eqref{eq:Lupdate} give valid bounds by induction, so the final local
+lists and the two limited-set bounds apply to this realization. Each
+family in Table~\ref{tab:rows} is then its cited graph inequality with
+the substitutions above, all in the weakening direction. No argument
+divides by the number of leftover parts or by either \(\Delta\).
+\end{proof}
+
+\subsection{The finite certificate}
+
+A solver is not needed to certify an infeasible box. A nonnegative
+integer combination of its inequalities suffices if every resulting
+coefficient is nonnegative and the right side is negative. To certify
+the continuum of parameters, the data specify boxes by strict interior
+splits rather than by an unstructured list; thus coverage is checked
+along with the inequalities.
+
+\begin{lemma}[Finite certificate]\label{lem:certificate}
+For \(d=1401/2000\) with \(p_{\max}=251/500\), and for \(d=7/10\)
+with \(p_{\max}=1/2\), the square \([0,p_{\max}]^2\) has a binary
+subdivision in which every leaf either misses the ordered parameter band
+or has a rational certificate of infeasibility for \(x\ge0,\ A_Rx\le b_R\).
+\end{lemma}
+
+\begin{proof}[Certificate and verification]
+The machine-readable data for the two assertions are stored in the files
+\maincert{} and \othercert{}, respectively. Here are the replay rules,
+which also specify the finite arithmetic assertion made at a leaf.
+
+Start with the stated square. At an internal node read a split coordinate
+and its rational value, require that the value lie strictly between the
+two endpoints of that interval, and visit both closed child rectangles.
+At a pruning leaf check its indicated comparison:
+\[
+ q_0>p_1,\qquad p_0-q_1>t,\qquad\text{or}\qquad
+ p_0+q_0-p_0q_0>d .
+\]
+The first contradicts the ordering, the second the gap bound, and the
+third~\eqref{eq:reserve}, since \(1-(1-p)(1-q)\) is nondecreasing in
+each coordinate on the square.
+
+At every other leaf form the rows of Table~\ref{tab:rows} on its
+rectangle. Read the sparse vector \(y\) of nonnegative integer row
+multipliers, taking absent entries to be zero. Check, with rational
+arithmetic,
+\begin{equation}\label{eq:farkas}
+ \sum_i y_i(A_R)_{ij}\ge0\quad(1\le j\le60),
+ \qquad \sum_i y_i(b_R)_i<0 .
+\end{equation}
+For a nonnegative feasible \(x\) this would give
+\(0\le(y^\top A_R)x\le y^\top b_R<0\), a contradiction. Table~\ref{tab:cert}
+records the exact replays of these tests by \verifier. Structural
+induction proves coverage: each split covers its parent and each leaf
+has just been excluded. The area sum is an additional check, not a
+substitute for this induction.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \(d=1401/2000\) & \(d=7/10\)\\
+\midrule
+Square side                     & \(251/500\) & \(1/2\)\\
+Farkas leaves                   & \(97\) & \(46\)\\
+Pruned leaves                   & \(25\) & \(8\)\\
+Maximum depth                   & \(17\) & \(13\)\\
+Largest integer multiplier      & \(982{,}185\) & \(7{,}677{,}169\)\\
+Certificate size (bytes)        & \(45{,}496\) & \(20{,}431\)\\
+Sum of leaf areas               & \(63001/250000\) & \(1/4\)\\
+Pointwise box checks            & \(485\) & \(230\)\\
+SHA-256 prefix & \texttt{eeba738401005170} & \texttt{9e7456d0935bc6f3}\\
+\bottomrule
+\end{tabular}
+\caption{Exact binary certificates. Pointwise checks use the corners
+and midpoint of each Farkas rectangle; infeasibility on the whole
+rectangle follows from~\eqref{eq:farkas}.}\label{tab:cert}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If the asserted strict inequality fails, Lemma~\ref{lem:padding} gives
+a dominating set at \(d=1401/2000\). Exchange the factors if necessary
+to order the packing ratios. Corollary~\ref{cor:cap} puts them in the
+certified square; \eqref{eq:budgets} and~\eqref{eq:reserve} put them in
+the band. They must lie in a nonpruned leaf, where
+Proposition~\ref{prop:relax} supplies a feasible nonnegative vector and
+Lemma~\ref{lem:certificate} excludes one. Thus the ratio is strictly
+greater than \(1401/2000\), in particular strictly greater than \(7/10\).
+\end{proof}
+
+\subsection{Reproducibility and diagnostic checks}
+
+The replay uses standard-library rational arithmetic
+(\texttt{fractions.Fraction}) and no external linear solver.
+The isolated invocation with \texttt{-W error -I -B} and the optimized
+invocation with \texttt{-W error -O} give identical output.
+The checks do not depend on Python assertions: a syntax-tree check finds
+no \texttt{assert} statements in \verifier{} or
+\texttt{generate\_cert\_vizing.py}. On the main slice the point
+\(p=q=7/50\) is included in the Farkas leaf
+\([251/2000,251/1600]^2\), whose multiplier vector has \(39\) nonzero
+entries.
+
+Two diagnostics check the correspondence between the mathematics and
+the row builder in different ways. First, at
+\(d=1401/2000,\ p_0=p_1=1/4,\ q_0=q_1=1/5\), the specialization of
+the box system after its first eleven rows is compared row by row with
+the point system. This tests equality of the rows at the specified point,
+not just agreement of feasibility decisions. Second, finite graph
+instances test the structural counts themselves, including instances
+outside the target slices.
+
+In particular take \(G=H=C_4\) in cyclic coordinates, both packings
+equal to \(\{0\}\), and
+\[
+ D=\{(0,0),(0,2),(2,1),(2,3)\}.
+\]
+Rows \(0,2\) dominate themselves, and each column has a point in one of
+these rows to dominate rows \(1,3\). Here \(p=q=1/2,\ w=1/4\);
+the only nonzero blocks are \(M_{PP}=M_{PW}=1/4,\ M_{WB}=1/2\), and
+\(e_H=1/4,\ e_G=0\). The projection lower bound in~\eqref{eq:matrixocc}
+is attained at \(p-w=1/4\). This gives a direct sign-sensitive test
+for the lifted lower bounds.
+
+Including this witness, the finite checks comprise \(631\) Cartesian
+product instances across \(18\) graphs, \(57{,}144\) exact rational
+constraint checks and \(1{,}262\) exact \(2\)-limited checks, with no
+violations. All \(60\) of the \(60\) variables occur strictly positive.
+The examples include paths, cycles, \(K_1\), \(K_3\cart K_3\), the
+Petersen graph, disconnected graphs, and padded non-minimum dominating
+sets; empty leftover partitions and positive partition excesses both
+occur. These tests supplement the structural proofs. The only numerical
+infeasibility assertion needed for the main bound is the rational replay
+in Lemma~\ref{lem:certificate}.
 
 \section*{Author contributions and use of AI}
 
 Peiwei Wu and Qian Peng conceived the research program, posed the problem, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{99}
 
 \bibitem{AliabadiKrop2026}
 M.~Aliabadi and E.~Krop,
@@ -771,7 +1580,8 @@ B.~Bre\v{s}ar,
 Discrete Math. \textbf{340} (2017), 2398--2401.
 
 \bibitem{BresarEtAl2012}
-B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning, S.~Klav\v{z}ar, and D.~F.~Rall,
+B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning,
+S.~Klav\v{z}ar, and D.~F.~Rall,
 \emph{Vizing's conjecture: a survey and recent results},
 J. Graph Theory \textbf{69} (2012), 46--76.
 
@@ -798,7 +1608,8 @@ Electron. J. Combin. \textbf{19} (2012), Paper 8.
 \bibitem{Uyar2026}
 A.~Uyar,
 \emph{A universal $1397/2000$ domination bound for Cartesian products of graphs},
-Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24852112}{doi:10.5281/zenodo.24852112}.
+Zenodo (2026),
+\href{https://doi.org/10.5281/zenodo.24852112}{doi:10.5281/zenodo.24852112}.
 
 \bibitem{Vizing1963}
 V.~G.~Vizing,
