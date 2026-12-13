@@ -1,11 +1,11 @@
 {
-  "title": "A domination bound above 7/10 for Cartesian products of graphs",
+  "title": "A five-sevenths domination bound for Cartesian products of graphs",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-11",
-  "version": "1.1.0",
-  "doi": "10.5281/zenodo.25073823",
-  "description": "<p>For any finite nonempty graph <i>G</i>, let γ(<i>G</i>) denote its domination number and ρ(<i>G</i>) its 2-packing number. We prove that γ(<i>G</i> □ <i>H</i>) > (1401/2000) γ(<i>G</i>)γ(<i>H</i>) = 0.7005 γ(<i>G</i>)γ(<i>H</i>) for all finite nonempty graphs <i>G</i> and <i>H</i>, strictly surpassing the 7/10 threshold for Vizing's conjecture. We also give a short, solver-free elementary proof of the companion bounds γ(<i>G</i> □ <i>H</i>) ≥ (2/3) γ(<i>G</i>)γ(<i>H</i>) + (29/200) ρ(<i>G</i>)ρ(<i>H</i>) and γ(<i>G</i> □ <i>H</i>) > (137/200) γ(<i>G</i>)γ(<i>H</i>).</p><p>Our argument avoids histogram binning and multi-layer decompositions altogether, combining a negatively correlated θ-random subset lemma on 2-limited sets (θ = 1/2 and θ = 7/12), two-sided center-cross surplus and 2×2 triple-deletion caps on maximum packing blocks, a clean-row excess split with a Δ-free row-weight bound, leftover–leftover covering inequalities on <i>W</i><sub><i>G</i></sub> × <i>W</i><sub><i>H</i></sub>, and an exact rational McCormick relaxation closed by a 97-leaf binary-tree Farkas certificate (45,496 bytes). This revision refines the exposition throughout with explicit coordinate-and-row correspondence tables, sharpens the parameter-range discussion for correlated sampling and the <i>p</i> = <i>q</i> = 7/50 obstruction, and aligns four lifted projection signs with the exact graph inequalities.</p>",
+  "publication_date": "2026-12-13",
+  "version": "2.0.0",
+  "doi": "10.5281/zenodo.25139427",
+  "description": "<p>For all finite nonempty simple undirected graphs <i>G</i> and <i>H</i>, we prove that γ(<i>G</i> □ <i>H</i>) &gt; (5/7) γ(<i>G</i>)γ(<i>H</i>), where γ is the domination number. Equivalently, γ(<i>G</i> □ <i>H</i>) ≥ ⌊5γ(<i>G</i>)γ(<i>H</i>)/7⌋ + 1. This second edition strengthens the universal lower bound from 1401/2000 to 5/7.</p><p>A seven-copy blowup of one factor and enlargement of a dominating set reduce the problem to density exactly 5/7. A common 3 × 3 array records point counts relative to maximum packings on both axes. Rows forced to dominate a whole packing neighborhood yield a uniform clean-row charge for arbitrary sets of centers, with initial and excess incidences counted separately.</p><p>After removing triples, the remaining target meets each closed neighborhood in at most two vertices. Correlated sampling at θ = 1/2 and θ = 41/70 bounds the charge on such sets. Matching deficiency in the graph of pairs with a common dominator determines the covering cost. The Tutte–Berge formula allows separate charges for odd components of orders one and three. An exact rational Farkas certificate partitions the square of packing ratios into 382 leaves. Elementary inequalities exclude 67 leaves, and 7,711 positive integer multipliers certify all 315 remaining leaves.</p>",
   "creators": [
     {
       "name": "Wu, Peiwei",
@@ -16,18 +16,21 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
+  "notes": "Qian Peng (qianpeng@student.unimelb.edu.au) is the corresponding author.",
   "license": "cc-by-4.0",
   "keywords": [
     "Graph theory",
     "Domination in graphs",
     "Cartesian product of graphs",
     "Vizing's conjecture",
+    "Graph packings",
+    "Matching deficiency",
     "05C69",
     "05C76"
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/vizing-domination-above-seven-tenths/tree/v1.1.0",
+      "identifier": "https://github.com/zxcipo753/vizing-domination-above-seven-tenths/tree/v2.0.0",
       "scheme": "url",
       "relation": "isSupplementTo",
       "resource_type": "software"

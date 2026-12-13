@@ -1,23 +1,26 @@
 cff-version: 1.2.0
 message: "Please cite the preprint when using this work."
-title: "A domination bound above 7/10 for Cartesian products of graphs"
+title: "A five-sevenths domination bound for Cartesian products of graphs"
 type: software
 authors: &authors
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-  - family-names: Peng
+  - &corresponding
+    family-names: Peng
     given-names: Qian
     email: "qianpeng@student.unimelb.edu.au"
     orcid: "https://orcid.org/0009-0009-2486-2485"
-version: "1.1.0"
-date-released: "2026-12-11"
+contact:
+  - *corresponding
+version: "2.0.0"
+date-released: "2026-12-13"
 repository-code: "https://github.com/zxcipo753/vizing-domination-above-seven-tenths"
-doi: "10.5281/zenodo.25073823"
+doi: "10.5281/zenodo.25139427"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25072915"
-    description: "Concept DOI for all versions."
+    description: "Concept DOI for all editions of the preprint."
 license:
   - MIT
   - CC-BY-4.0
@@ -26,11 +29,15 @@ keywords:
   - domination in graphs
   - Cartesian product of graphs
   - Vizing's conjecture
+  - graph packings
+  - matching deficiency
 preferred-citation:
   type: unpublished
-  title: "A domination bound above 7/10 for Cartesian products of graphs"
+  title: "A five-sevenths domination bound for Cartesian products of graphs"
   authors: *authors
+  date-released: "2026-12-13"
   year: 2026
   month: 12
-  doi: "10.5281/zenodo.25073823"
-  url: "https://zenodo.org/records/25073823"
+  version: "2.0.0"
+  doi: "10.5281/zenodo.25139427"
+  url: "https://zenodo.org/records/25139427"

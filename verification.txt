@@ -1,8 +1,32 @@
-[PASS] Pillar 1: Algebraic preliminaries (theta=7/12, p_max bounds, disjoint-copy padding, box==point parity)
-[PASS] Pillar 1B: Exact rational verification of solver-free Theorem 2 (2/3 + 29/200 and 137/200)
-[PASS] Pillar 2 (cert_vizing_1401_2000.json): d=1401/2000 (0.7005), p_max=251/500, bytes=45496, sha256=eeba738401005170, farkas_leaves=97, pruned_leaves=25, max_depth=17, max_y=982185, exact_area=63001/250000, pt_checks=485
-[PASS] Pillar 3 (Uyar zenodo:24852112 refutation at p=q=7/50): covered by leaf [251/2000,251/1600]x[251/2000,251/1600] (nnz=39), direct L_0(7/50)=161/310 (0.519355)
-[PASS] Pillar 2 (cert_vizing_7_10.json): d=7/10 (0.7000), p_max=1/2, bytes=20431, sha256=9e7456d0935bc6f3, farkas_leaves=46, pruned_leaves=8, max_depth=13, max_y=7677169, exact_area=1/4, pt_checks=230
-[PASS] Pillar 4 (Finite-graph adversarial stress test): instances=631, exact_constraint_checks=57144, L2_checks=1262, vars_exercised_nonzero=60/60, edge_coverage={'p_eq_1': 448, 'p_lt_1': 182, 's_zero': 360, 'delta_zero': 580, 'delta_pos': 310, 'padded': 315}
-[PASS] Pillar 5 (AST audit): 0 ast.Assert nodes in verify_vizing_1401_2000.py and generate_cert_vizing.py
-ALL VERIFICATION PILLARS PASSED (100% EXACT FRACTION REPLAY, ZERO ERRORS).
+Standalone verification transcript for verify_vizing_5_7.py
+===========================================================
+
+Script SHA-256:
+30c0e5705f1d975fc08fb90a75f0c723edf1c64440d2f03a46d35bea4b041db1
+
+Static AST audit:
+- assert statements: 0
+- float or complex literals: 0
+- true-division operators (/ or /=): 0
+- third-party or forbidden imports/names: 0 (standard-library fractions and itertools only)
+- broad exception handlers: 0
+
+Deterministic replay invocations (all exit 0, empty stderr, byte-identical 5-byte stdout "PASS\n",
+stdout SHA-256 c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431):
+1. PYTHONHASHSEED=0  python3 -W error -I -B     verify_vizing_5_7.py  -> PASS (wall 10.05s, peak RSS 20.12 MiB)
+2. PYTHONHASHSEED=0  python3 -W error -I -B -O  verify_vizing_5_7.py  -> PASS (wall 10.06s, peak RSS 19.89 MiB)
+3. PYTHONHASHSEED=0  python3 -W error -I -B -OO verify_vizing_5_7.py  -> PASS (wall 10.10s, peak RSS 28.02 MiB)
+4. PYTHONHASHSEED=42 python3 -W error -I -B     verify_vizing_5_7.py  -> PASS (wall 10.01s, peak RSS 19.98 MiB)
+5. PYTHONHASHSEED=0  python3 -W error -B        verify_vizing_5_7.py  -> PASS (wall 10.02s)
+6. PYTHONHASHSEED=42 python3 -W error -B        verify_vizing_5_7.py  -> PASS (wall 10.11s)
+
+Verified certificate and diagnostic summary:
+- Dyadic prefix cover of [0, 9/16]^2: 382 leaves, max depth 18, depth-18 weight 262,144
+- Excluded leaves (order, imbalance, or reservation): 67
+- Certified retained leaves with strictly positive margin: 315 of 315
+- Positive integer Farkas multipliers: 7,711 (largest 19,037,117)
+- Least tested margin: floor(10^6 * margin) = 145,707 at path 0000110000100011
+- Semantic negative controls: 85 distinct named controls, all rejecting with expected diagnostics
+- Independent finite diagnostics: 2,926 small product optima, 1,100 matching-deficiency identities,
+  21,777 cover-versus-matching identities, 7,446 synthetic odd-component bounds, 30 named product
+  optima, 343 single-edge domination-drop witnesses, and 1,483 affine row evaluations across 17 placements.
