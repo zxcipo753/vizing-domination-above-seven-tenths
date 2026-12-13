@@ -1,32 +1,37 @@
-Standalone verification transcript for verify_vizing_5_7.py
-===========================================================
+Standalone verification transcript for verify_vizing_73_100.py
+==============================================================
 
 Script SHA-256:
-30c0e5705f1d975fc08fb90a75f0c723edf1c64440d2f03a46d35bea4b041db1
+131f6845b7786478144490931fd60872454cf0dae0bcea75f1e647f9f22eba7e
+
+Embedded CERTIFICATE SHA-256 (ASCII, without terminal newline):
+c3687dda43fb80eea90a76eb0aa8ca5b4fc467f248cd31a29a91e4762f87abed
 
 Static AST audit:
 - assert statements: 0
 - float or complex literals: 0
 - true-division operators (/ or /=): 0
-- third-party or forbidden imports/names: 0 (standard-library fractions and itertools only)
 - broad exception handlers: 0
+- third-party or forbidden imports/names: 0 (standard-library json, hashlib, itertools.combinations, fractions.Fraction only)
 
-Deterministic replay invocations (all exit 0, empty stderr, byte-identical 5-byte stdout "PASS\n",
-stdout SHA-256 c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431):
-1. PYTHONHASHSEED=0  python3 -W error -I -B     verify_vizing_5_7.py  -> PASS (wall 10.05s, peak RSS 20.12 MiB)
-2. PYTHONHASHSEED=0  python3 -W error -I -B -O  verify_vizing_5_7.py  -> PASS (wall 10.06s, peak RSS 19.89 MiB)
-3. PYTHONHASHSEED=0  python3 -W error -I -B -OO verify_vizing_5_7.py  -> PASS (wall 10.10s, peak RSS 28.02 MiB)
-4. PYTHONHASHSEED=42 python3 -W error -I -B     verify_vizing_5_7.py  -> PASS (wall 10.01s, peak RSS 19.98 MiB)
-5. PYTHONHASHSEED=0  python3 -W error -B        verify_vizing_5_7.py  -> PASS (wall 10.02s)
-6. PYTHONHASHSEED=42 python3 -W error -B        verify_vizing_5_7.py  -> PASS (wall 10.11s)
+Deterministic replay invocations (all exit 0, empty stderr, byte-identical 511-byte JSON stdout,
+stdout SHA-256 b67739b3d6e9bb901df9032a32bbf8781c8353695f9efc40c675a464f6c43e6d):
+1. PYTHONHASHSEED=0  python3 -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.70s, peak RSS 22.31 MiB)
+2. PYTHONHASHSEED=0  python3 -O -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.62s, peak RSS 21.80 MiB)
+3. PYTHONHASHSEED=0  python3 -OO -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.71s, peak RSS 24.28 MiB)
+4. PYTHONHASHSEED=42 python3 -W error -s -B verify_vizing_73_100.py -> PASS (wall 2.94s, peak RSS 23.77 MiB)
+
+Exact JSON output:
+{"boards":[[4,4,2,2,4,2,32,32],[5,5,2,2,5,0,64,64],[7,4,3,2,7,0,144,144],[10,4,3,2,8,0,1040,1040],[15,2,3,1,6,0,21,4],[8,4,3,2,6,14,272,272],[84,2,3,1,4,840,90,4]],"certificate":[[1,196,786],17,[42528,173648,1]],"loads":[10,33,3,14],"negative":[64,"9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37"],"obstruction":[9709,4586670],"outside":[698186768620000000,545788729200000000],"status":"PASS","structural":[15,95284],"threshold":[73,100],"tiny":[11,66,19578,8136,632,206,9556,9556,896,16932]}
 
 Verified certificate and diagnostic summary:
-- Dyadic prefix cover of [0, 9/16]^2: 382 leaves, max depth 18, depth-18 weight 262,144
-- Excluded leaves (order, imbalance, or reservation): 67
-- Certified retained leaves with strictly positive margin: 315 of 315
-- Positive integer Farkas multipliers: 7,711 (largest 19,037,117)
-- Least tested margin: floor(10^6 * margin) = 145,707 at path 0000110000100011
-- Semantic negative controls: 85 distinct named controls, all rejecting with expected diagnostics
-- Independent finite diagnostics: 2,926 small product optima, 1,100 matching-deficiency identities,
-  21,777 cover-versus-matching identities, 7,446 synthetic odd-component bounds, 30 named product
-  optima, 343 single-edge domination-drop witnesses, and 1,483 affine row evaluations across 17 placements.
+- Box subdivision of ordered region {(x,y) in [0, 3/4]^2 : y <= x}: 983 leaves (1 small, 196 direct, 786 paired), max depth 17
+- Directional checks and exact polygon-area identities: 1,768
+- Clipped polygons checked: 42,528 (13,856 zero-price, 20,812 active quadratic, 7,860 high-u)
+- Vertex occurrences checked in dual mode (stats_at + expanded): 173,648 plus 1 exact edge midpoint
+- Exact obstruction gap on [11/15, 3/4]: 9709/4586670 (at d_0 = 11/15); two-load barrier at 3/4 verified
+- Benchmark outside-region violations (2 vectors at p = q = 89/500): 34909338431/10^13 and 1364471823/(5*10^11)
+- Semantic negative controls: 64 distinct named controls (ordered pair SHA-256 9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37)
+- Independent finite consistency checks: 75 graphs of orders 1-4 (1,098 targets, 896 2-limited, 16,932 extension pairs),
+  66 factor pairs of orders 1-3 (19,578 subsets, 8,136 dominating, 632 minimum placements), 7 named placements,
+  and completed-factor structural checks on F_8, I_2, and I_3.

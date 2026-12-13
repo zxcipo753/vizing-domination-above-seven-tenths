@@ -5,7 +5,7 @@
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={A five-sevenths domination bound for Cartesian products of graphs}, pdfauthor={Peiwei Wu and Qian Peng}}
+\hypersetup{pdftitle={A seventy-three hundredths domination bound for Cartesian products of graphs}, pdfauthor={Peiwei Wu and Qian Peng}}
 \setlength{\emergencystretch}{2em}
 \allowdisplaybreaks[2]
 \raggedbottom
@@ -14,15 +14,15 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\numberwithin{equation}{section}
 \newcommand{\cart}{\mathbin{\square}}
-\newcommand{\cost}{\mathcal{C}}
-\newcommand{\List}{\mathcal{L}}
-\newcommand{\sh}{\mathrm{sh}}
-\newcommand{\verifier}{\texttt{verify\_vizing\_5\_7.py}}
+\newcommand{\cost}{\mathcal C}
 \newcommand{\pos}[1]{\bigl(#1\bigr)_+}
+\newcommand{\verifier}{\texttt{verify\_vizing\_73\_100.py}}
+\newcommand{\score}{\mathcal S}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\digest}[1]{\begin{center}\small\texttt{#1}\end{center}}
 
-\title{A five-sevenths domination bound for Cartesian products of graphs}
+\title{A seventy-three hundredths domination bound for Cartesian products of graphs}
 \author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
 \date{December 13, 2026}
 
@@ -30,1667 +30,2137 @@
 \maketitle
 
 \begin{abstract}
-For all finite nonempty graphs \(G\) and \(H\), we prove that
-\(\gamma(G\cart H)>\frac57\gamma(G)\gamma(H)\), where \(\gamma\)
-denotes the domination number. We count rows forced to dominate a
-whole packing neighborhood in the other factor. A bound valid for
-arbitrary sets of centers lets us combine these counts across components
-of an auxiliary graph. After removing triples, the cost of covering a
-missed set is determined by a maximum matching in this graph. We bound
-the contributions of odd components of orders one and three separately
-and use correlated sampling for larger components. A common array of
-nine point counts couples the two projections. The proof concludes
-with an exact rational certificate on \(382\) rectangles.
+We prove that \(\gamma(G\cart H)>\frac{73}{100}\gamma(G)\gamma(H)\)
+for all finite nonempty simple undirected graphs, where \(\gamma\)
+denotes the domination number. For a target \(U\) in a factor we
+compare the cost of covering \(U\), measured by three times the number
+of centers minus \(|U|\), with a second cost that subtracts a weight
+on its closed neighborhood. A missed column forces the absence of
+every column in its closed neighborhood from the relevant projection.
+We use this fact to bound a weighted sum over a set of rows, and
+obtain a reverse bound by sampling components of a common-center
+graph. Pairing the two orders of the factors cancels the neighborhood
+charges. An exact rational certificate on \(983\) boxes completes the
+proof. Its \(1{,}768\) directional checks use \(42{,}528\) polygons,
+\(173{,}648\) vertex occurrences and one additional edge midpoint.
 \end{abstract}
 
-\section{Introduction}
+\section{Introduction}\label{sec:intro}
 
-A set of vertices dominates a graph if every vertex belongs to the set
-or has a neighbor in it. Write \(\gamma(G)\) for the least size of such a
-set. In the Cartesian product \(G\cart H\), two vertices are adjacent
-when they agree in one coordinate and are adjacent in the other.
-Vizing's conjecture~\cite{Vizing1963,Vizing1968} asks whether
-\(\gamma(G\cart H)\ge\gamma(G)\gamma(H)\) for all graphs.
-For background see the survey of Bre\v{s}ar et al.~\cite{BresarEtAl2012}.
+A set \(S\) dominates a graph \(G\) if each vertex outside \(S\)
+has a neighbor in \(S\). Write \(\gamma(G)\) for the minimum size
+of a dominating set. The Cartesian product \(G\cart H\) has vertex set
+\(V(G)\times V(H)\). An edge fixes one coordinate and changes the
+other along an edge of the corresponding factor. Vizing posed the
+product domination problem in 1963~\cite{Vizing1963} and formulated
+the conjecture in 1968~\cite{Vizing1968}. It asks whether
+\(\gamma(G\cart H)\ge\gamma(G)\gamma(H)\) always holds.
+We prove the following partial bound.
 
 \begin{theorem}\label{thm:main}
 For all finite nonempty simple undirected graphs \(G\) and \(H\),
 \[
- \gamma(G \cart H) > \frac{5}{7}\,\gamma(G)\gamma(H).
+ \gamma(G\cart H)>\frac{73}{100}\,\gamma(G)\gamma(H).
 \]
 Equivalently,
 \[
- \gamma(G \cart H) \ge
- \left\lfloor\frac{5\,\gamma(G)\gamma(H)}{7}\right\rfloor+1 .
+ \gamma(G\cart H)\ge
+ \left\lfloor\frac{73\,\gamma(G)\gamma(H)}{100}\right\rfloor+1 .
 \]
 \end{theorem}
 
-There is no hypothesis on connectivity, degrees, packings or fractional
-domination. If either factor is empty, both sides of the non-strict
-inequality \(\gamma(G\cart H)\ge\frac57\gamma(G)\gamma(H)\) vanish.
-The strict bound and its integer form concern nonempty factors.
+The strict inequality matters when the product of the domination
+numbers is divisible by \(100\). There is no connectivity hypothesis.
+If either factor is empty, both the product domination number and the
+unrounded right-hand side are zero, so only the non-strict real bound
+extends to that case.
 
-Put \(k=\gamma(G)\) and \(\ell=\gamma(H)\). Clark and
-Suen~\cite{ClarkSuen2000} obtained \(k\ell/2\) by projecting a
-dominating set along a partition of one factor. Suen and
-Tarr~\cite{SuenTarr2012} increased this by \(\min(k,\ell)/2\).
-Bre\v{s}ar~\cite{Bresar2017} obtained \((2k-\rho(G))\ell/3\),
-where \(\rho\) is the packing number. Steiner~\cite{Steiner2026}
-proved the universal coefficient \((5+\sqrt{73})/24\).
-Aliabadi and Krop~\cite{AliabadiKrop2026} reached \(2/3\) by
-combining packing and partition estimates. Uyar~\cite{Uyar2026}
-obtained \(1397/2000\) by coupling incidence counts with bounds on
-the cost of covering residual sets.
+\subsection{From partitions to packing bounds}
 
-Two losses in the projection argument help explain our approach.
-First, partition \(G\) into parts lying in the closed neighborhoods of
-the vertices of a minimum dominating set. A cell, the copy of one
-part in one column, can contain a point of the product dominating
-set and still require help from another column. On the cycle
-\(0,1,2,3,0\), take the parts \(\{0,1,3\}\) and \(\{2\}\).
-If a column contains just one point, at \(1\), it leaves \(3\)
-uncovered. The row of \(3\) must meet the dominating set in a
-neighboring column. We identify many rows for which this
-requirement extends to a whole block of columns. The same row may
-serve several blocks, so it matters how often it occurs.
+Put \(k=\gamma(G)\) and \(\ell=\gamma(H)\). One way to get the full
+bound is to partition \(G\) into \(k\) cliques. Barcalkin and
+German~\cite{BarcalkinGerman1979} proved the conjecture for such
+decomposable factors, including the case where a spanning supergraph
+admits the partition and has the same domination number.
+Another approach uses a packing, a collection of vertices at pairwise
+distance at least three. Write \(\rho(G)\) for its maximum size
+(also called the \(2\)-packing number). Fisher's fractional
+bound~\cite{Fisher1994} gives
+\(\gamma(G\cart H)\ge\gamma_f(G)\ell\ge\rho(G)\ell\), where
+\(\gamma_f\) denotes fractional domination. The bound for connected
+graphs extends by summing over pairs of components. See
+Bre\v{s}ar et al.~\cite{BresarEtAl2012} for these approaches and
+further classes of factors.
 
-Second, the ratios of packing number to domination number may be
-equal and small in both factors. In this range a count using the two
-ratios alone can stop at \(2/3\), as Section~\ref{sec:tests} illustrates.
-Fang~\cite{Fang2026} realized the rational points of the extremal
-segment in the bound of Aliabadi and Krop by connected split graphs.
-We use the locations of the points of the product dominating set.
-In particular, when no closed neighborhood contains three vertices
-of a missed set, the remaining covering problem is a matching problem.
-Small odd components can be expensive to cover. They also give
-particularly strong lower bounds on a quantity controlled by the
-opposite projection.
+For arbitrary factors, Clark and Suen~\cite{ClarkSuen2000} obtained
+\(k\ell/2\) by counting projections of a dominating set.
+Suen and Tarr~\cite{SuenTarr2012} raised this to
+\((k\ell+\min\{k,\ell\})/2\), and Zerbib~\cite{Zerbib2019} proved
+\[
+ \gamma(G\cart H)\ge \tfrac12 k\ell+\tfrac12\max\{k,\ell\}.
+\]
+The relative size of either additive term tends to zero as both
+domination numbers grow. Bre\v{s}ar~\cite{Bresar2017} obtained
+\((2k-\rho(G))\ell/3\), which is particularly useful for small
+packings. Let \(\rho_{\{2\}}(G)\) be the maximum total nonnegative
+integer weight with sum at most two on each closed neighborhood.
+Steiner~\cite{Steiner2026} combined a bound using this parameter
+with packing estimates to obtain the universal coefficient
+\(\frac{5+\sqrt{73}}{24}\).
 
-Sections~\ref{sec:norm}--\ref{sec:charge} develop the partition
-identity and the resulting charge for arbitrary sets of centers.
-Sections~\ref{sec:sample} and~\ref{sec:matching} convert the charge
-into covering bounds. Sections~\ref{sec:couple} and~\ref{sec:parts}
-apply them to both projections of the same set. Section~\ref{sec:finite}
-specifies the finite rational calculation and completes the proof.
-The comparisons and tests in Section~\ref{sec:tests} are independent
-of the proof.
+Aliabadi and Krop~\cite{AliabadiKrop2026} distinguished the disjoint
+closed neighborhoods of a packing from the remaining parts of a
+dominating partition. In terms of \(p=\rho(G)/k\), \(q=\rho(H)/\ell\),
+their bound in the two orders gives the coefficient
+\((2+|p-q|)/3\), hence \(2/3\) universally. We give the projection
+argument needed here in Section~\ref{sec:ranges}. Fang~\cite{Fang2026}
+realized every rational point on the extremal segment of their
+parameter bounds. For each rational \(0<p\le1/3\), he constructed
+connected split graphs with \(\rho(G)/k=p\),
+\(\rho_{\{2\}}(G)=k\) and \(\gamma_f(G)=k/2\).
+Even with \(k\) and these three invariants fixed,
+\(\gamma(G\cart G)/k^2\) can grow arbitrarily large.
 
-\section{Normalization and covering a subset}\label{sec:norm}
+Uyar~\cite{Uyar2026} reached \(1397/2000\) by refining the partition
+counts. After removing groups covered by one center, he used residual
+sets of capacities two, three and four, coupled incidence counts
+across ranges of loads, and bounded intersections of missed sets in
+the two directions. Passing to disjoint copies allowed several
+choices of density for the same hypothetical counterexample.
+Rational linear inequalities certified the resulting bound, and
+also \(7/10\) when \(\max(p,q)\ge1/6\) or \(\min(p,q)\ge3/20\).
 
-Write \(N_F[z]\) and \(N_F(z)\) for closed and open neighborhoods,
-respectively, suppressing \(F\) when clear. For a set take the union
-of the corresponding neighborhoods. A \emph{cover} of \(U\subseteq V(F)\)
-is a set \(C\subseteq V(F)\) with \(U\subseteq N_F[C]\).
-Its minimum size is \(\gamma_F(U)\). Centers outside \(U\) are allowed
-throughout. A \emph{packing} has pairwise disjoint closed neighborhoods.
-Equivalently it is \(1\)-limited, where an \(i\)-limited set meets each
-closed neighborhood in at most \(i\) vertices. Every dominating set
-meets the neighborhood of each packing vertex, so the maximum packing
-size \(\rho(F)\) is at most \(\gamma(F)\).
+\subsection{What is lost in a projection?}
 
-From now on both factors are nonempty. Let \(D\) be any dominating
-set of \(G\cart H\). We call its elements
-points, with row index \(g\in V(G)\) and column index \(h\in V(H)\).
-Use the normalization
-\begin{equation}\label{eq:norm}
+Consider dividing each factor into a packing, its neighbors outside
+the packing (the shell), and the region outside their union.
+A linear program can keep the masses in the nine resulting rectangles
+and a number of statistics for individual regions. There is a
+difficulty even if the estimates within each region are sharp.
+In a given packing column the rows still missed outside the packing
+neighborhoods form a \emph{single} target. Removing triples from that
+target and pairing what remains must respect the limited-set and
+packing bounds in the same region. When these two bounds are used
+separately, the relaxation can admit inconsistent data. We exhibit
+this loss for two forty-coordinate benchmarks at density
+\(71721/100000\) in Section~\ref{sub:outside}. This number is a
+test density, with no claim that it is an optimum of such programs.
+
+Our starting point is to measure a target \(U\) by the excess of
+three times its covering number over its size. This combines the two
+restrictions above. A second cost captures a constraint that persists
+even when the target is small. Suppose a part of the rows projects
+onto columns \(C\), and the point set in that part misses column
+\(h\) even after movement along an edge of \(H\). Then \(C\) avoids
+all of \(N_H[h]\). For example, if the missed column is the middle
+of a three-vertex path, both end columns are absent as well. Each
+such absence restricts the number of parts in which a heavily occupied
+column can occur. We subtract a weight on the \emph{whole} closed
+neighborhood of a target in the second cost.
+
+To see how this helps in the opposite direction, consider a trial
+set of rows. An unreached row can be adjoined, gaining at least a
+specified amount whenever that amount is positive. For a row already
+reached we can instead use the neighborhood term in the second cost.
+The same weights must serve both purposes. The resulting upper bound
+on the row score contains a sum over columns, whereas the lower bound
+contains a sum over rows. Adding the two estimates to their transposes
+cancels both sums, even when their values differ.
+
+Section~\ref{sec:ranges} develops the load bounds and identifies
+incidences at which an entire block must be covered in one column.
+Sections~\ref{sec:partition} and~\ref{sec:transfer} use these incidences
+to prove the upper bound. Section~\ref{sec:matching} reduces both
+covering costs to components by the Tutte--Berge
+formula~\cite{Tutte1947,Berge1958}. Section~\ref{sec:sample} constructs
+the lower bound by sampling those components. Sections~\ref{sec:pair}
+and~\ref{sec:cert} couple the directions and verify the finite
+inequalities. Section~\ref{sec:limits} shows why this particular
+sufficient test cannot certify any coefficient in \([11/15,3/4]\).
+Section~\ref{sec:diagnostics} gives independent structural examples
+and finite checks.
+
+\section{Covering costs, local projections, and elementary range bounds}
+\label{sec:ranges}
+
+\subsection{Targets and centers}
+
+Write \(N_F(v)\) for the open neighborhood of \(v\) in \(F\),
+\(N_F[v]=N_F(v)\cup\{v\}\), and
+\(N_F[U]=\bigcup_{v\in U}N_F[v]\). We omit the subscript when the
+factor is clear. For \(U\subseteq V(F)\), put
+\[
+ \gamma_F(U)=\min\{|A|: A\subseteq V(F),\ U\subseteq N_F[A]\}.
+\]
+In particular \(\gamma_F(\varnothing)=0\) and
+\(\gamma_F(V(F))=\gamma(F)\). Centers may lie anywhere in \(F\),
+including outside the target. A set is \(i\)-limited if every closed
+neighborhood contains at most \(i\) of its vertices. A \(1\)-limited
+set is a packing. Equivalently, the closed neighborhoods of its
+members are pairwise disjoint, since a vertex in an intersection
+would cover two members. Every dominating set has at least
+\(\rho(F)\) centers.
+
+For nonempty \(F\) define the unweighted threefold covering cost by
+\begin{equation}\label{eq:cost}
+ \cost_F(U)=3\gamma_F(U)-|U|,\qquad
+ D_F=\frac{1}{\gamma(F)}\max_{U\subseteq V(F)}\cost_F(U).
+\end{equation}
+A packing of size \(r\) needs exactly \(r\) centers, so
+\(D_F\ge 2\rho(F)/\gamma(F)\). The coefficient three allows us
+to remove three targets at the cost of one center.
+
+\begin{lemma}[Common centers]\label{lem:common}
+Let \(W\subseteq V(F)\), and let \(L,R\) be the largest sizes of a
+\(2\)-limited set and a packing, respectively, contained in \(W\).
+For every \(U\subseteq W\),
+\begin{equation}\label{eq:common}
+ 3\gamma_F(U)-|U|\le \frac{L+3R}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If three members of \(U\) have a common center, remove them to obtain
+\(U'\). Since \(\gamma_F(U)\le 1+\gamma_F(U')\), we have
+\(\cost_F(U)\le\cost_F(U')\). Repeat until the remaining set \(Z\)
+is \(2\)-limited. On any target, its \emph{common-center graph}
+joins two distinct vertices if some vertex of \(F\) covers both.
+Take a maximal matching in this graph on \(Z\). Its unmatched
+vertices form a packing, since any edge between them could be added.
+If \(r\) vertices are unmatched, covering each matched pair by one
+center and each unmatched vertex by itself uses
+\((|Z|-r)/2+r=(|Z|+r)/2\) centers. Hence
+\(\cost_F(U)\le\cost_F(Z)\le(|Z|+3r)/2\le(L+3R)/2\).
+The matching argument alone gives
+\(2\gamma_F(U)\le |U|+R\) on the original target as well.
+\end{proof}
+
+\subsection{Loads and missed columns}
+
+Fix a dominating set \(D\) of \(G\cart H\) and call its members
+points. Put \(n=k\ell\), \(d=|D|/n\). For the proof of
+Theorem~\ref{thm:main} suppose that
+\[
+ d\le\frac{73}{100},\qquad
+ \delta=3-4d\ge\frac{2}{25},\qquad
+ \delta_0=\frac{79990}{10^6}<\frac{2}{25}.
+\]
+We work at the actual density \(d\). Let \(P_G,P_H\) be maximum
+packings of sizes \(pk,q\ell\), respectively. We call a vertex
+\(g\) of \(G\) a row and a vertex \(h\) of \(H\) a column. Define
+\begin{equation}\label{eq:loads}
 \begin{aligned}
- k&=\gamma(G), & \ell&=\gamma(H), & u&=\rho(G), & v&=\rho(H),\\
- n&=k\ell, & M&=|D|, & d&=M/n, & t&=3d-2,\\
- p&=u/k, & q&=v/\ell, & w&=pq .
+ T_g&=\{h:(g,h)\in D\}, & A_h&=\{g:(g,h)\in D\},\\
+ Y_g&=|T_g|/\ell, & X_h&=|A_h|/k,\\
+ Q_g&=\sum_{z\in N_G(g)}Y_z, & W_g&=Y_g+Q_g .
 \end{aligned}
 \end{equation}
-The two quantities \(B_H=t+p-q\) and \(B_G=t+q-p\) will bound
-the losses in the two directions. Transposing interchanges \(G,H\),
-\(k,\ell\), \(u,v\), \(p,q\), and rows and columns.
+For any vertex function write its value on a set for the sum over
+that set. Thus \(Y(V(G))=dk,\ X(V(H))=d\ell\).
+All assertions for an ordered pair apply also after interchanging
+\(G,H\), \(k,\ell\), \(T,A\), \(Y,X\), \(P_G,P_H\) and \(p,q\).
+In particular \(W_h=X(N_H[h])\) in the transposed order.
 
-\begin{lemma}\label{lem:copy}
-It suffices to exclude a dominating set of density exactly \(d=5/7\).
-\end{lemma}
-\begin{proof}
-If Theorem~\ref{thm:main} fails, replace \(G\) by the disjoint union
-of seven copies of \(G\). Domination and packing numbers add over
-components, and the new product is the union of seven copies of the
-old product. Copying a minimum dominating set gives at most \(5k\ell\)
-points in the old notation. There are at least \(7k\ell\) positions,
-so we can enlarge the set to exactly \(5k\ell\) points. The denominator
-is now \(7k\ell\) and the packing ratios are unchanged.
-\end{proof}
-
-For \(U\subseteq V(F)\) let \(\mathcal A_F(U)\) be the graph on \(U\)
-joining two distinct vertices if some closed neighborhood in \(F\)
-contains both. We refer to it as the common-center graph.
-
-\begin{lemma}\label{lem:triple}
-For any \(U\subseteq V(F)\), the covering defect
-\[
- \delta_F(U)=|U|+\rho(F)-2\gamma_F(U)
-\]
-is nonnegative. Repeatedly removing three vertices in a single closed
-neighborhood until no such triple remains leaves a \(2\)-limited set
-and removes at most \(3\delta_F(U)\) vertices.
-\end{lemma}
-\begin{proof}
-The unmatched vertices of a maximal matching in \(\mathcal A_F(U)\)
-form a packing. One center per matched pair and one per unmatched
-vertex prove the first assertion. If \(b\) triples are removed, one
-center per triple followed by the same pair bound gives
-\(2\gamma_F(U)\le 2b+|U|-3b+\rho(F)\). Thus \(b\le\delta_F(U)\).
-\end{proof}
-
-Set \(A_h=\{g:(g,h)\in D\}\), \(T_g=\{h:(g,h)\in D\}\),
-\(x_h=|A_h|\), \(y_g=|T_g|\). Write \(x(Q)\) and \(y(Q)\) for the
-corresponding sums over an index set \(Q\). Our local quantities are
+Let \(U_g=V(H)\setminus N_H[T_g]\). For each \(h\in U_g\),
+domination of \((g,h)\) requires a point in column \(h\) in a row
+of \(N_G(g)\). These points are distinct. Also \(T_g\) and any
+cover of \(U_g\) together dominate \(H\). Consequently
 \begin{equation}\label{eq:local}
 \begin{aligned}
- U_h&=V(G)\setminus N[A_h], & U_g&=V(H)\setminus N[T_g],\\
- X_h&=x_h/k, & Y_g&=y_g/\ell,\\
- E_h&=x(N[h])/k-1, & E_g&=y(N[g])/\ell-1,\\
- J_h&=E_h+X_h-1+p, & J_g&=E_g+Y_g-1+q,\\
- S_h&=E_h+J_h, & S_g&=E_g+J_g .
+ \ell Q_g&\ge |U_g|, & \gamma_H(U_g)&\ge\ell(1-Y_g),\\
+ W_g&\ge1, & W_g+2Y_g&\ge3-D_H .
 \end{aligned}
 \end{equation}
-Vertex subscripts distinguish the two copies of these quantities even
-when the factors coincide. Put \(b_h=x(N(h))\). Every row in \(U_h\)
-needs a point over \(N(h)\), hence \(b_h\ge|U_h|\). Since
-\(k\le x_h+\gamma_G(U_h)\le x_h+|U_h|\), we have
-\begin{equation}\label{eq:localdef}
-\begin{aligned}
- 0&\le b_h-|U_h|\le kE_h,\\
- kJ_h&=b_h-|U_h|+\delta_G(U_h)+2\bigl(x_h+\gamma_G(U_h)-k\bigr).
-\end{aligned}
-\end{equation}
-The identity follows by expansion. In particular \(E,J,S\) are
-nonnegative in both directions. The term \(b_h-|U_h|\) measures
-how many points over \(N(h)\) remain after supplying one to every
-missed row.
+Indeed \(|U_g|\ge\gamma_H(U_g)\) gives the first bound on \(W_g\),
+and \(\ell D_H\ge3\ell(1-Y_g)-\ell Q_g\) gives the second.
 
-\section{A partition with prescribed centers}\label{sec:partition}
-
-We first allow an arbitrary set \(P\subseteq V(H)\) of columns.
-Later we will choose centers separately on several components and
-use the identity for their union. The price of allowing intersecting
-neighborhoods will be explicit. Put
+Count distinct occupied columns in the entire block of rows \(N[g]\)
+by setting
 \[
-\begin{gathered}
- B=N[P]\setminus P,\qquad W=V(H)\setminus N[P],\\
- s=\gamma_H(W),\qquad \Delta=|P|+s-\ell,\qquad \eta=\Delta/\ell .
-\end{gathered}
+ V_g=\bigcup_{z\in N[g]}T_z,\qquad
+ \xi_g=W_g-|V_g|/\ell,\qquad \mu_g=Q_g-|U_g|/\ell .
 \]
-We have \(s\le\ell\) and \(\Delta\ge0\), since adjoining \(P\) to a
-cover of \(W\) dominates \(H\). Choose a minimum cover \(z_1,\dots,z_s\)
-of \(W\) and assign each vertex of \(W\) to one covering center,
-giving parts \(\pi_i\subseteq N[z_i]\). For \(W=\varnothing\) there
-are no parts. Define
-\[
- C_i=\bigcup_{h\in\pi_i}A_h,\qquad F_i=V(G)\setminus N[C_i].
-\]
-In row \(g\), let \(a_g,b_g,w_g\) count points over \(P,B,W\),
-respectively. Define
-\[
-\begin{aligned}
- m_g&=|\{i:g\in F_i\}|, & c_g&=|\{i:g\in C_i\}|,\\
- K_g&=y_g-a_g-m_g, & L_g&=w_g-c_g,\\
- K&=n^{-1}\sum_g K_g, & L&=n^{-1}\sum_g L_g .
-\end{aligned}
-\]
-Here \(m_g\) counts entire parts that the row must cover in \(H\),
-whereas \(L_g\) counts repeated points of the row in individual parts.
-
-\begin{lemma}\label{lem:replace}
-For every row \(K_g,L_g\ge0\) and
-\begin{equation}\label{eq:row}
- b_g+2w_g\le s+K_g+L_g .
+The union size is at most \(\ell W_g\), and \(T_g,U_g\) are disjoint
+subsets of \(V_g\). Thus
+\(\ell(\mu_g-\xi_g)=|V_g\setminus(T_g\cup U_g)|\).
+Since \(|U_g|\) is at least both \(\ell(1-Y_g)\) and
+\(3\ell(1-Y_g)-\ell D_H\), we have
+\begin{equation}\label{eq:repeatlocal}
+ 0\le \xi_g\le\mu_g\le
+ \min\{W_g-1,\ W_g+2Y_g-3+D_H\}.
 \end{equation}
-If \(C\subseteq P\setminus T_g\) and \(N[h]\subseteq N[T_g]\) for
-each \(h\in C\), then
-\begin{equation}\label{eq:replace}
- K_g\ge (|C|-\Delta)_+,\qquad x_+=\max\{x,0\}.
-\end{equation}
+
+\begin{lemma}[Clean incidence lemma]\label{lem:clean}
+For each \(g\) there is a packing \(R_g\subseteq U_g\) satisfying
+\[
+ |R_g|/\ell\ge 2-W_g-Y_g+\xi_g,\qquad
+ N_G[g]\subseteq N_G[A_h]\quad(h\in R_g).
+\]
+We call the pairs \((g,h)\) with \(h\in R_g\) clean incidences.
 \end{lemma}
+
 \begin{proof}
-For \(g\in F_i\), no column in \(\pi_i\) supplies \(g\) from within
-that column. Thus \(T_g\) covers \(\pi_i\), and its points in \(P\)
-cannot help on \(W\). Replacing the corresponding \(m_g\) centers
-by \(T_g\setminus P\) gives a cover of \(W\), proving \(K_g\ge0\)
-by minimality of \(s\). Clearly \(c_g\le w_g\).
-Now \(m_g+c_g\le s\) gives~\eqref{eq:row}. For the second assertion
-the set
+First cover the nontrivial components of \(H[U_g]\). In each,
+delete cycle edges to obtain a spanning tree and color by parity
+of distance from a root. The smaller color class dominates the tree,
+because every vertex in the other class has a neighbor. This uses
+at most half the vertices in these components. On the isolated
+vertices of \(H[U_g]\) take a maximal common-center matching in
+the ambient graph \(H\), and call its unmatched set \(R_g^0\).
+It is a packing. Using one center per pair and per unmatched
+vertex gives
 \[
- T_g\ \cup\ \bigl(P\setminus(T_g\cup C)\bigr)\
-       \cup\ \{z_i:g\notin F_i\}
+ 2\ell(1-Y_g)\le2\gamma_H(U_g)\le |U_g|+|R_g^0|,
+ \qquad |R_g^0|/\ell\ge2-W_g-Y_g+\mu_g .
 \]
-covers \(W\) and all of \(N[P]\). Its size is at most
-\(y_g+|P|-a_g-|C|+s-m_g=\ell+\Delta+K_g-|C|\).
+No member has a neighbor in \(T_g\cup U_g\). Each vertex of
+\(V_g\setminus(T_g\cup U_g)\) can neighbor at most one member.
+Delete the members with any such neighbor, losing at most
+\(\ell(\mu_g-\xi_g)\) of them. The remaining packing \(R_g\)
+has the asserted size. For \(h\in R_g\), no row of \(N[g]\)
+contains a point over an open neighbor of \(h\). Thus each position
+in \(N[g]\times\{h\}\) must be dominated from column \(h\).
 \end{proof}
 
-\begin{proposition}[Partition identity]\label{prop:part}
-With
-\[
- \omega_H(P)=\frac1n\sum_{h\in V(H)}x_h\pos{|P\cap N[h]|-1},
- \qquad V=\frac1n\sum_i\delta_G(F_i),
-\]
-we have
-\begin{equation}\label{eq:partition}
-\begin{aligned}
- t+p={}&\frac1\ell\sum_{h\in P}(1+S_h)-2\omega_H(P)
-              +(2-p)\eta+K+2L+V\\
-       &+\frac2n\sum_i\bigl(|C_i|+\gamma_G(F_i)-k\bigr).
-\end{aligned}
-\end{equation}
-Every term following the overlap correction is nonnegative.
-\end{proposition}
-\begin{proof}
-Write \(a=x(P), b=x(B), c=x(W)\) for this calculation. Counting
-multiplicities over \(N[P]\) gives
-\[
-\begin{aligned}
- k\sum_{h\in P}E_h&=a+b+n\omega_H(P)-k|P|,\\
- k\sum_{h\in P}J_h&=2a+b+n\omega_H(P)-(2k-u)|P|.
-\end{aligned}
-\]
-Also \(nK=b+c-\sum_i|F_i|\) and \(nL=c-\sum_i|C_i|\).
-Using the definition of the defect, the terms from \(K\) to the end
-of~\eqref{eq:partition}, multiplied by \(n\), sum to
-\(b+3c-(2k-u)s\). The whole right side times \(n\) is therefore
-\(3M-(2k-u)\ell\). Finally \(C_i\) together with a cover of \(F_i\)
-dominates \(G\).
-\end{proof}
+\subsection{Partition and reservation}
 
-\subsection{Packing centers and their margins}
-
-Fix maximum packings \(P_H\) of \(H\) and \(P_G\) of \(G\).
-Write \(B_H^{\sh},W_H\) for \(B,W\) at \(P=P_H\), and likewise for
-\(G\). The superscript distinguishes the shell \(B_H^{\sh}\) from the
-number \(B_H\). Use a subscript \(H\) for the partition at \(P_H\)
-and \(G\) for its transpose. In particular
-\[
- e_H=\frac1\ell\sum_{h\in P_H}E_h,\qquad
- j_H=\frac1\ell\sum_{h\in P_H}J_h .
-\]
-The overlap vanishes. Dropping the last sum of~\eqref{eq:partition}
-and solving the two multiplicity identities give
-\begin{gather}
- e_H+j_H+K_H+2L_H+(2-p)\eta_H+V_H\le B_H,\label{eq:budget}\\
- \frac1n\bigl(x(P_H),x(B_H^{\sh}),x(W_H)\bigr)
-  =(q-w-e_H+j_H,\ w+2e_H-j_H,\ d-q-e_H).
- \label{eq:margins}
-\end{gather}
-In particular \(B_H,B_G\ge0\), so \(t\ge |p-q|\).
-For any packing \(R\) of \(G\), the transposed identity also gives
-\begin{equation}\label{eq:packcharge}
- \frac1k\sum_{g\in R} S_g\le t+q-|R|/k=B_G+p-|R|/k .
+\begin{lemma}\label{lem:range}
+In either order of the factors,
+\begin{equation}\label{eq:range}
+ 3d\ge 2+p-q,\qquad d\ge p+q-pq,\qquad
+ \frac{|Z|}{\ell}\le \frac{i(d-p)}{1-p},
 \end{equation}
-
-\begin{lemma}[Reservation]\label{lem:reserve}
-The first bound below holds for all packing ratios. The second holds
-for every \(i\)-limited set \(Z\subseteq V(H)\) when \(p<1\).
-\begin{equation}\label{eq:reserve}
- d\ge p+q-w,\qquad
- \frac{|Z|}{\ell}\le i\,\frac{d-p}{1-p}.
-\end{equation}
+where the last inequality is for an \(i\)-limited set \(Z\) in \(H\)
+and \(p<1\).
 \end{lemma}
+
 \begin{proof}
-For each \(g\in P_G\) choose a maximal independent set \(A(g)\) of
-\(H[U_g]\). Reserve all points of row \(g\) and one point in
-\(N(g)\times\{h\}\) for each \(h\in A(g)\). Such a point exists by
-domination. The reserved columns \(T_g\cup A(g)\) dominate \(H\), since
-\(A(g)\) dominates \(U_g\). The blocks \(N[g]\times V(H)\) are disjoint,
-so at least \(u\ell\) points have been reserved.
+For an arbitrary \(P\subseteq V(G)\) let
+\(s=\gamma_G(V(G)\setminus N[P])\). Choose a minimum cover of this
+complement. Assign each vertex of the complement to a center covering
+it, forming parts \(\pi_1,\ldots,\pi_s\). Minimality makes every
+part nonempty. The empty complement uses no parts. Put
+\[
+ C_i=\bigcup_{g\in\pi_i}T_g,\qquad F_i=V(H)\setminus N[C_i].
+\]
+When \(h\in F_i\), the rows of \(\pi_i\) are covered by \(A_h\),
+as no point in these rows can dominate their \(h\)-positions along
+\(H\). Centers in \(P\) cannot reach these rows, so \(A_h\setminus P\)
+suffices. For a fixed \(h\), replace the centers of \emph{all} such
+parts by \(A_h\setminus P\). Minimality of \(s\) gives
+\[
+ \#\{i:h\in F_i\}\le |A_h\setminus P|.
+\]
+Now \(C_i\) together with a cover of \(F_i\) dominates \(H\).
+By the last observation in Lemma~\ref{lem:common},
+\(2\ell\le2|C_i|+|F_i|+q\ell\).
+Since
+\(\sum_i|C_i|\le |D|-\ell Y(N[P])\) and
+\(\sum_i|F_i|\le |D|-\ell Y(P)\), summation gives
+\[
+ 3d\ge (2-q)(1-|P|/k)+\frac{2Y(N[P])+Y(P)}{k},
+\]
+using \(s+|P|\ge k\).
+For \(P=P_G\), disjointness gives \(Y(N[P])=\sum_{g\in P}W_g\).
+The pairing bound on \(U_g\) yields
+\(2\ell(1-Y_g)\le |U_g|+q\ell\le\ell(Q_g+q)\).
+Thus \(W_g+Y_g\ge2-q\), so \(2W_g+Y_g\ge3-q\).
+The right-hand side is at least
+\((2-q)(1-p)+(3-q)p=2+p-q\).
 
-Fix a column \(h\). Project all unreserved points over \(N[h]\) to
-\(G\). For each \(g\in P_G\), adjoin the row of the reserved point
-in column \(h\) if \(h\in A(g)\), and adjoin \(g\) otherwise.
-The resulting set dominates \(G\). Indeed, in the first case there is
-no point of row \(g\) over \(N[h]\), and independence leaves only the
-chosen witness among reserved points of the block over \(N[h]\).
-In the second case each reserved point off row \(g\) lies outside
-column \(h\), so it can help there only in its own row, adjacent to
-\(g\). Points on row \(g\) can help only in \(N[g]\).
+For the other estimates reserve points in the disjoint blocks
+\(N[g]\), \(g\in P_G\). In a block reserve the whole row \(g\).
+Choose a maximal independent set \(I_g\) in \(H[U_g]\) and reserve
+one point in each column of \(I_g\) in an open neighbor row of \(g\).
+Such points exist by \eqref{eq:local}. Since \(I_g\) dominates
+\(H[U_g]\), the columns \(T_g\cup I_g\) dominate \(H\). They are
+distinct, so at least \(\ell\) points are reserved in each block,
+at least \(pn\) in total.
 
-Thus at least \(k-u\) unreserved points lie over each \(N[h]\).
-Summing over \(P_H\) gives \(M-u\ell\ge v(k-u)\).
-Summing over \(Z\) gives \(|Z|(k-u)\le i(M-u\ell)\).
+Fix a column \(h\). Project the unreserved points over \(N_H[h]\)
+onto \(G\) and adjoin one row for each block, as follows.
+If \(h\in I_g\), adjoin the row of its reserved point. This is
+the only reserved point of the block over \(N_H[h]\), since
+\(I_g\) is independent and \(h\notin N[T_g]\). If \(h\notin I_g\),
+adjoin \(g\). In this case reserved points off row \(g\) are in
+columns different from \(h\), so they can help in column \(h\)
+only in their own rows, all adjacent to \(g\). Those on row \(g\)
+can help only in \(N[g]\). Hence all rows whose \(h\)-positions
+were dominated by reserved points are covered by the added rows.
+All others are covered by the unreserved projection.
+
+This dominating set in \(G\) needs at least \(k\) rows. Thus at least
+\(k(1-p)\) unreserved points lie over every \(N_H[h]\).
+Summing over \(P_H\) yields \((d-p)n\ge q\ell k(1-p)\).
+Summing over \(Z\) counts each unreserved point at most \(i\) times,
+so \(|Z|k(1-p)\le i(d-p)n\). These are the two remaining claims.
 \end{proof}
 
-\begin{corollary}\label{cor:range}
-At density \(5/7\) we may order the factors so that
-\(0\le q\le p<9/16\).
+\begin{corollary}\label{cor:square}
+Both \(D_G/2\) and \(D_H/2\) lie in \([0,3/4]\).
 \end{corollary}
 \begin{proof}
-Take \(q\le p\). Then \(q\ge p-t\), so
-\(d\ge p+(p-t)(1-p)\). At \(t=1/7\) the latter function increases
-on \([0,1]\) and exceeds \(5/7\) at \(9/16\).
+The first inequality in \eqref{eq:range} in both orders gives
+\(|p-q|\le3d-2\le0.19\). Both ratios are in \([0,1]\).
+If \(p\ge0.58\), then \(q\ge0.39\), and monotonicity in each
+argument gives \(p+q-pq\ge0.58+0.42(0.39)>0.73\).
+Thus \(p,q<0.58\) by symmetry.
+
+On a \(2\)-limited set \(Z\) in \(G\), summing \(W_g\ge1\)
+counts each \(Y_z\) at most twice, so \(|Z|\le2dk\).
+For \(p\le0.51\), Lemma~\ref{lem:common} with \(W=V(G)\) gives
+\(2D_G\le2d+3p\le2.99\). Otherwise \(q>0.32\).
+Apply the last inequality of \eqref{eq:range} in the reverse order.
+Since \((d-q)/(1-q)=1-(1-d)/(1-q)\) decreases with \(q\),
+\[
+ 2D_G\le 2\frac{d-q}{1-q}+3p
+ \le 2\frac{0.73-0.32}{1-0.32}+3(0.58)<3 .
+\]
+Interchange the factors for \(D_H\). The empty target gives the
+lower bound zero in each case.
 \end{proof}
 
-\section{Clean rows and repeated incidences}\label{sec:clean}
+\section{A weighted partition inequality}\label{sec:partition}
 
-For \(h\in V(H)\) let \(D_h^*=\bigcup_{h'\in N[h]} A_{h'}\) be the
-row projection of its block of columns. Put
+Take upper bounds \(D_G\le2x,\ D_H\le2y\) with \(x,y\le3/4\), and put
 \[
- \mu_h=\frac{b_h-|U_h|}{k},\qquad
- \xi_h=\frac{x(N[h])-|D_h^*|}{k},\qquad
- (\mu_H,\xi_H)=\frac1\ell\sum_{h\in P_H}(\mu_h,\xi_h).
+ s_G=3-2x,\qquad s_H=3-2y.
 \]
-The projection contains the disjoint sets \(A_h,U_h\).
-Thus \(0\le\xi_h\le\mu_h\le\min(E_h,J_h)\) by~\eqref{eq:localdef}.
-The difference \(k(\mu_h-\xi_h)\) counts projected rows outside
-\(A_h\cup U_h\). These are precisely the rows we must consider when
-testing whether an isolated vertex of \(G[U_h]\) has a neighbor in
-the projection.
-
-\begin{lemma}\label{lem:clean}
-There are packings \(R_h\subseteq R_h^0\subseteq U_h\) with
-\begin{align}
- |R_h^0|/k&\ge p-J_h+\mu_h, &
- |R_h|/k&\ge p-J_h+\xi_h, \label{eq:clean}\\
- \frac1k\sum_{g\in R_h} S_g&\le B_G+J_h-\mu_h .\label{eq:cleanupper}
-\end{align}
-Each \(g\in R_h\) has no neighbor in \(D_h^*\). In particular
-\(h\notin T_g\) and \(N[h]\subseteq N[T_g]\).
-\end{lemma}
-\begin{proof}
-On the isolated vertices of \(G[U_h]\) take a maximal matching in
-their common-center graph. The unmatched set \(R_h^0\) is a packing.
-In every nontrivial component of \(G[U_h]\), the smaller color class
-of a spanning tree dominates that component. Covering the pairs and
-the unmatched vertices separately now gives
-\[
- 2(k-x_h)\le2\gamma_G(U_h)\le |U_h|+|R_h^0|.
-\]
-Here \(2(k-x_h)-|U_h|=k(p-J_h+\mu_h)\).
-No member of \(R_h^0\) has a neighbor in \(A_h\cup U_h\). Each other
-projected row has at most one neighbor in this packing. Deleting the
-members with such a neighbor leaves \(R_h\) and proves~\eqref{eq:clean}.
-In each position of this row over \(N[h]\), domination must come from
-the row itself. Finally use nonnegativity of \(S_g\) and
-apply~\eqref{eq:packcharge} to the \emph{larger} packing \(R_h^0\).
-This retains \(\mu_h\) in~\eqref{eq:cleanupper}.
-\end{proof}
-
-For the partition at \(P\), count incidences \(g\in R_h\) for centers
-in any specified subset \(P'\subseteq P\). Write
-\begin{equation}\label{eq:split}
+Thus \(W_g+2Y_g\ge s_H\) and
+\(\mu_g\le\min\{W_g-1,W_g+2Y_g-s_H\}\).
+Throughout, \(t_+=\max\{t,0\}\). Give each column a weight
+\(0\le\phi_h\le\min\{z,MX_h\}\), where \(0\le z\le1\) and \(M\ge0\).
+The weighted cost and the part of the weight we shall recover by
+extending a set are
+\begin{equation}\label{eq:weighted}
 \begin{aligned}
- t_g&=|\{h\in P':g\in R_h\}|, & t_g^0&=\min(t_g,\Delta),\\
- \tau_g&=t_g-t_g^0, & I&=\frac1n\sum_g\tau_g .
+ J_H&=\frac{1}{\ell}\max_{U\subseteq V(H)}
+       \bigl(\cost_H(U)-\phi(N_H[U])\bigr),\\
+ \lambda_h&=(1-X_h)_+\phi_h,\qquad
+ e_H=\frac{1}{\ell}\sum_{h\in V(H)}\lambda_h .
 \end{aligned}
 \end{equation}
-We call these the total, initial and excess clean incidences in row
-\(g\). By~\eqref{eq:replace}, \(\tau_g\le K_g\), even for arbitrary
-\(P\). For rows \(Z\), write \(I_Z,K_Z,L_Z\) for sums restricted to
-\(Z\), still divided by \(n\).
+Define \(J_G,\lambda_g,e_G\) for row weights using \(k,Y_g\).
+Always \(0\le J_H\le D_H\), with equality on the right for zero
+weights. The use of \(N[U]\) in \eqref{eq:weighted} will have two
+roles, first in the following count of absences and later in
+Section~\ref{sec:sample}.
 
-\begin{lemma}\label{lem:weighted}
-Suppose \(P\) is a packing. Set \(r_g=(a_g+b_g-|P|)_+\) and
-\(\xi=\ell^{-1}\sum_{h\in P}\xi_h\). Then \(\sum_g r_g\le n\xi\) and
-\begin{align}
- 2y_g&\le\ell+|P|+\Delta-t_g+K_g+L_g+r_g,\label{eq:occupy}\\
- \frac1n\sum_{g\in Z}\tau_gY_g
-   &\le\frac{I_Z}{2}+\frac q2(K_Z+L_Z+\xi).\label{eq:weighted}
-\end{align}
-At \(P'=P=P_H\) we will also use
-\begin{equation}\label{eq:epsilon}
- Y_g\le\frac{1+q}{2}+\epsilon_g,\qquad
- \epsilon_g=\frac{K_g-\tau_g+L_g+r_g+\Delta_H}{2\ell}.
+\subsection{Absence and replacement}
+
+For \(P\subseteq V(G)\), use a minimum cover of
+\(V(G)\setminus N[P]\) of size \(s\), its parts \(\pi_i\), their
+projections \(C_i\) and their missed sets \(F_i\) as in
+Lemma~\ref{lem:range}. Put \(\Delta=|P|+s-k\).
+Since \(k-|P|\le s\le k\), we have \(0\le\Delta\le |P|\).
+In each column count
+\[
+\begin{aligned}
+ m_h&=\#\{i:h\in F_i\},& c_h&=\#\{i:h\in C_i\},\\
+ n_h&=\#\{i:h\in N[F_i]\},& r_h&=\pos{|A_h\cap N[P]|-|P|},\\
+ K_h&=|A_h\setminus P|-m_h,& L_h&=|A_h\setminus N[P]|-c_h .
+\end{aligned}
+\]
+The simultaneous replacement in Lemma~\ref{lem:range} gives
+\(K_h\ge0\). Each occupied part needs its own point outside \(N[P]\),
+so \(L_h\ge0\).
+
+\begin{lemma}\label{lem:absence}
+For each \(i\), \(h\in C_i\) implies \(h\notin N[F_i]\). Moreover
+\begin{equation}\label{eq:absence}
+\begin{aligned}
+ n_h&\le s-c_h\le k(1-X_h)+\Delta+L_h+r_h,\\
+ \sum_h r_h&\le \ell\sum_{g\in P}\xi_g .
+\end{aligned}
 \end{equation}
 \end{lemma}
 \begin{proof}
-Row \(g\) meets at most \(|P|\) disjoint blocks, so at least \(r_g\)
-of its points repeat a row within a block. Summing all such repetitions
-gives \(n\xi\). As \(a_g+t_g\le |P|\), we have
-\(2a_g+b_g\le 2|P|+r_g-t_g\). Add~\eqref{eq:row} and use
-\(s=\ell-|P|+\Delta\) to get~\eqref{eq:occupy}.
-If \(\tau_g>0\) then \(\Delta-t_g=-\tau_g\). Since
-\(0\le\tau_g\le |P|\le q\ell\) and \(K_g-\tau_g\ge0\),
+If \(h\in C_i\), then \(N[h]\subseteq N[C_i]\), disjoint from
+\(F_i\). By symmetry \(h\notin N[F_i]\), giving \(n_h+c_h\le s\).
+Substitute \(s=k-|P|+\Delta\) to obtain
 \[
- 2\tau_gY_g\le(1+q)\tau_g+q(K_g-\tau_g+L_g+r_g)
-             =\tau_g+q(K_g+L_g+r_g).
+ s-c_h=k-|A_h|+\Delta+L_h+|A_h\cap N[P]|-|P|.
 \]
-The final bound also holds for \(\tau_g=0\). Sum over \(Z\)
-to obtain~\eqref{eq:weighted}. Replacing \(t_g\) by its lower bound
-\(\tau_g\) in~\eqref{eq:occupy} gives~\eqref{eq:epsilon}.
+This gives the claimed estimate. For the second assertion, set
+\(a_{gh}=|A_h\cap N[g]|\). Even with overlapping blocks,
+\[
+ |A_h\cap N[P]|\le\sum_{g\in P}a_{gh}
+ \le |P|+\sum_{g\in P}(a_{gh}-1)_+ .
+\]
+For a fixed \(g\), the sum over \(h\) of \((a_{gh}-1)_+\) is
+\(\ell W_g-|V_g|=\ell\xi_g\), proving the bound.
 \end{proof}
 
-\section{A uniform charge for arbitrary sets}\label{sec:charge}
-
-A \emph{row inequality} is a pair \((c,\sigma)\) of positive numbers
-such that \(S_g+cY_g\ge\sigma\) for all \(g\). For example,
-\(E_g+Y_g=1-q+J_g\) gives the pair \((1,1-q)\) when \(q<1\).
-For a common pair \(a,b\) define
-\[
- \Phi_H(P)=\frac1\ell\sum_{h\in P}
-     \bigl(1+S_h+(a-bJ_h)_+\bigr)-2\omega_H(P).
-\]
-The same pair must work for every \(P\) so that choices on different
-components can later be combined.
-
-\begin{proposition}\label{prop:uniform}
-For a row inequality \((c,\sigma)\), take
-\begin{equation}\label{eq:price}
- C\ge\max\{\sigma,cd/(2-p)\},\qquad
- a=(\sigma p-B_G)/C,\qquad b=(1+\sigma)/C .
+\begin{lemma}\label{lem:replace}
+For any \(P'\subseteq P\), put \(t_h=\#\{g\in P':h\in R_g\}\).
+Then
+\begin{equation}\label{eq:replace}
+ K_h\ge(t_h-\Delta)_+ .
 \end{equation}
-Then \(\Phi_H(P)\le t+p\) for every \(P\subseteq V(H)\).
+\end{lemma}
+\begin{proof}
+Use all rows of \(A_h\) as centers. Retain a part center just when
+\(h\notin F_i\). This covers the complement of \(N[P]\).
+Of \(P\setminus A_h\) retain every vertex except the \(t_h\) clean
+rows. Each such row is outside \(A_h\) since \(R_g\subseteq U_g\),
+and its whole neighborhood is covered by \(A_h\) by
+Lemma~\ref{lem:clean}. All of \(N[P]\) is therefore covered as well.
+The number of centers is at most
+\[
+ |A_h|+s-m_h+|P\setminus A_h|-t_h=k+\Delta+K_h-t_h .
+\]
+This is at least \(k\), and \(K_h\ge0\).
+\end{proof}
+
+\subsection{The row score}
+
+Choose an intercept \(s_H\le h_H\le3\), set
+\(B_H=\max\{J_H,3-h_H\}\), and for real bonuses \(c_g\) define
+\[
+ f_G(P;c,h_H)=3Y(N[P])+\sum_{g\in P}(Y_g-h_H+c_g).
+\]
+We keep the mass of the union here. For instance, selecting the two
+ends of a path of length two reaches its middle row only once.
+
+\begin{proposition}[Weighted partition inequality]\label{prop:upper0}
+For every \(P\subseteq V(G)\),
+\begin{equation}\label{eq:upper0}
+\begin{aligned}
+ f_G(P;0,h_H)+\frac{1}{\ell}\sum_h K_h
+  +(h_H-Md)\Delta-z\sum_{g\in P}\xi_g
+ &\le k(B_H-\delta+e_H).
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+From \(\ell\le|C_i|+\gamma_H(F_i)\) and \eqref{eq:weighted},
+\[
+ (3-B_H)s\ell\le
+ 3\sum_i|C_i|+\sum_i|F_i|+\sum_h\phi_h n_h .
+\]
+By definition of \(L_h,K_h\), the first two sums, with coefficients,
+are
+\[
+\begin{aligned}
+ 3\sum_h c_h+\sum_h m_h
+ &=3\bigl(|D|-\ell Y(N[P])-\textstyle\sum_h L_h\bigr)
+    +|D|-\ell Y(P)-\sum_h K_h\\
+ &=4|D|-\ell\bigl(3Y(N[P])+Y(P)\bigr)-\sum_h(K_h+3L_h).
+\end{aligned}
+\]
+For the last sum use \eqref{eq:absence}, replacing \(1-X_h\) by
+its positive part and using \(\sum_h\phi_h\le Md\ell\). This gives
+\[
+ \sum_h\phi_h n_h\le ne_H+Md\ell\Delta
+           +z\sum_h L_h+z\ell\sum_{g\in P}\xi_g .
+\]
+To change the intercept, use \(3-B_H\le h_H\) on the nonnegative
+difference \(|P|-\Delta=k-s\). Explicitly,
+\[
+ (3-B_H)s=(3-B_H)k-(3-B_H)(|P|-\Delta)
+ \ge (3-B_H)k-h_H(|P|-\Delta).
+\]
+Thus the shift changes the coefficients of \(|P|\) and \(\Delta\)
+together. Divide by \(\ell\), use \(4d=3-\delta\), and move the
+term \((3-z)\sum_hL_h/\ell\) to the left. Dropping this nonnegative
+term gives \eqref{eq:upper0}.
+\end{proof}
+
+With \(M=z=0\) and \(h_H=s_H\) we have \(B_H=2y\) and \(e_H=0\).
+In particular \(f_G(P;0,s_H)/k\le2y-\delta\). We next use the
+two nonnegative terms retained in \eqref{eq:upper0} in this
+specialization to improve the score.
+
+\section{Paying for initial clean incidences}\label{sec:transfer}
+
+Define
+\[
+ L_x=\frac{(2x-\delta_0)_+}{2s_G},\qquad
+ L_y=\frac{(2y-\delta_0)_+}{2s_H}.
+\]
+If \(2y\le\delta_0\), the unweighted bound at \(P=\varnothing\)
+gives \(0\le2y-\delta<0\). Transposition excludes \(2x\le\delta_0\)
+as well. In deriving the estimates below we can therefore suppose
+both upper bounds exceed \(\delta_0\).
+
+Inequality~\eqref{eq:replace} pays for all clean incidences in a
+column except possibly the first \(\Delta\). To pay for these, we
+want a weight per incidence bounded by one and also by a multiple
+of the column load \(X_h\). The latter bound makes the total cost
+of the first \(\Delta\) incidences proportional to \(\Delta\).
+A packing estimate in \(H\) shows how much of this weight is
+available in each row.
+
+\subsection{An improved packing estimate}
+
+For every packing \(R\) in \(H\), apply the transposed unweighted
+bound to \(R\). Its neighborhoods are disjoint, so
+\begin{equation}\label{eq:packing}
+ \sum_{h\in R}(3W_h+X_h-s_G)\le\ell(2x-\delta_0).
+\end{equation}
+Each summand is nonnegative since \(W_h\ge1\) and \(s_G\le3\).
+Also \(W_h+2X_h\ge s_G\) gives
+\(3W_h+X_h-s_G\ge2s_G-5X_h\).
+
+\begin{lemma}\label{lem:bootstrap}
+For every packing \(R\) in \(H\), put
+\(b_h^0=3W_h+X_h-s_G+(2-W_h-X_h-L_y)_+\). Then
+\begin{equation}\label{eq:bootstrap}
+ \sum_{h\in R} b_h^0\le\ell(2x-\delta_0),\qquad
+ b_h^0\ge\max\{2s_G-5X_h,\ 4-s_G-L_y\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Apply \eqref{eq:packing} first to \(R_g\). Dividing its summands by
+\(2s_G\) bounds them below by \(1-\min\{1,5X_h/(2s_G)\}\).
+It follows that
+\[
+ \frac{1}{\ell}\sum_{h\in R_g}\min\{1,5X_h/(2s_G)\}
+ \ge |R_g|/\ell-L_x\ge2-W_g-Y_g-L_x .
+\]
+Given \(P\), take as \(P'\) the rows in \(P\) where the rightmost
+expression is positive. For \(t_h\) as in Lemma~\ref{lem:replace}
+and any \(C>0\), the split at \(\Delta\) gives
+\[
+ t_h\min\{1,5X_h/C\}
+ \le (t_h-\Delta)_++(5X_h/C)\min\{t_h,\Delta\}
+ \le K_h+(5X_h/C)\Delta .
+\]
+Use \(C=2s_G\) and sum over columns. Since \(\sum_hX_h=d\ell\),
+\[
+ \sum_{g\in P}(2-W_g-Y_g-L_x)_+
+ \le \frac{1}{\ell}\sum_h K_h+\frac{5d}{2s_G}\Delta .
+\]
+We have \(5d\le3.65<2(3/2)^2\le2s_Gs_H\).
+Thus \eqref{eq:upper0} with zero weights and \(h_H=s_H\) gives
+\[
+ f_G\bigl(P;(2-W-Y-L_x)_+,s_H\bigr)\le k(2y-\delta_0).
+\]
+The entire argument applies to \(H,G\) with \(x,y\) interchanged.
+Specializing the resulting inequality to the packing \(R\) proves
+the sum bound. Finally
+\(b_h^0\ge 2W_h+2-s_G-L_y\ge4-s_G-L_y\), and the earlier lower
+bound \(2s_G-5X_h\) still holds.
+\end{proof}
+
+\subsection{Transfer to arbitrary sets}
+
+Choose \(1\le\alpha\le2\), \(b\ge\alpha L_x\), and \(C=2s_G/\alpha\).
+The two transfer conditions are
+\begin{equation}\label{eq:transfer}
+ C\ge 3s_G-4+L_y,\qquad
+ C(h_H-0.73M)\ge 5(0.73).
+\end{equation}
+The first gives \(4-s_G-L_y\ge2s_G-C\). Consequently
+\(b_h^0\ge2s_G-\min\{5X_h,C\}\). Sum over \(R_g\), use
+\eqref{eq:bootstrap}, and divide by \(C\ell\). Since
+\((2x-\delta_0)/C=\alpha L_x\le b\), we obtain
+\begin{equation}\label{eq:transferred}
+\begin{aligned}
+ \frac{1}{\ell}\sum_{h\in R_g}\min\{1,5X_h/C\}
+ &\ge\alpha |R_g|/\ell-b\\
+ &\ge\alpha(2-W_g-Y_g+\xi_g)-b .
+\end{aligned}
+\end{equation}
+This time choose \(P'\) by positivity of the final expression in
+\eqref{eq:transferred}. The same split of \(t_h\) and the second
+condition of \eqref{eq:transfer} give
+\[
+\begin{aligned}
+ \sum_{g\in P}\pos{\alpha(2-W_g-Y_g+\xi_g)-b}
+ &\le\frac{1}{\ell}\sum_h K_h+\frac{5d}{C}\Delta\\
+ &\le\frac{1}{\ell}\sum_h K_h+(h_H-Md)\Delta .
+\end{aligned}
+\]
+Here \(d\le0.73\) and \(M\ge0\). Subtracting \(z\xi_g\) from each
+positive part still leaves at least \(\alpha(2-W_g-Y_g)-b\),
+since \(\alpha\ge z\). It also leaves at least \(-z\xi_g\).
+The two upper bounds for \(\xi_g\) in \eqref{eq:repeatlocal}
+therefore give the bonus at \(u=Y_g,\ v=Q_g\) as
+\begin{equation}\label{eq:bonus}
+ c_{\rm exact}(u,v)=\max\left\{
+ \begin{aligned}
+   &\alpha(2-2u-v)-b,\\[-2pt]
+   &-z(u+v-1),\\[-2pt]
+   &-z(3u+v-s_H)
+ \end{aligned}\right\}.
+\end{equation}
+The sum estimate applies to any pointwise smaller bonus. In the
+certificate put \(S=10^6\) and use \(c(u,v)\) obtained by replacing
+the constant \(zs_H\) in the third plane by
+\(\lfloor Szs_H\rfloor/S\). In integer coordinates \(z_{\rm int}=Sz\)
+and \(s_{\rm int}=Ss_H\), the new constant in units \(1/S\) is
+\(\lfloor z_{\rm int}s_{\rm int}/S\rfloor\), computed as
+\texttt{z*s//S}. No other plane is changed.
+
+\begin{proposition}\label{prop:upper}
+For \(c_g=c(Y_g,Q_g)\), the assumptions above imply
+\begin{equation}\label{eq:upper}
+ \boxed{\displaystyle
+ \frac1k\max_{P\subseteq V(G)} f_G(P;c,h_H)
+ \le B_H-\delta+e_H .}
+\end{equation}
 \end{proposition}
 \begin{proof}
-Use the partition of \(W\) for the full set \(P\), counting incidences
-only for \(P'=\{h\in P:a-bJ_h>0\}\).
-Lemma~\ref{lem:clean} gives
-\[
- \frac1n\sum_g t_g\ge\frac1\ell\sum_{h\in P'}(p-J_h),
- \qquad
- \frac1n\sum_g t_g S_g\le\frac1\ell\sum_{h\in P'}(B_G+J_h).
-\]
-For the initial incidences apply \(S_g\ge\sigma-cY_g\), and for the
-excess use \(S_g\ge0\). Since
-\(\sum_g t_g^0Y_g/n\le\Delta M/(n\ell)=d\eta\), these estimates give
-\[
- \frac1\ell\sum_{h\in P'}\bigl(\sigma p-B_G-(1+\sigma)J_h\bigr)
- \le \sigma I+cd\eta\le C\bigl(K+(2-p)\eta\bigr).
-\]
-Divide by \(C\). The left side becomes the sum of the positive parts
-divided by \(\ell\), and~\eqref{eq:partition} bounds the resulting
-charge. No disjointness of the blocks was used.
+For each \(P\), the sum of its bonuses is bounded by
+\(\ell^{-1}\sum_h K_h+(h_H-Md)\Delta-z\sum_{g\in P}\xi_g\).
+Insert this in \eqref{eq:upper0} and maximize.
 \end{proof}
 
-We may decrease the bonus \((a-bJ_h)_+\) pointwise, or take the zero
-pair. We impose \(C\ge2(1+\sigma)/3\) and use only
-\(a\ge0,\ 0\le b\le3/2\). Write \((a_H,b_H)\) and \((a_G,b_G)\)
-for the chosen pairs. Here and below a factor subscript on a bonus
-coefficient distinguishes it from a point count with a vertex subscript.
+\section{Common-center matching and component reduction}\label{sec:matching}
 
-For the next two sections we consider subsets of \(G\). Write
-\(a=a_G,\ b=b_G,\ \phi_g=(a-bJ_g)_+\), and set
+We now seek a large score in \eqref{eq:upper}. The targets attaining
+\(D_G\) and \(J_G\) are natural places to select rows. It helps to
+split a target into sets whose neighborhoods are disjoint, so that
+their scores add. A maximal matching sufficed for the range bound
+in Section~\ref{sec:ranges}. A maximum matching identifies how much
+each component must contribute to the reverse inequality.
+
+\begin{theorem}[Tutte--Berge{\ \cite{Tutte1947,Berge1958}}]\label{thm:tb}
+Write \(\nu(L)\) for the maximum size of a matching in a finite graph
+\(L\) and \(o(L)\) for its number of odd-order components. Then
+\begin{equation}\label{eq:tb}
+ |V(L)|-2\nu(L)=
+ \max_{X\subseteq V(L)}\bigl(o(L-X)-|X|\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For any matching, at most \(|X|\) odd components of \(L-X\) can
+send a matching edge to \(X\). Each remaining odd component contains
+an unmatched vertex. This proves the lower bound on the left.
+
+We first prove the perfect matching criterion for graphs of even
+order. Suppose \(o(L-X)\le |X|\) for every \(X\), but \(L\) has no
+perfect matching. Add edges as long as there is still no perfect
+matching, and denote the resulting graph by \(L'\).
+The inequalities persist for all deletions, since joining two
+components cannot increase their total number of odd components.
+Let \(U\) be the universal vertices of \(L'\).
+If every component of \(L'-U\) is complete, match one vertex from
+each odd component to a distinct vertex in \(U\), possible since
+\(o(L'-U)\le |U|\). Pair the remaining vertices in each component.
+The number of unused vertices of \(U\) is even and they form a
+clique, so they can also be paired. This includes the case
+\(U=V(L')\).
+
+Otherwise take a shortest path between nonadjacent vertices in a
+noncomplete component of \(L'-U\). Its first three vertices \(a,b,c\)
+induce a path. As \(b\notin U\), it has a nonneighbor \(d\) distinct
+from \(a,b,c\). By maximality there are perfect matchings \(M_1\)
+in \(L'+ac\) and \(M_2\) in \(L'+bd\), necessarily using the respective
+new edges. Their union, with shared edges doubled, consists of even
+alternating cycles. If the new edges belong to different cycles,
+switch \(M_1\) to \(M_2\) along the cycle containing \(ac\).
+The resulting perfect matching uses only original edges of \(L'\).
+
+If both new edges belong to one cycle, remove them. They have opposite
+matching colors, so each of the two remaining paths has even length
+and joins an endpoint of \(ac\) to an endpoint of \(bd\).
+Match \(b\) to the one of \(a,c\) on the other path. This uses an
+edge of \(L'\) and removes one endpoint from each path. The remaining
+paths have even order and can be matched consecutively. Use \(M_1\)
+off that cycle. This again gives a perfect matching of \(L'\), a
+contradiction proving the criterion.
+
+For general \(L\), let \(w\) be the maximum on the right of
+\eqref{eq:tb}. It is nonnegative by \(X=\varnothing\), and has the
+parity of \(|V(L)|\) since \(o(L-X)\equiv |V(L)|-|X|\pmod2\).
+Adjoin \(w\) new vertices adjacent to each other and to every old
+vertex. The enlarged graph has even order. If a deletion removes
+all new vertices and \(X\) old ones, at most \(w+|X|\) odd components
+remain by definition of \(w\). If a new vertex survives, the remaining
+graph is connected, giving at most one odd component for a nonempty
+deletion and none for the empty deletion. The criterion gives a
+perfect matching. Removing the new vertices leaves at most \(w\)
+old vertices unmatched, as required.
+\end{proof}
+
+\begin{lemma}\label{lem:components}
+Let \(Z\subseteq V(G)\) be \(2\)-limited and \(L\) its common-center
+graph. Then \(\gamma_G(Z)=|Z|-\nu(L)\). If \(X\) attains the maximum
+in \eqref{eq:tb} and \(C_i\) are the vertex sets of the components of
+\(L-X\), then
+\begin{equation}\label{eq:components}
+ \cost_G(Z)=\sum_i v(|C_i|)-|X|,\qquad
+ v(j)=\frac{j+3(j\bmod 2)}{2}.
+\end{equation}
+The sets \(N_G[C_i]\) are pairwise disjoint. Moreover
+\[
+ \cost_G(Z)\le\sum_i v(|C_i|)
+ \le \cost_G\Bigl(\bigcup_i C_i\Bigr)\le kD_G .
+\]
+\end{lemma}
+
+\begin{proof}
+Assign each target vertex to one center in a minimum cover.
+Each center receives at most two vertices. The pairs form a matching,
+so the number of centers is at least \(|Z|-\nu(L)\). A maximum
+matching and its unmatched singletons give a cover of this size.
+Consequently
+\[
+ \cost_G(Z)=2|Z|-3\nu(L)
+ =\frac{|Z|+3o(L-X)-3|X|}{2}.
+\]
+Using \(|Z|=|X|+\sum_i|C_i|\) proves \eqref{eq:components}.
+A common vertex of \(N[C_i]\) and \(N[C_{i'}]\) would give an edge
+of \(L-X\) between distinct components. Hence the neighborhoods are
+disjoint. No center covers more than two vertices of \(C_i\), so
+covering the union needs at least \(\sum_i\lceil |C_i|/2\rceil\)
+centers. Now \(3\lceil j/2\rceil-j=v(j)\).
+\end{proof}
+
+Starting with any target \(T\), remove triples as in
+Lemma~\ref{lem:common} to reach \(Z\), then pass to
+\(Z'=\bigcup_i C_i\). The unweighted cost never decreases and
+\(\phi(N[Z'])\le\phi(N[Z])\le\phi(N[T])\) by nonnegativity.
+Thus the reduction works for a maximizer of either cost, and
+\[
+ \cost_G(T)\le\sum_i v(|C_i|)\le kD_G .
+\]
+The graph used for sampling within \(C_i\) will be \(G[C_i]\).
+In fact \(\Delta(G[Z])\le1\), since a vertex and two of its
+neighbors in \(Z\) would violate \(2\)-limitedness. Even a large
+connected component in the common-center graph therefore consists
+in \(G\) of isolated vertices and disjoint edges.
+
+\section{Local sampling and weighted covering lower bound}\label{sec:sample}
+
+\subsection{A local sufficient condition}
+
+The value of a singleton in the score is determined by just two
+loads. At row \(g\) write \(u=Y_g\) and \(v=Q_g\), using \(v(j)\)
+with an argument for the component value in \eqref{eq:components}.
+By \eqref{eq:local},
+\begin{equation}\label{eq:domain}
+ \begin{gathered}
+ u,v\ge0,\qquad u+v\ge1,\qquad 3u+v\ge s_H,\\
+ F=4u+3v-h_H+c(u,v)=f_G(\{g\};c,h_H).
+ \end{gathered}
+\end{equation}
+Here \(F-3v\) is the score gained from the new row itself and its
+linear term if the entire open neighborhood was already reached.
+
+Fix \(0\le m\le1/2\) and define a nonincreasing function
+\[
+ a(t)=
+ \begin{cases}
+ m       &0\le t<0.48,\\
+ 3m/5    &0.48\le t<0.565,\\
+ m/5     &0.565\le t<0.63,\\
+ 0       &0.63\le t .
+ \end{cases}
+\]
+At each cut use the lower of the two adjacent values. For each load pair in
+\eqref{eq:domain} we seek a \emph{single} choice of \(\phi\)
+satisfying
+\begin{equation}\label{eq:weights}
+\begin{gathered}
+ 0\le\phi\le\min\{z,Mu\},\qquad \lambda=(1-u)_+\phi,\qquad
+ b_*=\phi-\lambda=\min\{u,1\}\phi,\\
+ \lambda\le a(v)u,\qquad
+ \lambda>0\ \Longrightarrow\ F-3v\ge\lambda .
+\end{gathered}
+\end{equation}
+This choice must pass both sets of inequalities below. Mode \(0\)
+uses the unweighted target, paying a cost \(\lambda\) on reached
+rows. Mode \(1\) uses the weighted target, which allows us to retain
+\(b_*\) on its vertices.
+
+Each mode has fixed constants \((\tau,K,U,J,B,E,L)\). Letters
+without subscripts here are sampling parameters, distinct from
+the sets and indexed costs above. Define \(A,R,b',m'\) by
+\[
+\begin{array}{c@{\qquad}ccccc}
+ \toprule
+ \text{Mode}&\tau&A&R&b'&m'\\
+ \midrule
+ 0&\tau_0&a(u)&\lambda&0&m\\
+ 1&\tau_1&0&0&b_*&0\\
+ \bottomrule
+\end{array}
+ \qquad I=(3-A)v .
+\]
+In each mode require
+\begin{equation}\label{eq:sampler}
+\begin{gathered}
+ 0\le\tau\le1,\quad 2\le K\le3,\quad 0\le U\le1,\quad
+ \tfrac12\le J\le1,\\
+ 3-(3-m')U\le E\le2,\qquad (3+3m')/4\le L\le2 .
+\end{gathered}
+\end{equation}
+The parameter \(B\) is real and divides the contribution of a
+three-vertex component between one isolate and an edge.
+The six requirements in each mode are
+\begin{equation}\label{eq:six}
+\begin{aligned}
+ F-R-Av+b'                           &\ge 2\tau,\\
+ K(F-3v-R)+\tfrac32 I+3b'            &\ge 3\tau,\\
+ F-R-Av-\tfrac U2 I+b'               &\ge B,\\
+ F-2R-E(v-u)+2b'                     &\ge 3\tau-B,\\
+ J(F-3v-R)+(J-J^2/2)I+b'             &\ge 4\tau/5,\\
+ F-2R-L(v-u)+2b'                     &\ge 8\tau/5 .
+\end{aligned}
+\end{equation}
+
+\begin{proposition}\label{prop:lower}
+Choose a feasible weight at each row, with the same parameters
+throughout each mode. For the corresponding \(e_G,J_G\),
+\begin{equation}\label{eq:lower}
+ \boxed{\displaystyle
+ \frac1k\max_{P\subseteq V(G)} f_G(P;c,h_H)
+ \ge e_G+\max\{\tau_0D_G,\ J_G-(1-\tau_1)D_G\}.}
+\end{equation}
+\end{proposition}
+
+\subsection{Recovering the weights}
+
+For a trial set \(P\) adjoin simultaneously every row \(g\notin N[P]\)
+with \(\lambda_g>0\). Each added vertex is a distinct new member of
+the union of closed neighborhoods. Counting only those new vertices
+adds at least the sum of their \(3Y_g\)'s to the union term.
+Including the linear term, each adds at least
+\(4Y_g-h_H+c_g=F-3v\ge\lambda_g\). Hence
+\begin{equation}\label{eq:extension}
+ \max_{P'} f_G(P';c,h_H)
+ \ge k e_G+f_G(P;c,h_H)-\lambda(N[P]).
+\end{equation}
+This explains the restriction to unreached vertices. A vertex already
+in \(N[P]\) may add no union mass at all.
+
+For mode \(0\) we estimate the last two terms. For mode \(1\), let
+\(T\) be the original target and \(P\subseteq Z'\subseteq T\) as in
+Section~\ref{sec:matching}. Since \(N[P]\subseteq N[T]\) and
+\(\lambda\le\phi\),
+\[
+ \phi(N[T])-\lambda(N[P])
+ \ge \sum_{g\in N[T]}(\phi_g-\lambda_g)
+ \ge \sum_{g\in Z'} b_{*,g}.
+\]
+This is where the full neighborhood in \eqref{eq:weighted} is needed.
+In both modes it therefore suffices to choose a subset \(P_C\) of
+each component \(C\) so that
 \begin{equation}\label{eq:score}
 \begin{aligned}
- f(P)=k\Phi_G(P)
-  &=\sum_{g\in P}(1+S_g+\phi_g)
-        -2\sum_{z\in V(G)}Y_z\pos{|P\cap N[z]|-1},\\
- \cost(Z)&=\max_{P\subseteq Z}\Phi_G(P)\le t+q .
+ \score_C(P_C)
+ &=\sum_{z\in N[P_C]}(3Y_z-R_z)
+    +\sum_{g\in P_C}(Y_g-h_H+c_g)+\sum_{g\in C} b'_g\\
+ &\ge\tau v(|C|).
 \end{aligned}
 \end{equation}
-The function \(f\) adds over subsets of distinct components of
-\(\mathcal A_G(Z)\), since a closed neighborhood meets at most one
-such component. This applies also after deleting vertices of \(Z\)
-and taking components on the remaining vertices.
+The first sums are additive across components because their
+neighborhoods are disjoint.
 
-\section{Sampling and the cost of small components}\label{sec:sample}
+\subsection{Sampling a component}
 
-Let \(Z\subseteq V(G)\) be \(2\)-limited. Every vertex of \(G[Z]\)
-has degree at most one, so its components are isolated vertices and
-edges. The common-center graph on \(Z\) may have much larger components.
-We first sample using the edges of \(G[Z]\).
+Write \(w_z=3Y_z-R_z\) for the union weights. In mode \(0\),
+\(\lambda_z\le a(Q_z)Y_z\le mY_z\), and in mode \(1\) we have
+\(R_z=0\). Thus \(w_z\ge(3-m')Y_z\ge0\). If \(z\in N(g)\),
+then \(Q_z\ge Y_g\), so monotonicity gives
+\[
+ w_z\ge (3-A_g)Y_z,\qquad \sum_{z\in N(g)}w_z\ge I_g .
+\]
+The union weight of \(g\) itself plus its linear term is
+\(F-3v-R\). A center exterior to \(C\) can meet at most two of its
+vertices, since \(C\) is \(2\)-limited. We use these facts to prove
+\eqref{eq:score} by finite averaging.
 
-\begin{lemma}\label{lem:sample}
-Let \(\theta\) be \(1/2\) or \(41/70\), and put
-\(c_E=\theta(2-\theta)\), \(c_Y=\theta+\theta^2\).
-There is a random \(P\subseteq Z\) such that
-\begin{equation}\label{eq:sample}
- \mathbb E f(P)\ge
- \sum_{g\in Z}\bigl(\theta(q-\theta)+c_E E_g+c_Y Y_g+\theta\phi_g\bigr).
-\end{equation}
-\end{lemma}
-\begin{proof}
-Independently on different components of \(G[Z]\), select each isolated
-vertex with probability \(\theta\). On an edge select both endpoints
-with probability \(2\theta-1\), and each of the two singleton choices
-with probability \(1-\theta\). The marginal is \(\theta\), and
-nonadjacent pairs have joint probability \(\theta^2\).
+\paragraph{A singleton.}
+Select its vertex. Its contribution is at least
+\[
+ F-3v-R+I+b'=F-R-Av+b'\ge2\tau=\tau v(1)
+\]
+by the first line of \eqref{eq:six}.
 
-Group the vertices \(z\) of \(G\) according to \(N[z]\cap Z\).
-Let \(M_1,M_a,M_b\) be their total \(Y_z\)-weights for a singleton,
-an adjacent pair and a nonadjacent pair, respectively. Double counting
-gives \(\sum_{g\in Z} E_g=M_1+2M_a+2M_b-|Z|\).
-Since \(1+S_g=q+2E_g+Y_g\), the part of the expectation consisting
-of the \(E_g\) terms and the overlap correction is
+\paragraph{Three independent vertices in \(G\).}
+Choose a uniform pair with probability \(3-K\) and the entire triple
+with probability \(K-2\). The inclusion probability of each vertex is
+\(2(3-K)/3+K-2=K/3\). An exterior center meeting two members is
+always reached. One meeting a single member is reached with probability
+\(K/3\ge1/2\). We can therefore allocate half its weight to every
+incidence. All open neighbors are exterior. The expected contribution
+assigned to each vertex is at least
+\[
+ (K/3)(F-3v-R)+I/2+b'\ge\tau
+\]
+by the second line of \eqref{eq:six}. The three contributions suffice
+since \(v(3)=3\).
+
+\paragraph{An edge and an isolate.}
+Suppose the edge is \(xy\) and the isolate is \(z\). Select \(z\)
+and one uniformly chosen endpoint. For the moment omit the \(b'\)
+terms. Start with the singleton score at \(z\) and the mean of the
+singleton scores at \(x,y\), all evaluated with union weights \(w\).
+The only overcount is the expected weight in the intersection of
+the two selected neighborhoods. Let
+\[
+ D_z=N(z),\qquad D_x=N(x)\setminus\{y\},\qquad
+ D_y=N(y)\setminus\{x\}.
+\]
+These are exterior sets. No center meets all three vertices,
+so \(D_z\cap D_x\) and \(D_z\cap D_y\) are disjoint. With \(w(S)\)
+denoting the total union weight on \(S\), the overcount is
+\[
+ \tfrac12\bigl(w(D_z\cap D_x)+w(D_z\cap D_y)\bigr)
+ \le \tfrac U2 w(D_z)+\tfrac{1-U}{2}\bigl(w(D_x)+w(D_y)\bigr).
+\]
+Indeed both \(w(D_z)\) and \(w(D_x)+w(D_y)\) bound the sum inside
+the parentheses, so any convex combination works.
+
+The isolate retains at least \((1-U/2)I_z\) in open-neighbor weight.
+Restoring \(b'_z\) gives at least
+\(F-R-Av-UI/2+b'\ge B\) there by the third line of
+\eqref{eq:six}. For the endpoints denote means over \(x,y\) by bars,
+so \(\bar u=(Y_x+Y_y)/2\) and \(\bar v=(Q_x+Q_y)/2\).
+Both endpoints are reached with certainty, their total own weight
+being \(2(3\bar u-\bar R)\). A fraction \(U\) of the mean exterior
+weight remains. The mean exterior load is exactly
+\[
+ \tfrac12\bigl((Q_x-Y_y)+(Q_y-Y_x)\bigr)=\bar v-\bar u\ge0 .
+\]
+Including the mean linear term and both endpoint bonuses \(b'\),
+their combined expected contribution is at least
 \[
 \begin{aligned}
- &2\theta\sum_{g\in Z}E_g-2(2\theta-1)M_a-2\theta^2 M_b\\
- &\hspace{1cm}=c_E\sum_{g\in Z}E_g-\theta^2|Z|
-                  +\theta^2M_1+2(1-\theta)^2M_a .
+ &2(3\bar u-\bar R)+\bar u-h_H+\bar c
+       +U(3-m')(\bar v-\bar u)+2\bar b'\\
+ &\qquad=\bar F-2\bar R-[3-(3-m')U](\bar v-\bar u)+2\bar b'\\
+ &\qquad\ge\bar F-2\bar R-E(\bar v-\bar u)+2\bar b'\ge3\tau-B .
 \end{aligned}
 \]
-Now \(2(1-\theta)^2\ge\theta^2\). At \(41/70\) the difference is
-\((2\cdot29^2-41^2)/70^2=1/4900>0\).
-Every \(z\in Z\) contributes to \(M_1\) or \(M_a\). Hence the last
-two terms contribute at least \(\theta^2\sum_{g\in Z}Y_g\), proving
-\eqref{eq:sample}.
-\end{proof}
+We substitute \(E\) only after averaging. The individual difference
+\(Q_x-Y_x\) can be negative, since the load included in \(Q_x\) is
+\(Y_y\). The last estimate is the mean of the fourth line of
+\eqref{eq:six}. Adding the isolate gives \(3\tau\).
 
-\subsection{Two rates}
-
-Since \(k\cost(Z)\) is the maximum of \(f(P)\) over \(P\subseteq Z\),
-it is at least the expectation in~\eqref{eq:sample}. We obtain
-\(k\cost(Z)\ge r|Z|\) by taking \(r=r_G\) to be the maximum of
-the following rates. At \(\theta=1/2\) we have
-\(c_E=c_Y=3/4\). Using \(E_g+Y_g=1-q+J_g\) and
-\(\phi_g\ge a-bJ_g\) in~\eqref{eq:sample} gives the rate
-\begin{equation}\label{eq:half}
- r_{1/2}=(2-q+2a)/4 ,
-\end{equation}
-since the remaining coefficient of \(J_g\) is \(3/4-b/2\ge0\).
-
-For \(\theta=41/70\) and each available row inequality
-\((c,\sigma)\) with \(c\ge2\), set
-\[
- v_0=\frac{c_Y-c_E}{c-1},\qquad
- \widetilde b=\min\{b,(c_E-2v_0)/\theta\},\qquad
- \widetilde a=
- \begin{cases}a\widetilde b/b& b>0,\\0& b=0.\end{cases}
-\]
-Indeed \(0\le v_0\le\theta(2\theta-1)\le c_E-\theta\) and
-\(2v_0\le c_E\) at this value of \(\theta\). We have
-\(\phi_g\ge\widetilde a-\widetilde b J_g\) and
-\[
- c_E E_g+c_Y Y_g
-  =(c_E-v_0)(E_g+Y_g)+v_0(S_g+cY_g)-v_0J_g .
-\]
-The coefficient \(c_E-2v_0-\theta\widetilde b\) of \(J_g\) is
-nonnegative. This proves the rate
-\begin{equation}\label{eq:large}
- r_{c,\sigma}=\theta q-\theta^2+(c_E-v_0)(1-q)
-                   +v_0\sigma+\theta\widetilde a .
-\end{equation}
-Both~\eqref{eq:half} and~\eqref{eq:large} are nonincreasing in \(q\)
-with the other inputs fixed. Only~\eqref{eq:large} uses the scaled
-bonus. The estimates below use the original \(a,b\).
-
-\subsection{Singletons and triples}
-
-Set \(a_0=a/\max\{1,b\}\). Since \(S_g\ge J_g\), we have
-\(S_g+\phi_g\ge a_0\). Indeed \(J_g\ge a_0\) suffices, and otherwise
-\(J_g+\phi_g\ge a+(1-b)J_g\ge a_0\). Also
-\(S_g=1-q-Y_g+2J_g\), so~\eqref{eq:epsilon} implies
-\(1+S_g+\phi_g\ge3(1-q)/2+a-\epsilon_g\).
-For \(0\le m\le1\) we obtain
-\begin{equation}\label{eq:single}
-\begin{aligned}
- k\cost(\{g\})&\ge B-m\epsilon_g,\\
- B&=(1-m)(1+a_0)+m\bigl(3(1-q)/2+a\bigr).
-\end{aligned}
-\end{equation}
-Here \(B\) is the singleton bound before correction. The case \(m=0\)
-requires no estimate of \(\epsilon_g\).
-
-\begin{lemma}\label{lem:three}
-Suppose \(E_g+2Y_g\ge s_2\) for all rows and put \(b_0=s_2-1+q\).
-For a \(2\)-limited set \(Z\) of order three, \(k\cost(Z)\ge H_3\),
-where
-\begin{equation}\label{eq:three}
- H_3=\min\left\{2-q+2a,\
-       \frac{5+5(1-q)+6a+4b_0+3a_0}{6}\right\}.
-\end{equation}
-\end{lemma}
-\begin{proof}
-If \(Z\) is independent in \(G\), choose a uniform pair.
-Each vertex has marginal \(2/3\) and every pair has probability \(1/3\).
-In the notation of Lemma~\ref{lem:sample}, \(M_a=0\) and
-\(2M_b=\sum_Z E_g+3-M_1\), with \(M_1\ge\sum_Z Y_g\).
-Subtracting \(2M_b/3\) in the expectation gives
-\[
- \mathbb E f(P)\ge
- \sum_{g\in Z}\left(\frac{2q-1}{3}+E_g+Y_g+\frac23\phi_g\right)
- \ge 2-q+2a ,
-\]
-using \(1-2b/3\ge0\).
-
-Otherwise there is a single edge \(xy\), with third vertex \(z\).
-Choose \(z\) and one uniform endpoint, denoting endpoint averages by
-bars. The expected doubled overlap is the sum of the \(Y\)-weights
-in \(N[x]\cap N[z]\) and \(N[y]\cap N[z]\). The two intersections
-are disjoint by \(2\)-limitedness. They exclude \(z\), so the sum is
-at most \(1+E_z-Y_z\). They also exclude both endpoints, giving
-the upper bound \(2+2\bar E-4\bar Y\). Subtracting these bounds in
-turn gives two lower bounds on the expectation,
-\[
- 1+\bar S+\bar\phi+J_z+Y_z+\phi_z,\qquad
- 5\bar Y-(1-q)+\bar\phi+S_z+\phi_z .
-\]
-Take five times the first plus the second. Using
-\(\bar S=1-q-\bar Y+2\bar J\), the terms in \(\bar Y\) cancel
-and \(10\bar J+6\bar\phi\ge6a\). At \(z\) we have \(J_z+Y_z\ge b_0\)
-and
-\[
-\begin{aligned}
- 5J_z+5Y_z+S_z+6\phi_z
-   &=1-q+4(J_z+Y_z)+3J_z+6\phi_z\\
-   &\ge1-q+4b_0+3a_0 .
-\end{aligned}
-\]
-Division by six proves the other bound in~\eqref{eq:three}.
-\end{proof}
-
-\section{Matching deficiency and covering bounds}\label{sec:matching}
-
-A cover of a \(2\)-limited set assigns at most two vertices to each
-center. Thus the excess over half its size comes from vertices that
-cannot be paired. We locate this excess using the matching criterion
-of Tutte~\cite{Tutte1947} and the deficiency formula of
-Berge~\cite{Berge1958}. We give the full argument to specify which
-components will enter the covering estimates.
-
-\begin{lemma}[Tutte--Berge]\label{lem:berge}
-Write \(\nu(F)\) for the maximum matching size and \(o(F)\) for the
-number of odd-order components. Then
-\begin{equation}\label{eq:berge}
- |V(F)|-2\nu(F)=\max_{X\subseteq V(F)}\{o(F-X)-|X|\}.
-\end{equation}
-\end{lemma}
-\begin{proof}
-For every \(X\), at most \(|X|\) odd components of \(F-X\) can be
-joined to \(X\) by matching edges. Each other odd component has an
-unmatched vertex. This proves the lower bound.
-
-We first prove that an even-order graph with \(o(F-X)\le |X|\)
-for every \(X\) has a perfect matching. Otherwise add edges until
-the graph is maximal without a perfect matching. The inequalities
-persist, since merging components cannot increase their odd count.
-Let \(U\) be the universal vertices of the resulting graph. If all
-components outside \(U\) are cliques, apply the condition at \(U\)
-and match one vertex of each odd clique to a distinct vertex of \(U\).
-Match the remaining vertices inside each clique and then the unused
-vertices of \(U\), whose number is even. This also covers the case
-in which every vertex is universal.
-
-Otherwise a shortest path between nonadjacent vertices of a noncomplete
-component outside \(U\) starts with an induced path \(x,y,z\).
-Choose a nonneighbor \(w\ne y\) of \(y\). Adding \(xz\) or \(yw\)
-gives perfect matchings \(M_1,M_2\), respectively, each using the
-added edge. Their union, counting common edges twice, consists of
-alternating cycles. The two added edges lie on the same cycle,
-since otherwise switching \(M_1\) to \(M_2\) on the cycle of \(xz\)
-would give a perfect matching using neither added edge.
-Removing both added edges from the common cycle leaves
-two paths of even length, each joining one of \(x,z\) to one of \(y,w\).
-Match \(y\) to the endpoint in \(\{x,z\}\) of the other path.
-Each path now has an even number of remaining vertices and can be
-matched consecutively. Keeping \(M_1\) off this cycle again gives a
-contradiction.
-
-Let \(d_*\) be the maximum on the right of~\eqref{eq:berge}.
-It is nonnegative by \(X=\varnothing\). Since
-\(o(F-X)\equiv |V(F)|-|X|\pmod 2\), each expression has the
-parity of \(|V(F)|\). Add \(d_*\) mutually adjacent universal vertices.
-The new graph has even order. When all new vertices are deleted,
-the condition just proved follows from the definition of \(d_*\).
-When a new vertex remains, the remainder is connected, with at most
-one odd component, and has even order for the empty deletion.
-A perfect matching therefore exists. Removing the new vertices leaves
-at most \(d_*\) original vertices unmatched.
-\end{proof}
-
-For a \(2\)-limited set \(Z\), write \(F=\mathcal A_G(Z)\).
-A matching gives a cover by taking one center per pair and one per
-unmatched vertex. Conversely the two-element parts assigned to any
-cover form a matching. Hence \(\gamma_G(Z)=|Z|-\nu(F)\).
-Choose a maximizing \(X\) in~\eqref{eq:berge} and put
-\(h=o(F-X)\), \(z=|Z\setminus X|\). It follows that
-\begin{equation}\label{eq:defcount}
- 6\gamma_G(Z)-2|Z|=z+3h-2|X|.
-\end{equation}
-One representative of each odd component gives a packing, so \(h\le u\).
-
-For \(B,H_3,r\) from Section~\ref{sec:sample} define
-\begin{equation}\label{eq:slopes}
- \alpha=\min\left\{r,\frac{H_3-B}{2},\frac{5r-B}{4}\right\},
- \qquad \beta=B-\alpha,\qquad c_*=(3\alpha-\beta)_+ .
-\end{equation}
-We use these constants only when \(\alpha>0,\ \beta\ge0\).
-Write \(k\Lambda_G\) for any upper bound on the size of a \(2\)-limited
-set in \(G\), and use \(\ell\Lambda_H\) in \(H\).
-
-\begin{proposition}[Odd components]\label{prop:odd}
-For \(U\subseteq Z_0\subseteq V(G)\) there is a packing
-\(Q_U\subseteq U\) such that
-\begin{equation}\label{eq:odd}
- 6\alpha\gamma_G(U)\le
- 2\alpha|U|+c_*u+k\cost(Z_0)+m\sum_{g\in Q_U}\epsilon_g .
-\end{equation}
-The term \(\cost(Z_0)\) may be replaced by
-\(\min\{\cost(Z_0),\alpha\Lambda_G+\beta p\}\).
-\end{proposition}
-\begin{proof}
-Exhaust triples in \(U\) as in Lemma~\ref{lem:triple}, leaving \(Z\).
-Every removed triple costs at most one center, so
-\(6\gamma_G(U)-2|U|\le6\gamma_G(Z)-2|Z|\). Use \(F,X,h,z\)
-as in~\eqref{eq:defcount} and let \(Q_U\) consist of the singleton
-components of \(F-X\), identified with their vertices.
-
-For an even component of order \(j\), sampling gives a subset with
-\(f\)-value at least \(rj\ge\alpha j\). For an odd component the
-target is \(\alpha j+\beta\). For \(j=1\) this equals \(B\), with the
-possible loss \(m\epsilon_g\) in~\eqref{eq:single}. For \(j=3\) it is
-\(B+2\alpha\le H_3\). For \(j\ge5\) we have
-\(j(r-\alpha)\ge5(r-\alpha)\ge\beta\). The chosen subsets combine
-by additivity of~\eqref{eq:score}, giving
-\[
- \alpha z+\beta h\le k\cost(Z_0)+m\sum_{g\in Q_U}\epsilon_g .
-\]
-Also \(\alpha z+\beta h\le k(\alpha\Lambda_G+\beta p)\).
-Finally \(\alpha(z+3h-2|X|)\le\alpha z+\beta h+c_*u\).
-Combining these inequalities proves both assertions.
-\end{proof}
-
-\subsection{From covers to row inequalities}\label{sec:localcost}
-
-We keep a number \(D_H\) such that, for every \(U\subseteq V(H)\),
-\begin{equation}\label{eq:localcost}
- 6\gamma_H(U)\le2|U|+(3q+D_H)\ell .
-\end{equation}
-Initially \(D_H=\Lambda_H\) works. Indeed if \(z\) vertices remain
-after removing triples, the cost is at most
-\((|U|-z)/3+(z+v)/2\). At fixed \(p,q\) the transpose
-of~\eqref{eq:odd} for \(m=0\) also permits
-\(3q+D_H=(t+p+c_*q)/\alpha\), with constants for sets in \(H\).
-We explain how a known bound~\eqref{eq:localcost} supplies the inputs
-to the next such estimate.
-
-\begin{lemma}\label{lem:local}
-Put \(R=(d-p)/(1-p)\), with \(p<1\).
-For \(c=1,2,3,4\) we have \(E_g+cY_g\ge s_c\), where
-\begin{equation}\label{eq:costs}
-\begin{aligned}
- s_1&=1-q, &s_2&=2-\tfrac32 q-\tfrac12 D_H,\\
- s_3&=3-2q-\tfrac23D_H-R, &
- s_4&=4-\tfrac52q-\tfrac56 D_H-\tfrac94R .
-\end{aligned}
-\end{equation}
-In particular \(S_g+cY_g\ge s_c\) and
-\(S_g+(2c-1)Y_g\ge 2s_c-1+q\).
-\end{lemma}
-\begin{proof}
-Write \(N=|U_g|\). We have
-\(\ell-y_g\le\gamma_H(U_g)\) and \(N/\ell\le1+E_g-Y_g\).
-The pair bound and~\eqref{eq:localcost} give \(s_1,s_2\), respectively.
-For \(s_3\), first remove groups of four lying in one closed
-neighborhood until the remainder is \(3\)-limited. For \(s_4\),
-first exhaust groups of five and then groups of four. Denote the
-sizes of the \(i\)-limited remainders by \(n_i\) when they occur.
-By~\eqref{eq:reserve}, \(n_i\le i\ell R\). Paying one center per
-removed group and applying~\eqref{eq:localcost} to the final remainder
-gives the respective upper bounds
-\[
- \frac{N}{4}+\frac{n_3}{12}+\frac{(3q+D_H)\ell}{6},
- \qquad
- \frac{N}{5}+\frac{n_4}{20}+\frac{n_3}{12}+\frac{(3q+D_H)\ell}{6}.
-\]
-Substitution gives the last two entries of~\eqref{eq:costs}.
-The assertions for \(S_g\) follow from \(J_g\ge0\) and
-\(S_g+(2c-1)Y_g=2(E_g+cY_g)-1+q\).
-\end{proof}
-
-The inference starts with the zero bonus in~\eqref{eq:half}.
-At each step the covering bounds already established supply the row
-inequalities and the value of \(s_2\) in Lemma~\ref{lem:three}.
-The finite order of the updates on a rectangle is specified in
-Section~\ref{sec:passes}.
-
-\section{Coupling the two projections}\label{sec:couple}
-
-We now use both maximum packings at once. For \(i,j\in\{P,B,W\}\),
-let \(M_{ij}\) be the number of points in row class \(i\) and column
-class \(j\), divided by \(n\). In either factor the classes, in order,
-are the packing, its shell and the complement of its closed neighborhood.
-In this section and in the affine system, \(P\) alone is the scalar
-\(M_{PP}\), and \(b,b'\) are point masses. We distinguish the
-bonuses by writing \(a_G,b_G\) and \(a_H,b_H\). The array is
-\begin{equation}\label{eq:array}
-\begin{array}{c|ccc|c}
- & P_H & B_H^{\sh} & W_H & \text{row sum}\\ \hline
- P_G       &P&b&P_W&g_P\\
- B_G^{\sh} &b'&M_{BB}&M_{BW}&w+2e_G-j_G\\
- W_G       &W_P&M_{WB}&M_{WW}&d-p-e_G\\ \hline
- \text{column sum}&h_P&w+2e_H-j_H&d-q-e_H&d
-\end{array}
-\end{equation}
-By~\eqref{eq:margins} and its transpose,
-\[
- \begin{aligned}
- g_P&=p-w-e_G+j_G, & P_W&=g_P-P-b,\\
- h_P&=q-w-e_H+j_H, & W_P&=h_P-P-b'.
- \end{aligned}
-\]
-Count all clean incidences at \(P_H\). Split \(K_H,I_H\) by row
-class, writing \(K_P,K_B,K_W\) and \(I_P,I_B,I_W\).
-Use \(T_P,T_B,T_W\) for the corresponding sums of \(t_g/n\).
-These class totals differ from the vertex sets \(T_g\). We have
-\(0\le I_i\le K_i\) for each class by~\eqref{eq:replace}.
-
-\begin{lemma}\label{lem:cross}
-The following constraints and their transposes hold.
-\begin{equation}\label{eq:cross}
-\begin{aligned}
- P&\le w, & P+b&\le w+\xi_H,\\
- w&\le P+b+b', & P+b+b'&\le w+\mu_H+\xi_G,\\
- I_P&\le b, & T_P+T_B+P&\le w,\\
- I_B+P+b&\le w+\xi_H, &
- b+2P_W&\le p-w+p\eta_H+K_P+L_H .
-\end{aligned}
-\end{equation}
-\end{lemma}
-\begin{proof}
-The \(uv=nw\) boxes \(N[g]\times N[h]\) with
-\(g\in P_G,\ h\in P_H\) are disjoint. Each has one center pair
-\((g,h)\), which must be dominated on the row or column through
-that pair inside the box. Thus \(P\le w\le P+b+b'\).
-There are \(nw\) center-row segments \(\{g\}\times N[h]\).
-Their repeated points total at most \(n\xi_H\), proving \(P+b\le w+\xi_H\).
-
-To bound \(P+b+b'\) above, in each open block of columns \(N(h)\)
-retain one point in each row of \(U_h\), discarding exactly
-\(n\mu_H\) points in total. A retained point counted by \(b\) has
-\(g\in U_h\), so the corresponding center-column segment
-\(N[g]\times\{h\}\) is empty. At most one such point was retained
-per box. At least \(n(P+b'-\xi_G)\) center-column segments are
-nonempty by the transposed repetition count. Hence
-\(b-\mu_H\le w-P-b'+\xi_G\).
-
-A clean incidence on a center row requires a point on its open
-segment, so \(I_P\le T_P\le b\). The packing \(R_h\) meets \(N[g]\)
-at most once and misses it if \((g,h)\in D\). This proves the bound
-on \(T_P+T_B\). If the clean row lies in \(N(g)\), the center row
-\(g\) has no point over \(N[h]\), by cleanliness.
-There are at most \(n(w-P-b+\xi_H)\) such empty segments. This gives
-the bound on \(I_B\). Finally, sum~\eqref{eq:row} over \(P_G\) and
-use \(us/n=p(1-q+\eta_H)\).
-\end{proof}
-
-\subsection{Two choices for each part of the incidence count}
-
-Let \(\phi_g=(a_G-b_GJ_g)_+\). For a choice
-\((I',K')=(I_H,K_H)\) or \((I_W,K_W)\), put
-\begin{equation}\label{eq:excess}
- R_1=(1/2-q+a_G)I'-\tfrac q2(K'+L_H+\xi_H).
-\end{equation}
-
-\begin{proposition}\label{prop:incidences}
-For every row inequality \((c,\sigma)\) and either choice
-in~\eqref{eq:excess}, we have
-\begin{align}
- \sigma(w-j_H+\xi_H-I_H)-cd\eta_H+R_1
-       &\le qB_G+j_H-\mu_H,\label{eq:initialall}\\
- \sigma(P-j_H+\xi_H-I_W)-c(d-p)\eta_H+R_1
-       &\le qB_G+j_H-\mu_H.\label{eq:initialw}
-\end{align}
-\end{proposition}
-\begin{proof}
-Apply the transposed Proposition~\ref{prop:uniform} to \(R_h^0\).
-Its overlap is zero. By~\eqref{eq:clean}, the sum of \(S_g+\phi_g\)
-over \(R_h\), divided by \(k\), is at most
-\(t+q-|R_h^0|/k\le B_G+J_h-\mu_h\). Summing yields
-\begin{equation}\label{eq:allcharge}
- \frac1n\sum_g t_g(S_g+\phi_g)\le qB_G+j_H-\mu_H .
-\end{equation}
-The excess incidences in all rows or just in \(W_G\) contribute at
-least \(R_1\). Indeed \(S_g+\phi_g\ge1-q+a_G-Y_g\), so this follows
-from~\eqref{eq:weighted}, using \(L_H\) to bound the restricted loss.
-
-For initial incidences use \(S_g+\phi_g\ge\sigma-cY_g\).
-Their total number divided by \(n\) is at least \(w-j_H+\xi_H-I_H\)
-by~\eqref{eq:clean}. For \(W_G\) alone, subtract
-\(T_P+T_B\le w-P\) from the lower bound on total incidences and then
-subtract \(I_W\). The result is \(P-j_H+\xi_H-I_W\).
-As \(t_g^0\le\Delta_H\), the respective sums of \(t_g^0Y_g/n\)
-are at most \(d\eta_H\) and \((d-p-e_G)\eta_H\) by~\eqref{eq:array}.
-Initial and excess incidences are disjoint, and all omitted charges
-are nonnegative. Either initial estimate can therefore be combined
-with either excess estimate in~\eqref{eq:allcharge}.
-\end{proof}
-
-\subsection{Charges outside the packing}
-
-Relative to the partition in \(H\), the three remaining quantities
-concern \(W_G\). Define
-\[
- \begin{aligned}
- C_W&=\cost(W_G),\\
- L_W&=\max\{|Z|/k: Z\subseteq W_G\text{ is }2\text{-limited}\},\\
- R_W&=\max\{|Z|/k: Z\subseteq W_G\text{ is a packing}\}.
- \end{aligned}
-\]
-In particular \(L_W\) is a size bound, distinct from the partition
-loss \(L_H\). Put \(a_0=a_G/\max\{1,b_G\}\). Sampling and the
-additivity of singleton charges on a packing give
-\begin{equation}\label{eq:outside}
- L_W\le\Lambda_G,\qquad R_W\le p,\qquad
- r_G L_W\le C_W,\qquad (1+a_0)R_W\le C_W .
-\end{equation}
-
-\begin{lemma}\label{lem:shell}
-We have
-\begin{equation}\label{eq:shell}
- C_W\le B_G+2w+3e_G-3j_G-a_Gp+b_Gj_G .
-\end{equation}
-\end{lemma}
-\begin{proof}
-Choose \(Z\subseteq W_G\) attaining \(C_W\). When \(P_G\) is added
-to \(Z\), a closed neighborhood meeting both sets must be centered
-in \(B_G^{\sh}\). Its overlap multiplicity increases by at most one,
-even if it meets many vertices of \(Z\), since \(P_G\) is a packing.
-By~\eqref{eq:array} the extra doubled cost is at most
-\(2(w+2e_G-j_G)\). The added vertex terms contribute at least
-\(p+e_G+j_G+a_Gp-b_Gj_G\). Apply
-\(\Phi_G(Z\cup P_G)\le t+q\) and rearrange.
-\end{proof}
-
-\section{Summing covering costs over the parts}\label{sec:parts}
-
-In the direction \(H\) omit the subscript \(H\) on
-\(e,j,K,L,\eta,\xi,\mu,I\). Use the abbreviations
-\begin{equation}\label{eq:short}
-\begin{aligned}
- A&=d-q-e-L, & F&=d-q+w+e-j-K,\\
- X&=d-q-e-P_W, & Z&=d-p-e_G-W_P-K_W,\\
- s'&=s/\ell=1-q+\eta .
-\end{aligned}
-\end{equation}
-Here \(F,X,Z\) are scalars. The definitions of \(L_g,K_g\) and the
-margins in~\eqref{eq:array} give
-\begin{equation}\label{eq:counts}
-\begin{aligned}
- nA&=\sum_i|C_i|, & nF&=\sum_i|F_i|,\\
- nX&\ge\sum_i|C_i\setminus P_G|, & nZ&=\sum_i|F_i\cap W_G|.
-\end{aligned}
-\end{equation}
-Indeed \(nX\) counts all points over \(W_H\) outside the center rows,
-including repetitions. For \(nZ\), sum \(m_g=y_g-a_g-K_g\) over
-\(g\in W_G\).
-
-\begin{lemma}\label{lem:basicparts}
-We have
-\begin{equation}\label{eq:exhaust}
- F-3\bigl(B_H-e-j-K-2L-(2-p)\eta\bigr)\le\Lambda_G s' .
-\end{equation}
-The following four choices of \((a,b,C)\), local to this lemma, give
-\begin{equation}\label{eq:rect}
-\begin{aligned}
- aX+bZ&\ge s'(C+a\eta_G),\\
- (a,b,C)&\in\{(1,1,1-p),\ (2,1,2-3p),\\
- &\qquad (2,1,2-2p-R_W),\ (6,2,6-9p-L_W)\}.
-\end{aligned}
-\end{equation}
-\end{lemma}
-\begin{proof}
-After removing triples in each \(F_i\), the total remaining size is
-at least \(n(F-3V_H)\) by Lemma~\ref{lem:triple}, and at most
-\(sk\Lambda_G\). Apply~\eqref{eq:budget}.
-
-For each \(i\), the set \(C_i\setminus P_G\) together with a cover of
-\(F_i\cap W_G\) covers \(W_G\), since \(P_G\) cannot help there. Thus
-\begin{equation}\label{eq:lowerw}
- k(1-p+\eta_G)=\gamma_G(W_G)
- \le |C_i\setminus P_G|+\gamma_G(F_i\cap W_G).
-\end{equation}
-For a subset of \(W_G\) of size \(z\), four upper bounds on the
-covering cost are
-\[
- z,\qquad (z+kp)/2,\qquad (z+kR_W)/2,\qquad
- z/3+kp/2+kL_W/6 .
-\]
-The two pair bounds use that unmatched vertices form a packing in
-\(W_G\). For the last bound remove triples, leaving at most \(kL_W\)
-vertices, and use the pair bound with \(kp\). Sum~\eqref{eq:lowerw}
-using each estimate in turn and apply~\eqref{eq:counts}.
-\end{proof}
-
-The component estimate is sensitive to one further multiplicity.
-A vertex that gives a singleton component for one part may do so
-again for another. Define
-\begin{equation}\label{eq:cor}
- D_m=\tfrac m2(K-I+L+\xi+p\eta),\qquad
- D_m^W=\tfrac m2(K_W-I_W+L+\xi+p\eta).
-\end{equation}
-These are error bounds for sums of singleton contributions. The
-covering constant \(D_H\) of~\eqref{eq:localcost} has a different role.
-
-\begin{proposition}\label{prop:central}
-For every choice of constants in~\eqref{eq:slopes} for \(G\) with
-\(\alpha>0,\ \beta\ge0\), the following inequalities hold.
-\begin{align}
- s'(6\alpha-c_*p-t-q)
-   &\le 6\alpha A+2\alpha F+D_m,\label{eq:first}\\
- q(4\alpha-c_*p-t-q)
-   &\le 4\alpha h_P+2\alpha(e-\mu)+qD_m.\label{eq:second}
-\end{align}
-For the restricted targets the inequality is
-\begin{equation}\label{eq:third}
- \begin{aligned}
- &(1-q)\bigl(6\alpha(1-p)-c_*p-C_W\bigr)\\
- &\quad+\eta\bigl(6\alpha(1-p)-c_*p-\alpha\Lambda_G-\beta p\bigr)
-       +6\alpha(1-q)\eta_G\\
- &\hspace{25mm}\le 6\alpha X+2\alpha Z+D_m^W .
- \end{aligned}
-\end{equation}
-\end{proposition}
-\begin{proof}
-First consider any family of at most \(\ell\) targets \(U_i\) in
-\(G\). Each \(Q_{U_i}\) in Proposition~\ref{prop:odd} has size at
-most \(u\). We always use the same incidences at the full packing
-\(P_H\) to define \(\epsilon_g\), irrespective of the target. In the error~\eqref{eq:epsilon} each nonnegative term
-\(K_g-\tau_g+L_g+r_g\) occurs at most \(\ell\) times, and the term
-\(\Delta_H\) occurs at most \(u\ell\) times. Thus
-\[
- \frac mn\sum_i\sum_{g\in Q_{U_i}}\epsilon_g
- \le\frac{m}{2n\ell}\bigl(\ell n(K-I+L+\xi)+u\ell\Delta_H\bigr)
- =D_m .
-\]
-Here \(\sum_g r_g\le n\xi\). If all targets lie in \(W_G\), restrict
-\(K_g-\tau_g\) to these rows and keep the full bounds for \(L_g,r_g\).
-This gives \(D_m^W\). With only \(v\) targets the two multiplicities
-\(\ell,u\ell\) can be replaced by \(v,uv\), giving \(qD_m\) for
-unrestricted targets.
-
-Apply~\eqref{eq:odd} to each \(F_i\) with \(Z_0=V(G)\), using
-\(\cost(V(G))\le t+q\). The sum of \(k\le|C_i|+\gamma_G(F_i)\),
-multiplied by \(6\alpha/n\), now gives~\eqref{eq:first}.
-For \(h\in P_H\) use \(k\le x_h+\gamma_G(U_h)\) instead.
-By the definition of \(\mu_h\),
-\[
- \frac1n\sum_{h\in P_H}|U_h|=q+e-h_P-\mu .
-\]
-Consequently \(6\alpha q\) is at most
-\[
- 6\alpha h_P+2\alpha(q+e-h_P-\mu)+q(c_*p+t+q)+qD_m ,
-\]
-which proves~\eqref{eq:second}.
-
-Finally use~\eqref{eq:lowerw} with~\eqref{eq:odd} on \(F_i\cap W_G\),
-taking \(Z_0=W_G\). Put \(C'=\min\{C_W,\alpha\Lambda_G+\beta p\}\).
-Summation gives
-\[
- 6\alpha s'(1-p+\eta_G)
- \le6\alpha X+2\alpha Z+s'(c_*p+C')+D_m^W .
-\]
-Bound \(s'C'\) by \((1-q)C_W+\eta(\alpha\Lambda_G+\beta p)\).
-Dropping \(6\alpha\eta\eta_G\ge0\) on the left proves~\eqref{eq:third}.
-\end{proof}
-
-\section{The finite rational calculation}\label{sec:finite}
-
-Fix \(d=5/7,\ t=1/7\). We show that the necessary conditions just
-proved are inconsistent. For a closed rectangle
-\(\mathcal B=[p_0,p_1]\times[q_0,q_1]\subseteq[0,9/16]^2\) we give
-a list of affine forms which must all be at most zero at a graph
-point in \(\mathcal B\). Each retained rectangle has a positive
-integer combination of some of these forms with a strictly positive
-lower bound. This is a rational Farkas certificate. The data are the
-string \texttt{CERTIFICATE} embedded in \verifier. We specify the
-calculation so that it can be reproduced directly from that string.
-
-\subsection{Four simultaneous passes}\label{sec:passes}
-
-All rules in this subsection are given for \(H\), with input
-\((p_0,p_1,q_0,q_1)\). Apply them also for \(G\), with input
-\((q_0,q_1,p_0,p_1)\). In particular, the bound on the size of
-a \(2\)-limited set in \(H\) is \(\ell\Lambda_H\), and \(D_H\)
-now denotes a uniform bound in the sense
-\begin{equation}\label{eq:uniformcover}
- 6\gamma_H(U)\le2|U|+(3q_1+D_H)\ell .
-\end{equation}
-Only the combined coefficient on the right is needed. Initialize
-\begin{equation}\label{eq:init}
- \Lambda_H=D_H=\min\left\{\frac{4(t+p_1)}{2-p_1},
-                              \frac{2(d-p_0)}{1-p_0}\right\}.
-\end{equation}
-The first bound follows from~\eqref{eq:half} in \(H\) with zero bonus
-and \(\Phi_H\le t+p\). The second follows from~\eqref{eq:reserve}
-since \((d-p)/(1-p)\) decreases with \(p\). The initial covering
-bound follows by triple removal as in~\eqref{eq:localcost}.
-
-For clarity, define the operation used for component constants.
-Given \((r,a,b)\), an upper endpoint \(x\), a covering constant \(D'\)
-in the opposite factor and a weight \(m\), set
-\begin{equation}\label{eq:args}
-\begin{aligned}
- a_0&=a/\max(1,b),\qquad B_1=1+a_0,\\
- B&=B_1+m\bigl(3(1-x)/2+a-B_1\bigr),\\
- H_3&=\min\left\{2-x+2a,\
- \frac{5+5(1-x)+6a+4(1-(x+D')/2)+3a_0}{6}\right\}.
-\end{aligned}
-\end{equation}
-Omit the case if \(B<B_1\) or if \(m>0\) and \(B=B_1\).
-Use~\eqref{eq:slopes} with these values, omitting \(\alpha\le0\)
-and checking \(\beta\ge0\) in each remaining case. Denote the resulting
-triple by \(\mathcal S((r,a,b),x,D',m)\) when it exists.
-
-To justify the endpoint in \(H_3\), consider sets in \(G\), so
-\(x=q_1,\ D'=D_H\). The uniform value of \(s_2\) from
-\eqref{eq:uniformcover} is \(2-3q_1/2-D_H/2\).
-In~\eqref{eq:three} we must bound the combination
-\[
- 5(1-q)+4(s_2-1+q)=1-q+4s_2 .
-\]
-Its minimum occurs at \(q_1\), where \(s_2-1+q_1=1-(q_1+D_H)/2\).
-This substitution is for the combination as a whole. Both the other
-entry of the minimum and the singleton estimate decrease with \(q\).
-The same reasoning with \(x=p_1,\ D'=D_G\) applies to sets in \(H\).
-
-Perform the following four steps in each of \emph{four passes}.
-At each step compute both directions before moving to the next step.
-The values \(D_H,D_G\) used as inputs are those at the start of the pass.
-
-\begin{enumerate}[label=\arabic*.,leftmargin=*,itemsep=4pt]
-\item Form the list \(\List_H\) of row inequalities.
-Use~\eqref{eq:costs} with \(q=q_1,\ R=(d-p_0)/(1-p_0)\) and
-the current \(D_H\). Start with \((1,1-q_1)\).
-For \(c=2,3,4\) in that order append
-\[
- (c,s_c),\qquad (2c-1,2s_c-1+q_0)
-\]
-in that order, discarding each entry whose second coordinate is
-nonpositive. These lower bounds follow from Lemma~\ref{lem:local}
-with~\eqref{eq:uniformcover}. The \(+q\) in the doubled inequality
-is bounded below by \(q_0\).
-
-\item Take \((a_H,b_H)\) to be the lexicographic maximum of \((0,0)\)
-and the pairs
-\[
- \left(\frac{(1+\sigma)p_0-t-q_1}{C},\frac{1+\sigma}{C}\right),
- \qquad C=\max\left\{\sigma,\frac{cd}{2-p_1},\frac{2(1+\sigma)}3\right\}
-\]
-over \((c,\sigma)\in\List_H\). This \(C\) is admissible in
-\eqref{eq:price}, and the first numerator is a lower bound on
-\(\sigma p-B_G\).
-
-\item Form \(r_H\) by maximizing~\eqref{eq:half} and~\eqref{eq:large}
-with \(q\) there replaced by \(p_1\), bonus \((a_H,b_H)\), and row
-inequalities from \(\List_G\) with \(c>1\).
-Indeed sampling in \(H\) uses the local inequalities on columns.
-Write \(\mathcal R_H=(r_H,a_H,b_H)\) and replace
-\(\Lambda_H\) by \(\min\{\Lambda_H,(t+p_1)/r_H\}\).
-
-\item Compute \(\mathcal S(\mathcal R_H,p_1,D_G,0)\).
-If it exists, use its \(\alpha,c_*\) to set
-\begin{equation}\label{eq:update}
- D_H^{\mathrm{new}}=\min\left\{D_H,\Lambda_H,\
-                   \frac{t+p_1+c_*q_1}{\alpha}-3q_1\right\}.
-\end{equation}
-Otherwise leave \(D_H\) unchanged. In~\eqref{eq:update} the updated
-\(\Lambda_H\) is available. The last entry follows from
-Proposition~\ref{prop:odd} in \(H\). Its charge is bounded by
-\(t+p_1\), and its packing term uses \(v/\ell=q\le q_1\).
-Replace the two covering constants simultaneously.
-\end{enumerate}
-
-Keep the lists and rate triples formed \emph{during} the fourth pass
-and the bounds \(\Lambda,D\) obtained \emph{after} it. In the direction
-\(H\) the ordered component list consists of the defined cases
-\begin{equation}\label{eq:finalcases}
- \mathcal S(\mathcal R_G,q_1,D_H,m),
- \qquad m=0,\ 1,\ 1/2\quad\text{in this order}.
-\end{equation}
-Here the targets being covered are in \(G\). In the program
-\texttt{lim}, \texttt{costs}, \texttt{rates}, \texttt{eff} store
-\(\Lambda,\List,\mathcal R,D\), respectively, in order \(H,G\).
-The construction is inductive, so it requires no fixed point assumption.
-
-\subsection{The forty coordinates}\label{sec:names}
-
-Column zero of an affine form stores the constant, with name
-\texttt{constant}. The tables give the index, name in \texttt{build}
-and symbol for each remaining column. The paired columns use the
-same notation in their respective directions.
+\paragraph{All other orders.}
+Select each isolate in \(G[C]\) with probability \(J\). On each
+edge of \(G[C]\) select one uniform endpoint. Make the choices
+independently between isolates and edges. For every exterior center
+allocate a fraction \(J-J^2/2\) of its weight per incidence at an
+isolate and \(3/8\) per incidence at an endpoint. The following
+table compares the total allocated fraction with the probability of
+reaching the center.
 \begin{center}
-\small
-\begin{tabular}{@{}rlc@{\qquad\qquad}rlc@{}}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-Index & Name & Symbol & Index & Name & Symbol\\
+Incidences in \(C\)&Allocated fraction&Probability\\
 \midrule
-1 & \texttt{p} & \(p\) & 4 & \texttt{PB} & \(b\)\\
-2 & \texttt{q} & \(q\) & 5 & \texttt{BP} & \(b'\)\\
-3 & \texttt{w} & \(w\) & 6 & \texttt{PP} & \(P\)\\
+One isolate&\(J-J^2/2\)&\(J\)\\
+One endpoint&\(3/8\)&\(1/2\)\\
+Two isolates&\(2J-J^2\)&\(2J-J^2\)\\
+Endpoints on different edges&\(3/4\)&\(3/4\)\\
+Endpoints on the same edge&\(3/4\)&\(1\)\\
+One isolate and one endpoint&\(J-J^2/2+3/8\)&\((1+J)/2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last row the difference is exactly \((2J-1)^2/8\).
+This exhausts the nonzero incidences. Thus an isolate receives
+at least
+\[
+ J(F-3v-R)+(J-J^2/2)I+b'\ge4\tau/5
+\]
+by the fifth line. On an edge the endpoints again contribute their
+entire own weights and the mean linear term. Their two exterior
+loads together are \(2(\bar v-\bar u)\), now counted with fraction
+\(3/8\). Thus the pair receives at least
+\[
+\begin{aligned}
+ &2(3\bar u-\bar R)+\bar u-h_H+\bar c
+    +\tfrac34(3-m')(\bar v-\bar u)+2\bar b'\\
+ &\qquad=\bar F-2\bar R-\tfrac{3+3m'}4(\bar v-\bar u)+2\bar b'\\
+ &\qquad\ge\bar F-2\bar R-L(\bar v-\bar u)+2\bar b'\ge8\tau/5 ,
+\end{aligned}
+\]
+using \eqref{eq:sampler} and the mean of the last line of
+\eqref{eq:six}. This pays \(4\tau/5\) per vertex. For even \(j\)
+we have \(v(j)=j/2\), and for odd \(j\ge5\) we have
+\(v(j)=(j+3)/2\le4j/5\). In every case the expected score is at
+least \(\tau v(|C|)\), so a deterministic choice satisfies
+\eqref{eq:score}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:lower}]
+In mode \(0\) start from a target attaining \(D_G\). After reduction,
+the sum \(V_*=\sum_i v(|C_i|)\) is exactly \(kD_G\) by
+Lemma~\ref{lem:components} and the triple removal argument. Unite
+the selected subsets. Additivity and \eqref{eq:extension} give
+\(\max_P f_G(P;c,h_H)\ge k e_G+\tau_0 kD_G\).
+
+In mode \(1\) take \(T\) attaining \(J_G\) and recompute \(V_*\)
+from its reduction. This time \(\cost_G(T)\le V_*\le kD_G\).
+By the neighborhood estimate following \eqref{eq:extension},
+\[
+\begin{aligned}
+ \max_P f_G(P;c,h_H)-k e_G
+ &\ge \tau_1 V_*-\phi(N[T])\\
+ &=V_*-\phi(N[T])-(1-\tau_1)V_*\\
+ &\ge kJ_G-(1-\tau_1)kD_G .
+\end{aligned}
+\]
+The two maxima use the same score and the same weights, though the
+selected subsets may differ. Dividing by \(k\) yields \eqref{eq:lower}.
+\end{proof}
+
+\section{Coupling both directions}\label{sec:pair}
+
+Order the factors so \(D_G\ge D_H\). Consider a closed box
+\[
+ [l,x]\times[j,y]\subseteq[0,3/4]^2,\qquad
+ l\le D_G/2\le x,\quad j\le D_H/2\le y .
+\]
+The upper endpoints fix \(s_G=3-2x\), \(s_H=3-2y\).
+In the \(G\) direction, \eqref{eq:transfer} and \eqref{eq:bonus}
+use \(h_H\), and the local test on \eqref{eq:domain} constructs
+weights on \(G\). In the \(H\) direction interchange
+\[
+ (G,k,Y,l,x,s_G,h_G,L_x)
+ \quad\longleftrightarrow\quad
+ (H,\ell,X,j,y,s_H,h_H,L_y).
+\]
+The choices of \(\alpha,b,m\), the retentions and the sampling
+constants may differ. The pair \((z,M)\) is shared. Thus weights
+constructed on \(G\) meet the caps for the upper bound in the \(H\)
+direction, and conversely. All local tests use fixed parameters
+before either weight family is chosen.
+
+\paragraph{Type 1. Small bound.}
+If \(2y\le\delta_0\), the empty set in \eqref{eq:upper0} with
+zero weights and \(h_H=s_H\) gives \(0\le2y-\delta<0\).
+
+\paragraph{Type 2. Direct bound.}
+Use the \(G\) direction only, with \(z=M=m=0\) and \(h_H=s_H\).
+Here \(B_H=2y\) and \(e_G=e_H=0\). The estimates
+\eqref{eq:upper} and \eqref{eq:lower} imply
+\[
+ 2l\tau_0\le\tau_0D_G\le2y-\delta .
+\]
+The terminal test \(2l\tau_0>2y-\delta_0\) contradicts this.
+
+\paragraph{Type 3. Paired bound.}
+Use both directions. The loss associated with a factor uses its
+\emph{own} intercept, which occurs in the opposite direction's score.
+Set \(B_G=\max\{J_G,3-h_G\}\) and
+\begin{equation}\label{eq:loss}
+\begin{aligned}
+ d_G&=\max\{3-h_G-2l\tau_{0,G},\ 2x(1-\tau_{1,G})\},\\
+ d_H&=\max\{3-h_H-2j\tau_{0,H},\ 2y(1-\tau_{1,H})\}.
+\end{aligned}
+\end{equation}
+Since \(\tau_{0,G}D_G\ge3-h_G-d_G\) and
+\(J_G-(1-\tau_{1,G})D_G\ge J_G-d_G\), the lower bound in the
+\(G\) direction is at least \(e_G+B_G-d_G\). Consequently
+\[
+\begin{aligned}
+ e_G+B_G-d_G&\le B_H-\delta+e_H,\\
+ e_H+B_H-d_H&\le B_G-\delta+e_G .
+\end{aligned}
+\]
+Addition cancels \(B_G,B_H,e_G,e_H\) separately and gives
+\begin{equation}\label{eq:paired}
+ d_G+d_H\ge2\delta\ge16/100 .
+\end{equation}
+The terminal test is \(d_G+d_H<16/100\).
+
+One cannot in general identify the two sums \(e_G,e_H\). For example,
+on \(C_4\cart K_2\) with cyclic row order \(0,1,2,3\), the points
+\((1,0),(3,1)\) dominate. The row loads are \(0,1,0,1\), the
+column loads \(1/2,1/2\). Giving each vertex the smaller of its
+load and \(1/2\) gives \(e_G=0\) and \(e_H=1/2\). The cancellation
+above needs no comparison of the two.
+
+\section{Exact finite certificate and verification}\label{sec:cert}
+
+It remains to show that every possible pair of unweighted costs is
+in a box passing one of the three tests. The finite data for this step
+are embedded in the standalone Python program \verifier. We describe
+the checks in detail so that the arithmetic can be reproduced without
+a parameter search. The program uses only \texttt{json},
+\texttt{hashlib}, \texttt{itertools.combinations} and
+\texttt{fractions.Fraction} from the standard library. It uses
+integer and rational arithmetic, no floating-point operations, no
+external solver and no \texttt{assert} statements. Failed requirements
+raise \texttt{RuntimeError}.
+
+\subsection{Reading the boxes}
+
+The ASCII string \texttt{CERTIFICATE} consists of lines of
+space-separated decimal integers. Its SHA-256, with no terminal
+line feed, is
+\digest{c3687dda43fb80eea90a76eb0aa8ca5b4fc467f248cd31a29a91e4762f87abed}
+The scale is \(S=10^6\). In \texttt{unpack}, the first five fields
+are \(l,x,j,y\) and the type number. Divide all fields except
+the type number by \(S\). A line of type \(1,2,3\) has \(5,26,47\)
+integers respectively. After the first five fields come zero, one
+or two groups of \(21\) fields. The first group, for \(G\), is
+\[
+ (s_H,h_H,\alpha,b,z,M,m,\tau_0,\tau_1),\qquad
+ (K,U,J,B,E,L)_0,\qquad (K,U,J,B,E,L)_1 .
+\]
+A second group uses the transposed order.
+
+The routine \texttt{replay} starts at depth zero with
+\([0,750000]^2\) in integer coordinates. At each call it requires
+an unread record, and returns without consuming it if \(j\ge x\).
+Otherwise it compares the next record's box to the current one.
+If equal, it checks and consumes the record. If unequal, it requires
+depth less than \(26\) and a side longer than one grid unit.
+It bisects the longer side, choosing the first on a tie, using the
+floor of the integer midpoint. Visit the lower child before the upper.
+For a first-coordinate cut at \(t\) the two children are
+\[
+ [l,t]\times[j,\min\{t,y\}],\qquad [t,x]\times[j,y].
+\]
+For a second-coordinate cut they are
+\([l,x]\times[j,t]\) and \([l,x]\times[t,y]\).
+All records must be consumed exactly once. Truncation of the first
+child loses no strictly ordered pair, since its second coordinate
+must be smaller than its first, hence smaller than or equal to \(t\).
+Likewise a discarded box contains no strictly ordered pair. Thus
+all pairs with first coordinate larger than the second are covered.
+The finite union of retained boxes is closed, so it also covers the
+diagonal, including the two endpoints.
+
+The routine \texttt{leaf} checks \(0\le l<x\le3/4\),
+\(0\le j<y\le x\), type, group count and the terminal conditions
+of Section~\ref{sec:pair}. For clarity, put a hat on an integer field
+before division by \(S\), let \(\widehat\delta_0=79990\), and put
+\(g=3S-2\widehat x,\ s=3S-2\widehat y\) in the next display only.
+In the first group \texttt{check\_transfer} requires
+\(\widehat s_H=s\) and
+\[
+\begin{aligned}
+ 2g\widehat b&\ge\widehat\alpha(2\widehat x-\widehat\delta_0),\\
+ 4gSs&\ge\widehat\alpha
+ \bigl(2s(3g-4S)+S(2\widehat y-\widehat\delta_0)_+\bigr),\\
+ 2g(100\widehat h_H-73\widehat M)&\ge365S\widehat\alpha .
+\end{aligned}
+\]
+Together with \(b\ge0\) these are \(b\ge\alpha L_x\) and
+\eqref{eq:transfer} with positive denominators cleared. For a
+second group exchange \(\widehat x,\widehat y\).
+Type \(1\) requires \(2\widehat y\le79990\).
+Type \(2\) requires \(h_H=s_H\), \(z=M=m=0\) and
+\(2\widehat l\widehat\tau_0>(2\widehat y-79990)S\).
+Type \(3\) requires identical \(z,M\) in both groups and tests
+\(100(S^2d_G+S^2d_H)<16S^2\), evaluating the two maxima in
+\eqref{eq:loss} at scale \(S^2\).
+
+The routines \texttt{check\_local} and \texttt{check\_sampler}
+check \(1\le\alpha\le2\), \(b\ge0\), \(0\le z\le7/10\),
+\(M\ge0\), \(0\le m\le1/2\), \(3/2\le s_H\le h_H\le3\),
+and both modes of \eqref{eq:sampler}. They require
+\(5\mid\widehat m\), making all four step values exact on the grid,
+and \(z=M=0\) whenever \(m=0\).
+
+\paragraph{A box meeting the diagonal.}
+For example, the box containing \((1/3,1/3)\) has both intervals
+\([328125,333984]/S\) and identical groups. Its first nine integers
+are
+\[
+ (2332032,2482059,1493847,188325,650000,1200000,280000,667354,880249).
+\]
+The remaining two rows in each group are
+\[
+ \begin{array}{rrrrrr}
+ 2430000&665441&770000&690468&1190010&1180000\\
+ 2010000&703333&790000&1017486&890010&760000 .
+ \end{array}
+\]
+The two arguments of each maximum in \eqref{eq:loss}, multiplied
+by \(S^2\), are \(79989937500\) and \(79989835968\). Twice the
+larger is strictly below \(0.16S^2\). To justify using these
+retentions we must still check every load pair, including those
+between the vertices of the pieces described next.
+
+\subsection{Truncating the load domain}
+
+We show that checking \eqref{eq:weights}--\eqref{eq:six} on the part
+of \eqref{eq:domain} in \([0,10]^2\) suffices. Denote the three
+planes of the rounded bonus by \(c_1,c_2,c_3\). Then
+\[
+\begin{aligned}
+ c_1-c_2&\le (2\alpha-z)(1-u)-(\alpha-z)v,\\
+ c_3-c_2&\le z(s_H-1-2u).
+\end{aligned}
+\]
+The first right-hand side is nonpositive for \(u\ge10\) or
+\(v\ge10\). In the latter case it is at most
+\(-8\alpha+9z<0\). Thus for \(u\ge10\) the second plane dominates,
+and for \(v\ge10\) the last two planes have the same \(v\)-slope.
+The respective slopes of \(F\) are \(4-z\) and \(3-z\).
+
+Clamp each larger coordinate to \(10\). The clamped pair still lies
+in \eqref{eq:domain}. Keep a feasible weight there while increasing
+the coordinates back one at a time. For \(u\ge10\), \(\lambda=0\)
+automatically. For \(v\ge10\), \(a(v)=0\) forces \(\lambda=0\).
+Thus \(b_*=\phi\) stays fixed, the cap on \(\phi\) cannot decrease,
+and the implication in \eqref{eq:weights} is vacuous.
+The step values are constant along either extension. Put \(w=4-z\).
+The derivatives of the six left sides of \eqref{eq:six} along the
+two extensions have the following lower bounds.
+\[
+\begin{array}{c@{\qquad}cc}
+\toprule
+ \text{Line}& u\ge10\ \text{(vary \(u\))} &v\ge10\ \text{(vary \(v\))}\\
+\midrule
+ 1&w&3-z-m\\
+ 2&Kw&-Kz+3(3-m)/2\\
+ 3&w&3-z-m-(3-m)/2\\
+ 4&w+E&3-z-E\\
+ 5&Jw&-Jz+(J-J^2/2)(3-m)\\
+ 6&w+L&3-z-L\\
+\bottomrule
+\end{array}
+\]
+For line three use \((1-U/2)(3-A)\ge(3-m)/2\).
+For line five use \(J-J^2/2\ge J/2\). All entries are nonnegative
+by \(z\le0.7,\ m\le1/2\) and \eqref{eq:sampler}. This proves the
+extension to all loads.
+
+\subsection{Subdivision into polygons}
+
+In \texttt{polygons}, clip the counterclockwise square starting at
+\((0,0)\) by \(u+v\ge1\) and \(3u+v\ge s_H\). The coefficient triples
+of the three bonus planes, multiplied by \(S\), are
+\[
+ (-2\widehat\alpha,-\widehat\alpha,2\widehat\alpha-\widehat b),
+ \quad(-\widehat z,-\widehat z,\widehat z),
+ \quad(-3\widehat z,-\widehat z,
+                 \lfloor\widehat z\widehat s_H/S\rfloor).
+\]
+For each plane clip by the two inequalities saying that it is
+largest. If \(z=0\) skip the third plane, which duplicates the
+second. On each piece the selected plane gives an affine formula
+for \(F\). When \(m=0\) the whole piece goes to the zero-weight
+test. Otherwise \texttt{bands} splits first in \(u\), then in \(v\)
+at \(480000,565000,630000\) in grid units. Split next by the sign
+of \(F-3v\), and finally by \(u=1\). The high-\(u\) branch takes
+precedence on its side of the last cut.
+
+Here and below a homogeneous point \(P=(i,j,n)\) means
+\((u,v)=(i/n,j/n)\) with \(n>0\), locally reusing \(n\) as a
+denominator. For a line \(a u+b v+c=0\) the signed evaluation
+is \(ai+bj+cn\). The routine \texttt{cut} retains nonnegative
+vertices in cyclic order. When consecutive evaluations \(r_1,r_2\)
+have opposite signs, it inserts
+\(r_2P_1-r_1P_2\), changing the overall sign for a positive
+denominator and dividing the three coordinates by their greatest
+common divisor. The line evaluates to zero there and the two
+coefficients have like sign. Thus the inserted point is the exact
+intersection with the segment. Lists shorter than three are dropped.
+The routine \texttt{branch} keeps the whole polygon if all signs
+are weakly the same, testing nonnegativity first, and otherwise clips
+both ways.
+
+Every retained vertex is checked against the domain and the maximum
+of the three planes. Each polygon has nonnegative oriented area.
+The sum of the doubled areas, computed by summing
+\((i_1j_2-i_2j_1)/(n_1n_2)\) on successive vertices, must equal
+\begin{equation}\label{eq:area}
+ 200-\frac{s_H^2-2s_H+3}{2}.
+\end{equation}
+Indeed the excluded corner has successive vertices
+\((0,0),(1,0),((s_H-1)/2,(3-s_H)/2),(0,s_H)\).
+Its doubled area is \((3-s_H)/2+s_H(s_H-1)/2\).
+The integer comparison multiplies \eqref{eq:area} by \(2S^2\),
+giving \(397S^2+2S\widehat s_H-\widehat s_H^2\).
+
+The clipping construction covers up to shared boundaries, and the
+area identity is an additional check. A finite union of the closed
+full-dimensional pieces contains their limits, so lower-dimensional
+pieces can be discarded. At a step cut take the piece approached
+from larger values of that coordinate, increasing both coordinates
+at simultaneous cuts. This is possible because the domain constraints
+are lower bounds and the cuts are below \(10\). Equivalently take
+a limiting subsequence of feasible weights in \([0,z]\).
+The step values then agree with the specified lower values, and the
+last condition of \eqref{eq:weights} is closed in the equivalent
+form \(\lambda\le\max\{0,F-3v\}\).
+
+\subsection{Eliminating the weight at a point}
+
+On a polygon use its fixed step values. In each mode evaluate the
+middle column of the table with that mode's parameters and
+\(I=(3-A)v\). The last two columns are the respective coefficients
+of \(\lambda\) lost in mode \(0\) and \(b_*\) gained in mode \(1\).
+\begin{center}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+ \(i\)& \(Z_i\)& \(d_{i,0}\)& \(d_{i,1}\)\\
+\midrule
+ 1&\(F-Av-2\tau\)&\(1\)&\(1\)\\
+ 2&\(K(F-3v)+3I/2-3\tau\)&\(K\)&\(3\)\\
+ 3&\(F-Av-UI/2-B\)&\(1\)&\(1\)\\
+ 4&\(F-E(v-u)-3\tau+B\)&\(2\)&\(2\)\\
+ 5&\(J(F-3v)+(J-J^2/2)I-4\tau/5\)&\(J\)&\(1\)\\
+ 6&\(F-L(v-u)-8\tau/5\)&\(2\)&\(2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write \(Z_i^{(a)}\) for the result in mode \(a\). Locally using
+\(P\) for a scalar, set
+\[
+ A_0=\min_i \frac{Z_i^{(0)}}{d_{i,0}},\qquad
+ P=\max\left\{0,\ \max_i\frac{-Z_i^{(1)}}{d_{i,1}}\right\}.
+\]
+All divisors are positive. Thus \eqref{eq:six} asks precisely for
+\(\lambda\le A_0\) and \(b_*\ge P\) under \eqref{eq:weights}.
+Since each quotient is affine on the polygon, \(A_0\) is concave
+and \(P\) is convex.
+
+The function \texttt{stats\_at} evaluates at \((i,j,n)\) with the
+integer representation \(SnF\) of \(F\). It takes the minimum
+of the six mode \(0\) quotients rounded down to units \(1/(Sn)\).
+This yields \(\underline A_0=\lfloor Sn A_0\rfloor/(Sn)\).
+In line three subtracting a ceiling implements this floor.
+It computes \(P\) exactly in units \(1/(6S^3n)\). Indeed the largest
+parameter product is of degree three in scaled quantities, in
+\(J^2 I\). The factors two and three from coefficients and divisors
+are absorbed by six, and divisors of five in the retention terms
+are absorbed since \(5\mid S\). For instance, line five in mode
+\(1\) contributes to the maximum the integer
+\[
+ \frac{24\widehat\tau n S^2}{5}
+ -6\widehat J S\,(SnF-3Sj)
+ -3\widehat J(2S-\widehat J)(SnI).
+\]
+The initial zero in the maximum allows \(P=0\).
+In the following point checks we may replace \(A_0\) by the smaller
+\(\underline A_0\). We use concavity only for the underlying
+unrounded function.
+
+\paragraph{High load, \(u\ge1\).}
+Check \(A_0\ge0\) and \(P\le\min\{z,Mu\}\). Then \(\phi=P\)
+gives \(\lambda=0,\ b_*=P\). Vertex checks suffice, since the cap
+is concave and \(P\) is convex.
+
+\paragraph{Zero weight.}
+For \(u\le1,\ F-3v\le0\), or on a whole piece with \(m=z=M=0\),
+check \(A_0\ge0\) and \(P=0\). Choose \(\phi=0\).
+Again the vertex checks suffice by concavity of \(A_0\) and
+convexity and nonnegativity of \(P\).
+
+\paragraph{Active region, \(u\le1,\ F-3v\ge0\).}
+Write \(A_1=\min\{A_0,F-3v,a(v)u\}\), also concave on the piece.
+Check
+\begin{equation}\label{eq:quad}
+ A_1\ge0,\qquad P\le zu,\qquad
+ u A_1-(1-u)P\ge0,\qquad Mu^2-P\ge0 .
+\end{equation}
+At \(u>0\) take \(\phi=P/u\). Then \(b_*=P\) and
+\(\lambda=(1-u)P/u\le A_1\), while the other two bounds on \(P\)
+give the caps on \(\phi\). At \(u=0\) the second test forces \(P=0\),
+so \(\phi=0\) works. The last two inequalities of \eqref{eq:quad}
+need additional checks between vertices.
+
+\paragraph{Direct evaluation.}
+At every tested point the function \texttt{expanded} also evaluates
+the six inequalities in each mode without division by the sampling
+parameters. In the active case it uses
+\(R=\min\{\underline A_0,F-3v,a(v)u\}\) in mode \(0\) and \(b'=P\)
+in mode \(1\), with the other entry zero in each mode.
+These are bounds on the two entries for the common weight just
+constructed. On the high branch it uses zero loss and the full
+cap \(\min\{z,Mu\}\) as credit, while on the zero-weight branch
+both entries vanish. In particular the high-branch comparison
+\(P\le\min\{z,Mu\}\) is made separately in \texttt{stats\_at}.
+
+For example, put \(D_*=6S^3n\), and in a given mode set
+\[
+ b_0=D_*(F-3v-R),\qquad i_0=D_* I,\qquad
+ c_0=D_* b',\qquad t_0=D_*\tau .
+\]
+Lines two and five of the expanded comparison are
+\[
+\begin{aligned}
+ 2\widehat K b_0+3S i_0+6S c_0 &\ge 6S t_0,\\
+ 10\widehat J S b_0+5\widehat J(2S-\widehat J)i_0+10S^2 c_0
+ &\ge 8S^2 t_0 .
+\end{aligned}
+\]
+For lines one, three, four and six it multiplies \eqref{eq:six}
+by \(D_*,2SD_*,D_*,5D_*\), respectively. This checks the original
+inequalities as well as the quotient calculation.
+
+\subsection{Edges and interiors}
+
+On a polygon edge interpolate the lower endpoint values of \(A_1\)
+linearly, and do the same with the upper values of \(P\).
+The interpolants are valid lower and upper bounds by concavity and
+convexity, respectively. The first two tests of \eqref{eq:quad} are
+then linear. For the last two, let \(T=6S^3\), and at endpoint
+\((i,j,n)\) write \(\mathcal A,\mathcal P\) for \(Tn\) times
+the lower value of \(A_1\) and the upper value of \(P\).
+After clearing denominators, the two endpoint values are
+\[
+ C=\mathcal A i-\mathcal P(n-i),\qquad
+ E=TM i^2-\mathcal P n .
+\]
+Here \(TM=6S^2\widehat M\). Use primes at the other endpoint.
+For a nonnegative linear combination with multipliers \(X,Y\),
+not both zero, its denominator is \(Xn+Yn'\).
+After normalization it runs through the segment with interpolation
+weights \(Xn/(Xn+Yn')\) and \(Yn'/(Xn+Yn')\). Substitution gives
+quadratics \(CX^2+b_CXY+C'Y^2\), \(EX^2+b_EXY+E'Y^2\) with
+\[
+\begin{aligned}
+ b_C&=\mathcal A i'+\mathcal A'i
+      -\mathcal P(n'-i')-\mathcal P'(n-i),\\
+ b_E&=2TMii'-\mathcal P n'-\mathcal P'n .
+\end{aligned}
+\]
+For \(a,c\ge0\), the form \(aX^2+bXY+cY^2\) is nonnegative on
+\(X,Y\ge0\) if \(b\ge0\) or \(b^2\le4ac\), since
+\(aX^2+cY^2\ge2\sqrt{ac}\,XY\). This is the test
+\texttt{nonnegative} after the two endpoint checks.
+
+If either interpolant fails this sufficient test, \texttt{check\_cell}
+recomputes the bounds at the exact midpoint
+\[
+ (in'+i'n,\ jn'+j'n,\ 2nn')
+\]
+in reduced coordinates, then checks both halves recursively. The
+initial allowance is \(16\) subdivisions along a branch. Exhaustion
+with an unresolved edge rejects the record. For high-load pieces the
+routine also traverses the edges with zero auxiliary entries, which
+requires no subdivision.
+
+Finally fix \(u\) and intersect the polygon with the vertical line at
+\(u\). Its endpoints lie on the boundary, where the inequalities
+have been proved. On this interval \(u,1-u\) are nonnegative
+constants. Each expression in \eqref{eq:quad}, written with all terms
+on the left, is concave in \(v\), hence nonnegative throughout.
+This proves the continuous test including the interior.
+
+\subsection{Replay and conclusion}
+
+The following are the counts for the string identified above.
+The maximum tree depth is \(17\).
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Terminal test&Boxes&Directional checks\\
+\midrule
+Small bound&1&0\\
+Direct bound&196&196\\
+Paired bound&786&1,572\\
+\midrule
+Total&983&1,768\\
 \bottomrule
 \end{tabular}
 
 \medskip
-\begin{tabularx}{\linewidth}{@{}r l r l c X@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-\multicolumn{2}{c}{Direction \(H\)} & \multicolumn{2}{c}{Direction \(G\)}
- & Symbol & Meaning in direction \(H\)\\
+Load test&Polygons&Vertex occurrences&Extra midpoints\\
 \midrule
- 7&\texttt{eH}&24&\texttt{eG}&\(e\)&Sum of \(E_h\) over \(P_H\) divided by \(\ell\)\\
- 8&\texttt{jH}&25&\texttt{jG}&\(j\)&Sum of \(J_h\) over \(P_H\) divided by \(\ell\)\\
- 9&\texttt{KH}&26&\texttt{KG}&\(K\)&Replacement cost\\
-10&\texttt{LH}&27&\texttt{LG}&\(L\)&Repetitions within parts\\
-11&\texttt{etaH}&28&\texttt{etaG}&\(\eta\)&Partition excess \(\Delta_H/\ell\)\\
-12&\texttt{xiH}&29&\texttt{xiG}&\(\xi\)&Repeated rows within blocks\\
-13&\texttt{muH}&30&\texttt{muG}&\(\mu\)&Discarded points in open blocks\\
-14&\texttt{KPH}&31&\texttt{KPG}&\(K_P\)&Replacement cost on \(P_G\)\\
-15&\texttt{KBH}&32&\texttt{KBG}&\(K_B\)&Replacement cost on \(B_G^{\sh}\)\\
-16&\texttt{KWH}&33&\texttt{KWG}&\(K_W\)&Replacement cost on \(W_G\)\\
-17&\texttt{IH}&34&\texttt{IG}&\(I\)&Excess clean incidences\\
-18&\texttt{IPH}&35&\texttt{IPG}&\(I_P\)&Excess on \(P_G\)\\
-19&\texttt{IBH}&36&\texttt{IBG}&\(I_B\)&Excess on \(B_G^{\sh}\)\\
-20&\texttt{IWH}&37&\texttt{IWG}&\(I_W\)&Excess on \(W_G\)\\
-21&\texttt{limitedH}&38&\texttt{limitedG}&\(L_W\)&Largest \(2\)-limited size in \(W_G\) divided by \(k\)\\
-22&\texttt{packingH}&39&\texttt{packingG}&\(R_W\)&Largest packing size in \(W_G\) divided by \(k\)\\
-23&\texttt{scoreH}&40&\texttt{scoreG}&\(C_W\)&Maximum charge on subsets of \(W_G\)\\
+Zero weight&13,856&58,162&0\\
+Active quadratic&20,812&84,046&1\\
+High \(u\)&7,860&31,440&0\\
+\midrule
+Total&42,528&173,648&1\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{center}
-All coordinates lie in \([0,2]\). Indeed the point masses are at
-most \(d\), and~\eqref{eq:budget} and its transpose bound the losses
-by \(t+9/16\), including the split costs and incidences by
-\(I_i\le K_i\). Also \(0\le\eta\le1\), \(\xi\le\mu\le e\).
-The limited-set sizes are at most \(2d\) after normalization by
-\eqref{eq:reserve} in the appropriate direction. Finally \(R_W\le p\)
-and \(0\le C_W\le t+q\), with the corresponding transposed bounds.
+The branch counts include repeated boundary evaluations. The
+program checks the terminal histogram, maximum depth, three geometric
+totals and one area identity per direction. The breakdown by load
+test counts the corresponding branches of \texttt{check\_cell}.
+There are \(12(173648+1)=2{,}083{,}788\) expanded sampling comparisons.
 
-\subsection{The ordered affine forms}\label{sec:rows}
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+Suppose that \(D\) has density at most \(73/100\). By
+Corollary~\ref{cor:square}, after ordering the factors the two
+normalized costs belong to the covered triangle. In a box containing
+them, the exact checks above establish all the hypotheses of the
+applicable terminal test, including feasibility of a common weight
+for both modes at each actual load. Each type gives a contradiction
+by Section~\ref{sec:pair}. Taking \(D\) minimum proves the strict
+inequality. The least integer strictly above a real number \(t\) is
+\(\lfloor t\rfloor+1\), proving the integer form.
+\end{proof}
 
-Rows are indexed from zero and retain all repetitions. Each entry
-is an affine form required to be at most zero.
-The first eleven rows, read from left to right within each line, are
-\begin{equation}\label{eq:global}
-\begin{array}{r@{\quad}l}
- 0\text{--}3 &p-p_1,\quad p_0-p,\quad q-q_1,\quad q_0-q,\\
- 4\text{--}6 &q-p,\quad p-q-t,\quad p+q-w-d,\\
- 7\text{--}8 &p_0q+q_0p-w-p_0q_0,\quad p_1q+q_1p-w-p_1q_1,\\
- 9\text{--}10&w-p_1q-q_0p+p_1q_0,\quad w-p_0q-q_1p+p_0q_1 .
-\end{array}
-\end{equation}
-The final four forms are negatives of products of distances to sides
-of the rectangle at \(w=pq\).
+\section{Obstructions to the local test}\label{sec:limits}
 
-Append the entire list below for \(H\), starting at row \(11\),
-then the entire list for \(G\). For the latter exchange the two
-directional blocks of coordinates and constants, \(p,q\) and their
-endpoints, and \(b,b'\). Keep \(P,w\) fixed. Thus \(g_P,h_P\) and
-\(P_W,W_P\) exchange roles. There is only one order constraint, in
-\eqref{eq:global}. Numbers within a directional list are offsets from
-its first row. Use~\eqref{eq:short} and the abbreviations of
-Section~\ref{sec:couple} throughout.
+The sufficient conditions require a feasible weight at every load
+pair in \eqref{eq:domain}. They do not ask which of these pairs can
+occur together in a graph. We show that the singleton conditions
+alone obstruct a range of proposed coefficients, even with arbitrary
+improvements in the sampling of larger components.
 
-\paragraph{Rules for lower bounds.}
-At a graph point use \(w\) for every \(pq\). After expanding, for a
-positive coefficient of \(q^2\) use its lower bound, and for a negative
-coefficient use its upper bound, in
+\subsection{Two loads at three quarters}
+
+Replace \(0.73\) in the transfer test by \(d_0=3/4\). Use the point
+\(l=x=j=y=1/3\), so \(s_G=s_H=7/3\). Give the test the benefit
+of \(\delta_0=0\), the unrounded bonus \eqref{eq:bonus}, and a
+non-strict terminal comparison. Then \(L_x=L_y=1/7\).
+For the paired test we would need \(d_G+d_H\le0\). Both losses
+in \eqref{eq:loss} are nonnegative, so both are zero and
+\(\tau_{1,G}=\tau_{1,H}=1\). Put
+\(r_G=h_G-7/3,\ r_H=h_H-7/3\). The other terms of the maxima yield
 \[
- 2q_0q-q_0^2\le q^2\le(q_0+q_1)q-q_0q_1 .
+ 2\tau_{0,G}\ge2-3r_G,\qquad
+ 2\tau_{0,H}\ge2-3r_H .
 \]
-The differences are \((q-q_0)^2\) and \((q-q_0)(q_1-q)\).
-For an affine coefficient multiplying a nonnegative coordinate other
-than \(p,q,w\), take its smaller endpoint value, term by term before
-combining. Thus \(-(d-p)\eta\) uses \(p_0\), while \(-p\eta\)
-uses \(p_1\). For~\eqref{eq:rect} drop \(a\eta\eta_G\) on the
-lower-bound side and use \(R_W\le p_1,\ L_W\le\Lambda_G\) in the
-coefficients of \(\eta\). Retain \(R_W,L_W\) in the terms with
-\(1-q\). In~\eqref{eq:second} the nonnegative correction is treated
-as a whole before expansion. All these operations decrease the form
-or leave it unchanged.
 
-\paragraph{Partition and crossings.}
-The first twenty offsets give~\eqref{eq:budget} with \(V_H\) dropped,
-the discard bounds, the two decompositions, and the incidence and
-crossing inequalities. Here \(I_i\le T_i\) is used in~\eqref{eq:cross}.
-\begin{equation}\label{eq:firstrows}
-\begin{array}{r@{\quad}l}
- 0\text{--}3 & e+j+K+2L+(2-p_1)\eta-B_H,\quad \xi-\mu,\quad\mu-j,\quad\mu-e,\\
- 4\text{--}5 & K_P+K_B+K_W-K,\quad K-K_P-K_B-K_W,\\
- 6\text{--}7 & I_P+I_B+I_W-I,\quad I-I_P-I_B-I_W,\\
- 8\text{--}11& I_P-K_P,\quad I_B-K_B,\quad I_W-K_W,\quad I_P-b,\\
- 12\text{--}13& I_P+I_B+P-w,\quad I_B+P+b-w-\xi,\\
- 14\text{--}15& P-w,\quad P+b-w-\xi,\\
- 16\text{--}17& w-P-b-b',\quad P+b+b'-w-\mu-\xi_G,\\
- 18\text{--}19& -P_W,\quad b+2P_W-p+w-p_1\eta-K_P-L .
-\end{array}
-\end{equation}
-
-\paragraph{Triple removal and the outside set.}
-Offsets \(20\) through \(26\) come from~\eqref{eq:exhaust},
-\eqref{eq:rect} and~\eqref{eq:outside}. An indented continuation
-belongs to the preceding offset.
-\begin{equation}\label{eq:outsiderows}
-\begin{array}{r@{\quad}l}
-20& F-3\bigl(B_H-e-j-K-2L-(2-p_1)\eta\bigr)-\Lambda_G(1-q+\eta),\\
-21& 2-3p-2q+3w+(2-3p_1)\eta+2(1-q_1)\eta_G-2X-Z,\\
-22& 1-p-q+w+(1-p_1)\eta+(1-q_1)\eta_G-X-Z,\\
-23& 6-9p-6q+9w-(1-q_0)L_W\\
-  & \qquad{}+(6-9p_1-\Lambda_G)\eta+6(1-q_1)\eta_G-6X-2Z,\\
-24& L_W-\Lambda_G,\\
-25& 2-2p-2q+2w-(1-q_0)R_W\\
-  & \qquad{}+(2-3p_1)\eta+2(1-q_1)\eta_G-2X-Z,\\
-26& R_W-p .
-\end{array}
-\end{equation}
-
-\paragraph{Odd components.}
-Let \(N\) be the number of retained entries in~\eqref{eq:finalcases}.
-For each, in order, append the next three forms starting at
-\(27+3i\) for \(i=0,\ldots,N-1\). For that entry write
+In the \(G\) direction take \((u,v)=(6/7,1/7)\). The load belongs
+to \eqref{eq:domain}. The second bonus plane is zero, the third
+is nonpositive and the first is at most \(\alpha/7-b\le0\).
+Thus \(F=2-10/21-r_H\). The singleton line in the two modes gives
 \[
- \widehat D_m=\tfrac m2(K-I+L+\xi+p_1\eta),\qquad
- \widehat D_m^W=\tfrac m2(K_W-I_W+L+\xi+p_1\eta).
+ b_*\ge10/21+r_H,\qquad
+ 3r_G\ge10/21+r_H+\lambda,\qquad \lambda=b_*/6 .
 \]
-Both dominate their counterparts in~\eqref{eq:cor}, and
-\(qD_m\le q_1\widehat D_m\) since \(K-I\ge0\).
-From~\eqref{eq:first}--\eqref{eq:third} the three forms are
-\begin{equation}\label{eq:oddrows}
-\begin{array}{r@{\quad}l}
- 0 & (6\alpha-t)(1-q)-c_*(p-w)-q+2q_0q-q_0^2\\
-   & \qquad{}+(6\alpha-c_*p_1-t-q_1)\eta-6\alpha A-2\alpha F-\widehat D_m,\\[2pt]
- 1 & (4\alpha-t)q-c_*w-(q_0+q_1)q+q_0q_1\\
-   & \qquad{}-4\alpha h_P-2\alpha e+2\alpha\mu-q_1\widehat D_m,\\[2pt]
- 2 & 6\alpha(1-p-q+w)-c_*(p-w)-(1-q_0)C_W\\
-   & \qquad{}+(6\alpha- c_*p_1-6\alpha p_1-\alpha\Lambda_G-\beta p_1)\eta\\
-   & \qquad{}+6\alpha(1-q_1)\eta_G-6\alpha X-2\alpha Z-\widehat D_m^W .
-\end{array}
+Here dropping the nonnegative debit \(Av\) only weakens the demand.
+Interchanging the directions and putting
+\(r_{\min}=\min\{r_G,r_H\}\) gives
+\[
+ 3r_{\min}\ge\tfrac76(10/21+r_{\min}),
+ \qquad r_{\min}\ge10/33 .
+\]
+Now take \((u,v)=(7/12,7/12)\). This lies on \(3u+v=7/3\).
+The bonus is at most \(2(1/4-1/7)=3/14\), since
+\(b\ge\alpha/7\) and \(\alpha\le2\).
+It follows that \(F-3v\le3/14-10/33<0\).
+By \eqref{eq:weights} this forces \(\lambda=0\), and hence
+\(\phi=0\) because \(u<1\). But \(F<3v=7/4<2\), contrary to the
+weighted singleton demand. The direct test already fails at the
+first load, where \(r_H=0\) and full retention would require
+\(F\ge2\).
+
+\subsection{A uniform obstruction from eleven fifteenths}
+
+\begin{proposition}\label{prop:stop}
+Let \(11/15\le d_0\le3/4\), use \(d_0\) in place of \(0.73\)
+in \eqref{eq:transfer}, and allow any \(\delta_0\le3-4d_0\).
+No box in \([0,3/4]^2\) containing \((1/3,1/3)\) can pass a test
+of Section~\ref{sec:pair}, even with the unrounded bonus and the
+relaxed paired requirement \(d_G+d_H\le2(3-4d_0)\).
+\end{proposition}
+
+\begin{proof}
+Set
+\[
+ s_0=\frac73,\qquad L_0=\frac9{70},\qquad
+ e=\frac13+L_0=\frac{97}{210}.
+\]
+We have \(l,j\le1/3\le x,y\), so \(3/2\le s_G,s_H\le s_0\).
+Since \(\delta_0\le1/15\),
+\[
+ L_x\ge\frac{22}{15s_G}-\frac12\ge L_0,\qquad
+ L_y\ge\frac{22}{15s_H}-\frac12\ge L_0 .
+\]
+In particular \(2y>\delta_0\), excluding type \(1\).
+Define \(r_G=h_G-s_0,\ r_H=h_H-s_0\) for the intercepts used.
+These shifts are allowed to be negative.
+
+Take \(u=1-L_0,\ v=L_0\). Then \(u+v=1\) and
+\(3u+v=3-2L_0\ge s_0\). The first plane is bounded by
+\(\alpha L_0-b\le0\), the second is zero and the third is
+nonpositive. In the \(G\) direction \(F=2-e-r_H\).
+For a direct test \(r_H=s_H-s_0\le0\). Its terminal comparison
+would give
+\[
+ 2\tau_0\ge3(2y-\delta_0)=2-3r_H-3\delta_0
+\]
+since \(l\le1/3\). The singleton condition \(F\ge2\tau_0\)
+would imply \(e\le2r_H+3\delta_0\le1/5\), which is false.
+
+For a paired test the losses are nonnegative and sum to at most
+\(2/15\). By \eqref{eq:loss} and \(l\le1/3\le x\),
+\[
+ 2\tau_{0,G}\ge2-3(r_G+d_G),\qquad
+ 2\tau_{1,G}\ge2-3d_G .
+\]
+The first load now gives
+\[
+ e+r_H+\lambda\le3(r_G+d_G),\qquad b_*\ge e+r_H-3d_G .
+\]
+Multiply the first inequality by \(1-L_0\) and use
+\((1-L_0)\lambda=L_0 b_*\) in conjunction with the second.
+This yields \(3(1-L_0)r_G+3d_G\ge e+r_H\).
+Transposition gives \(3(1-L_0)r_H+3d_H\ge e+r_G\).
+Writing bars for the means of the two shifts and of the two losses,
+we conclude
+\begin{equation}\label{eq:shift}
+ \bar d\le\frac1{15},\qquad
+ \bar r\ge\frac{e-1/5}{3(1-L_0)-1}=\frac{55}{339}.
 \end{equation}
-The term \(-6\alpha p_1\eta\) in the last form comes from the lower
-bound on the cost of covering \(W_G\) in each part.
 
-\paragraph{Three outside charges.}
-At offsets \(27+3N\) through \(29+3N\), append the following forms
-from~\eqref{eq:shell} and~\eqref{eq:outside}, with
-\(a_0=a_G/\max(1,b_G)\).
-\begin{equation}\label{eq:shellrows}
-\begin{gathered}
- C_W-t-q+p-2w-3e_G+3j_G+a_Gp-b_Gj_G,\\
- (1+a_0)R_W-C_W,\qquad r_GL_W-C_W .
-\end{gathered}
+For the second load let \(5/9\le u\le2/3\), \(v=s_0-3u\).
+Here \(v\ge0\), \(u+v=s_0-2u\ge1\) and \(3u+v=s_0\), so the
+entire segment is available in either direction. We claim
+\begin{equation}\label{eq:envelope}
+ c_{\rm exact}(u,v)\le A(u-e),\qquad
+ A=\frac{2s_0}{3s_0-4+L_0}=\frac{980}{657}.
+\end{equation}
+Indeed \(u>e\) and the two planes involving \(z\) are nonpositive.
+The first plane is at most \(\alpha(u-1/3-L_x)\).
+When this is positive, \eqref{eq:transfer} gives
+\(\alpha\le2s_G/(3s_G-4+L_y)\), with positive denominator.
+The bounds on \(L_x,L_y\) give the upper estimate
+\[
+ H(s_G),\qquad H(s)=
+ \frac{2s(u+1/6)-44/15}{3s-4+L_0} .
+\]
+For \(3/2\le s\le s_0\) its derivative satisfies
+\[
+ \frac{(3s-4+L_0)^2}{2}\,H'(s)
+ =\frac{22}{5}-(4-L_0)(u+1/6)
+ \ge\frac{22}{5}-(4-L_0)\frac56=\frac{493}{420}>0 .
+\]
+Thus \(H(s_G)\le H(s_0)=A(u-e)\). The same computation applies
+to \(s_H\), proving \eqref{eq:envelope} in both directions.
+
+Define the increasing affine function
+\(t(r)=(s_0+r+Ae)/(4+A)\). We show that
+\[
+ t(r_H)\le(5+3d_G)/9 .
+\]
+This is immediate if \(t(r_H)\le5/9\). Otherwise choose
+\(u=\min\{2/3,t(r_H)\}\) on the segment. By \eqref{eq:envelope},
+\[
+ F-3v\le(4+A)u-s_0-r_H-Ae\le0 .
+\]
+The extension condition forces \(\lambda=0\), hence \(\phi=0\)
+since \(u<1\). The weighted singleton inequality then requires
+\[
+ 2-3d_G\le2\tau_{1,G}\le F\le3v=7-9u .
+\]
+As \(d_G\le2/15\), we get \(u\le(5+3d_G)/9\le3/5<2/3\).
+Thus \(u=t(r_H)\), proving the claim. Similarly
+\(t(r_G)\le(5+3d_H)/9\). Averaging and using \eqref{eq:shift} gives
+\(t(55/339)\le t(\bar r)\le (5+3\bar d)/9\le26/45\).
+This contradicts the exact difference
+\[
+ t(55/339)-\frac{26}{45}=\frac{9709}{4586670}>0 .
+\]
+\end{proof}
+
+This obstruction concerns the stated sufficient local test. It
+requires no graph realizing the specified costs or the two loads,
+and gives no counterexample to a stronger domination inequality.
+The interval \((73/100,11/15)\) remains open for this test.
+
+\subsection{Disjoint copies and uniform errors}
+
+For unrestricted finite graphs, a bound with ratio tending uniformly
+to one as both domination numbers grow would imply Vizing's full
+conjecture. Indeed fix \(G,H\) and let \(mG,mH\) denote disjoint
+unions of \(m\) copies. Domination numbers add over components,
+since each must be dominated from within. The copy indices of a
+product vertex are constant along each edge, so
+\[
+ \gamma(mG)=mk,\quad \gamma(mH)=m\ell,\qquad
+ \gamma(mG\cart mH)=m^2\gamma(G\cart H).
+\]
+The ratio stays fixed while both factor domination numbers tend
+to infinity. The claimed uniform limit would therefore force the
+original ratio to be at least one. Likewise a uniform lower bound
+\(k\ell-O(k+\ell)\) would give, after division by \(m^2\), an error
+at most \(C(k+\ell)/m\), which tends to zero. The use of disconnected
+inputs is essential to this argument.
+
+\rightskip=13em plus 1fil
+\section{Independent structural diagnostics and finite consistency checks}
+\rightskip=0pt
+\label{sec:diagnostics}
+
+\emph{None of this section enters the proof of Theorem~\ref{thm:main}.}
+We return to arbitrary dominating point sets \(D\), without a density
+assumption. The examples examine information lost by projection,
+edge insertion and fractional relaxation. The finite checks test
+particular consequences of the arguments.
+
+\subsection{A joint inequality outside the packing neighborhoods}
+\label{sub:outside}
+
+Let \(W_G=V(G)\setminus N[P_G]\). Denote by \(kL_W,kR_W\)
+the largest sizes of a \(2\)-limited set and a packing, respectively,
+contained in \(W_G\), always with centers allowed throughout \(G\).
+Write
+\[
+ \gamma_G(W_G)/k=1-p+\eta_G,\qquad
+ \Sigma_H=N[P_H]\setminus P_H .
+\]
+Here \(\eta_G\ge0\) since \(P_G\) together with a cover of \(W_G\)
+dominates \(G\). Define two masses off the packing rows by
+\[
+ A'=\frac1n\sum_{h\in P_H}|A_h\setminus P_G|,\qquad
+ F'=\frac1n\sum_{h\in\Sigma_H}|A_h\setminus P_G| .
+\]
+For \(h\in P_H\) the missed target in the outside region is
+\(U_h=W_G\setminus N[A_h]\). No center of \(P_G\) reaches \(W_G\).
+Hence
+\[
+ \gamma_G(U_h)\ge k(1-p+\eta_G)-|A_h\setminus P_G| .
+\]
+Every missed position needs a point in its own row over \(N_H(h)\).
+The open neighborhoods of distinct packing columns are disjoint,
+and these rows lie outside \(P_G\). Thus \(\sum_{h\in P_H}|U_h|
+\le nF'\). On the same target, Lemma~\ref{lem:common} gives
+\(3\gamma_G(U_h)-|U_h|\le k(L_W+3R_W)/2\).
+Summing the two bounds over \(P_H\) and dividing by \(n\) yields
+\begin{equation}\label{eq:outside}
+ q\left[3(1-p+\eta_G)-\frac{L_W+3R_W}{2}\right]\le3A'+F' .
 \end{equation}
 
-\paragraph{Five forms per row inequality.}
-For the entry \((c,\sigma)\) of \(\List_H\) with index \(i\)
-starting at zero, begin at offset \(30+3N+5i\).
-Define the affine form
-\begin{equation}\label{eq:bill}
-\begin{aligned}
- \mathcal J(I',K')={}&(1/2-q_1+a_G)I'-\tfrac{q_1}{2}(K'+L+\xi)\\
-                     &-(t+q_0+q_1)q+q_0q_1+w-j+\mu .
-\end{aligned}
-\end{equation}
-Its second line uses \(qB_G=tq+q^2-w\).
-The ordered forms are
-\begin{equation}\label{eq:cleanrows}
-\begin{array}{r@{\quad}l}
-0&\sigma p-e_G-j_G-cg_P,\\
-1&\sigma(P-j+\xi-I_W)-c(d-p_0)\eta+\mathcal J(I,K),\\
-2&\sigma(w-j+\xi-I)-cd\eta+\mathcal J(I,K),\\
-3&\sigma(P-j+\xi-I_W)-c(d-p_0)\eta+\mathcal J(I_W,K_W),\\
-4&\sigma(w-j+\xi-I)-cd\eta+\mathcal J(I_W,K_W).
-\end{array}
-\end{equation}
-The first sums the row inequality over \(P_G\) and divides by \(k\).
-For each choice of excess incidences the restricted initial estimate
-\eqref{eq:initialw} precedes the full estimate~\eqref{eq:initialall}.
-This finishes the list of length \(30+3N+5|\List_H|\) in direction
-\(H\). The transposed list has its own \(N\) and list length.
+For a numerical diagnostic, consider two benchmark vectors in a
+forty-coordinate linear relaxation at \(d=71721/100000\).
+The relaxation records masses for packing, shell and outside regions
+and auxiliary quantities for each projection. Only seven coordinates
+besides \(p=q=89/500\) are needed for \eqref{eq:outside}.
+Here \(P,b\) are the point counts in \(P_G\times P_H\) and
+\(P_G\times\Sigma_H\), respectively, divided by \(n\). In this
+subsection let
+\[
+ e=\frac1\ell\sum_{h\in P_H}\bigl(X(N[h])-1\bigr),\qquad
+ j=e+\frac1\ell\sum_{h\in P_H}(X_h-1+p).
+\]
+The total mass over \(N[P_H]\) is \(q+e\) by disjointness.
+That over \(P_H\) is \(q-pq-e+j\), so the shell mass is \(pq+2e-j\).
+Consequently \(A'=q-pq-e+j-P\) and \(F'=pq+2e-j-b\).
 
-\subsection{Dyadic cover and rational replay}\label{sec:replay}
-
-Read each line of \texttt{CERTIFICATE} as a binary path
-followed by a dash or a nonempty list of pairs \texttt{index,multiplier}
-separated by spaces. Start each path at \([0,9/16]^2\). Bisect the
-longer coordinate interval, choosing \(p\) on a tie. A zero selects
-the lower closed half and a one the upper closed half. Check that
-the paths occur in strictly increasing lexicographic order, that their
-lengths lie between \(1\) and \(18\), and that none is a prefix of another. The depth-\(18\)
-extensions of a path of length \(\lambda\) number \(2^{18-\lambda}\).
-Their disjoint counts sum to \(2^{18}\), so every depth-\(18\) path
-is included. The closed rectangles therefore cover the square,
-including the boundaries.
-
-A record carries a dash if and only if at least one of
-\begin{equation}\label{eq:prune}
- q_0>p_1,\qquad p_0-q_1>1/7,\qquad p_0+q_0-p_0q_0>5/7
-\end{equation}
-holds. These tests use the chosen order, \(t\ge|p-q|\), and
-\eqref{eq:reserve}, since \(p+q-pq\) is increasing in each coordinate
-on the square.
-
-\begin{lemma}\label{lem:replay}
-On every remaining rectangle the affine system of
-Section~\ref{sec:rows} has no solution in \([0,2]^{40}\).
-\end{lemma}
-\begin{proof}[Proof by rational calculation]
-Construct the forms in the specified order. For each retained record
-start with \(41\) zero rational numbers \(c_0,\ldots,c_{40}\).
-The pairs have strictly increasing, in-range row indices and positive
-integer multipliers. For each pair \((i,h)\), add \(h\) times the
-coefficient vector of row \(i\), including its constant, to the totals.
-For \(0\le x_j\le2\) the minimum of the resulting affine form is
-\begin{equation}\label{eq:margin}
- \min_{x\in[0,2]^{40}}\left(c_0+\sum_{j=1}^{40}c_jx_j\right)
-   =c_0+2\sum_{j=1}^{40}\min(0,c_j).
-\end{equation}
-Check \(c_0>0\) and \(c_0+2\sum_{j=1}^{40}\min(0,c_j)>0\).
-The calculation on the embedded data gives the following results. The margins refer to the integer multipliers as given, without
-rescaling.
-
+The table gives the entries of \texttt{WITNESSES} in units of
+\(10^{-10}\), in their stored order.
 \begin{center}
 \small
-\begin{tabular}{@{}lr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}crrrrrrr@{}}
 \toprule
-Quantity & Result\\
+ &\(b\)&\(P\)&\(e\)&\(j\)&\(\eta_G\)&\(L_W\)&\(R_W\)\\
 \midrule
-Leaves and maximum depth & \(382,\ 18\)\\
-Depth-\(18\) weight \(\sum 2^{18-\lambda}\) & \(262{,}144\)\\
-Leaves excluded by~\eqref{eq:prune} & \(67\)\\
-Retained leaves with positive margin & \(315\) of \(315\)\\
-Positive integer multipliers & \(7{,}711\)\\
-Largest multiplier & \(19{,}037{,}117\)\\
-\(\lfloor 10^6\cdot\text{least margin}\rfloor\) & \(145{,}707\)\\
-Path attaining the least margin & \texttt{0000110000100011}\\
+ 1&13486168&298399388&484706082&121979973&206&4088780996&1624643187\\
+ 2&9097081&299568539&484937873&120149320&900000&4108391595&1659723755\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(q>0\), compare \(3(1-p+\eta_G)-(3A'+F')/q\) with
+\((L_W+3R_W)/2\). The last column below is \(q\) times their
+difference, the left side of \eqref{eq:outside} minus the right.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+ &Required cost at least&Allowed cost at most&Violation\\
+\midrule
+ 1&\(208147644501/445000000000\)&\(8962710557/20000000000\)&
+ \(34909338431/10^{13}\)\\
+ 2&\(836082531/1780000000\)&\(454378143/10^9\)&
+ \(1364471823/(5\cdot10^{11})\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both violations are positive. The routine \texttt{witness} multiplies
+by \(2(10^{10})^2\) to check these differences with integers.
+The first benchmark illustrates the loss in separate regional
+estimates. The second retains that loss even with simultaneous
+replacement constraints. The packing left by pairing must belong to
+the very same residual set obtained by removing triples. Imposing
+both size budgets on this target excludes both vectors, independently
+of \(d\), even at density one. This calculation uses only the
+displayed projections. It neither certifies feasibility of a complete
+linear program nor locates a sharp threshold for it.
+
+\subsection{Completed factors}
+
+\paragraph{Insertion witnesses.}
+Adding edges to a factor preserves domination by a given point set
+in the product. Insert edges while keeping the domination number of
+each factor fixed. Finiteness leaves factors in which every further
+insertion lowers that number. For such a factor \(F\) and a missing
+edge \(xy\), a minimum dominating set after insertion must contain
+exactly one endpoint, say \(x\). If it contained neither or both,
+it would already dominate \(F\). Before insertion the set therefore
+misses exactly \(y\). Adjoining \(y\) shows that the set has size
+\(\gamma(F)-1\). Conversely any set of this size containing \(x\)
+and missing exactly \(y\) witnesses a drop on inserting \(xy\).
+The orientation of this witness can matter.
+
+\paragraph{An eight-vertex example.}
+On vertices \(0,\ldots,7\) define \(F_8\) by the closed-neighborhood
+masks, in order,
+\[
+ (211,15,198,58,217,232,117,181),
+ \qquad \operatorname{mask}(S)=\sum_{i\in S}2^i .
+\]
+Each mask contains its own bit, and the incidence matrix is symmetric.
+The bitwise union for \(0,1,5\) is \(255\). For each fixed first
+vertex the largest number of bits in the union with any second mask
+is seven, by the displayed list. Thus \(\gamma(F_8)=3\).
+Here are all fourteen missing edges, oriented so that the centers
+\(ab\) contain \(x\) and their mask union equals \(255-2^y\).
+\begin{center}
+\begin{tabular}{@{}cccc@{\qquad\qquad}cccc@{}}
+\toprule
+ \(xy\)&\(ab\)&Missed&Union&\(xy\)&\(ab\)&Missed&Union\\
+\midrule
+ \(02\)&\(03\)&2&251&\(23\)&\(26\)&3&247\\
+ \(03\)&\(06\)&3&247&\(42\)&\(43\)&2&251\\
+ \(05\)&\(01\)&5&223&\(25\)&\(24\)&5&223\\
+ \(14\)&\(15\)&4&239&\(36\)&\(37\)&6&191\\
+ \(15\)&\(10\)&5&223&\(37\)&\(36\)&7&127\\
+ \(16\)&\(17\)&6&191&\(45\)&\(41\)&5&223\\
+ \(17\)&\(16\)&7&127&\(67\)&\(61\)&7&127\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the reverse orientation of \(05\), a pair containing \(5\) must
+miss \(0\). Its second center would have to lie in \(\{2,3,5\}\), the complement of
+\(N[0]=\{0,1,4,6,7\}\). None covers all of \(1,2,4\), which are
+missed by \(5\). Checking edges among each vertex's higher numbered
+neighbors gives only the triangles \(046,047\) and no four-clique.
+A partition of eight vertices into three cliques of order at most
+three would require two disjoint triangles. Thus this completed
+factor permits neither an arbitrary witness orientation nor a
+partition into \(\gamma(F_8)\) cliques.
+
+\paragraph{Small fractional domination on completed factors.}
+A fractional packing assigns nonnegative weights of sum at most one
+on every closed neighborhood. If their total on \(G\) is \(a\),
+multiply \(W_g\ge1\) by these weights and sum. Each \(Y_z\) receives
+coefficient at most one, so \(a\le |D|/\ell\).
+A fractional dominating function has nonnegative weights of sum at
+least one on each closed neighborhood. Write \(\gamma_f\) for its
+minimum total.
+
+For \(r\ge2\), let \(I_r\) be the intersection graph of the \(r\)-sets
+of an \(r^2\)-element ground set. A family dominates if and only if
+fewer than \(r\) labels are unused. A family of \(r-1\) sets leaves
+at least \(r\) unused, while a partition into \(r\) sets dominates,
+so \(\gamma(I_r)=r\). Each missing edge joins disjoint sets. Extend
+them to a partition into \(r\) sets by grouping the unused labels.
+Removing either endpoint leaves a family missing exactly that vertex.
+This proves criticality under insertion of every missing edge, in
+both orientations.
+
+There are \(n_r=\binom{r^2}{r}\) vertices and every closed
+neighborhood has size \(h_r=n_r-\binom{r^2-r}{r}\).
+Summing the neighborhood constraints counts each weight \(h_r\)
+times. The uniform weight \(1/h_r\) attains both the fractional
+packing maximum and fractional domination minimum \(n_r/h_r\).
+Moreover
+\[
+ 1-\frac{h_r}{n_r}
+ =\prod_{i=0}^{r-1}\left(1-\frac{r}{r^2-i}\right)
+ \le(1-1/r)^r<\frac12 ,
+\]
+where the strict inequality follows from
+\((1+1/(r-1))^r\ge1+r/(r-1)>2\). Thus
+\(\gamma_f(I_r)/\gamma(I_r)<2/r\), with ratio \(7/16\) for \(r=3\).
+Both factors can have such small fractional ratios simultaneously.
+
+\paragraph{A covering estimate for the same family.}
+For each integer \(t\ge1\) define
+\[
+ M_t(H)=\max_{U\subseteq V(H)}\bigl(t\gamma_H(U)-|U|\bigr).
+\]
+For any two factors we have
+\begin{equation}\label{eq:general}
+ (t+1)|D|\ge k(t\ell-M_t(H)).
+\end{equation}
+Indeed take \(P=\varnothing\) in the partition of
+Lemma~\ref{lem:range}. Each of the \(k\) parts satisfies
+\(t\ell\le t|C_i|+|F_i|+M_t(H)\). We have
+\(\sum_i|C_i|\le |D|\), and simultaneous replacement gives
+\(\sum_i|F_i|\le |D|\), proving \eqref{eq:general}.
+
+In \(I_r\), any at most \(r\) target vertices have a common center.
+Choose one label in each target and extend the resulting set of
+labels to size \(r\). Hence a target of size \(j\) needs at most
+\(\lceil j/r\rceil\) centers. This gives
+\(M_r(I_r)\le\max_j(r\lceil j/r\rceil-j)=r-1\), with equality
+on a singleton. Consequently, for every nonempty \(G\),
+\[
+ \frac{\gamma(G\cart I_r)}{\gamma(G)\gamma(I_r)}
+ \ge\frac{r^2-r+1}{r(r+1)}\longrightarrow1 .
+\]
+Thus the covering estimate approaches the conjectured bound within
+this family even as the fractional ratio tends to zero.
+
+\subsection{Finite consistency census and negative controls}
+\label{sub:census}
+
+The graph routines in \verifier\ use labeled graphs. Vertex \(i\)
+has bit \(i\) starting at zero, and \((i,j)\) has bit \(i|V(H)|+j\).
+The minimum-cover search increases the allowed number of centers,
+chooses a remaining target and branches over all centers covering
+it. A branch can be pruned if the remaining depth times the maximum
+number of current targets hit by one center is less than the number
+of targets left. This is valid since further deletions only reduce
+the available hits. The limited-set search tries vertices in increasing
+order, keeping masks of centers hit at least once and at least twice.
+A vertex is added only if it meets no saturated center. If all remaining vertices
+together cannot improve the best cardinality, the branch ends.
+
+\paragraph{All labeled graphs of orders one through four.}
+For every target the routine \texttt{profile} computes its covering
+cost. For \(2\)-limited targets it also sums \(v(j)\) over the
+common-center components and checks that the sum is at most the
+cost. It compares the maxima before and after this restriction,
+both unweighted and with charge
+\(\phi_i=((2i+|N[i]|)\bmod5)/5\) on the closed neighborhood of
+the target. Separately, \texttt{extension} tries every ordered
+pair \((A,Q)\) of vertex subsets. It sets \(Y_i=\tfrac{5}{7}\)
+on \(Q\), \(Y_i=1/7\) elsewhere, \(\lambda_i=1/7\) on \(Q\)
+and zero elsewhere, \(h_H=2,\ c=0\). It checks the gain on
+adjoining \(Q\setminus N[A]\) to \(A\) as in \eqref{eq:extension}.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Order&Graphs&Targets&\(2\)-limited targets&Ordered pairs \((A,Q)\)\\
+\midrule
+1&1&2&2&4\\
+2&2&8&8&32\\
+3&8&64&60&512\\
+4&64&1,024&826&16,384\\
+\midrule
+Total&75&1,098&896&16,932\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The functions \texttt{parameters}, \texttt{build}, \texttt{dual},
-\texttt{leaf} and \texttt{certify} of \verifier{} implement the
-calculation. The SHA-256 digest of the entire file is
+\paragraph{Exhaustive products of orders at most three.}
+The eleven factors of orders one through three give \(66\) unordered
+pairs with repetition. For each pair \texttt{tiny} computes the
+minimum product cover and enumerates every point subset, counting
+all ties for the minimum. Both directions of each minimum placement
+are checked.
 \begin{center}
-\small\ttfamily
-30c0e5705f1d975fc08fb90a75f0c723edf1c64440d2f03a46d35bea4b041db1
+\begin{tabular}{@{}lr@{\qquad}lr@{}}
+\toprule
+Enumeration&Count&Checks on minima&Count\\
+\midrule
+Point subsets&19,578&Sum of the 66 minima&206\\
+Dominating subsets&8,136&Selected sets&9,556\\
+Minimum placements&632&Targets&9,556\\
+\bottomrule
+\end{tabular}
 \end{center}
-The file imports only \texttt{fractions} and \texttt{itertools}.
-It uses integer and rational arithmetic throughout, with no floating-point
-operations, third-party imports or \texttt{assert} statements.
-A nonnegative linear combination of forms that are all at most zero
-cannot have a positive minimum. This proves the lemma.
-\end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-By Lemma~\ref{lem:copy} a counterexample gives a dominating set
-with \(d=5/7\). Corollary~\ref{cor:range} places its ordered ratios
-in the square. A rectangle containing them cannot satisfy any
-exclusion in~\eqref{eq:prune}. The graph counts and the maxima on
-outside sets give a point of \([0,2]^{40}\) satisfying all the
-listed inequalities on that rectangle, contradicting
-Lemma~\ref{lem:replay}. The integer form follows since the domination
-number is integral.
-\end{proof}
-
-\section{Limits of projection counts and diagnostic checks}\label{sec:tests}
-
-Theorem~\ref{thm:main} uses only Sections~\ref{sec:norm}--\ref{sec:finite},
-including the rational replay. The following comparisons describe what
-is lost by simplifying the projection data. The examples concern fixed
-partitions or specified relaxations.
-
-\subsection{Occupied cells and projection holes}
-
-Partition \(G\) into \(k\) parts, each containing a distinct center of
-a minimum dominating set and lying in its closed neighborhood.
-In this subsection \(A,B,F\) denote unnormalized cell counts.
-In column \(h\) count occupied parts, empty parts fully dominated by
-\(A_h\), and occupied parts fully dominated by \(A_h\). Call the
-counts \(a_h,b_h,f_h\) and their totals \(A,B,F\). Here \(b_h\) is
-a cell count. We have \(a_h\le x_h\) and \(b_h+f_h\le x_h\), since
-adding the centers of all parts not fully dominated to \(A_h\)
-dominates \(G\). For each part let its holes be the columns outside
-the closed neighborhood of its occupied columns in \(H\), and let
-\(B_0\) count all holes. A hole must be fully dominated within its
-column, since any missed position requires the same row in a neighboring
-column. The occupied columns together with the holes dominate \(H\).
-Thus
-\[
- k\ell\le A+B_0\le A+B\le 2M-(M-A)-F .
-\]
-Equality \(A+B=2M\) holds exactly when \(a_h=b_h=x_h\)
-in every column, forcing \(f_h=0\). For \(A+B_0=2M\) one needs
-in addition \(B=B_0\). After division by \(n\), the relaxation
-\(A+B\ge1,\ A\le d,\ B+F\le d\) with nonnegative variables has
-the unique minimum \(A=B=d=1/2,\ F=0\), by adding the two upper
-bounds. Two copies sharing only \(d\) admit the same minimum.
-
-For a concrete obstruction take the parts \(\{0,1,3\},\{2\}\) of
-\(C_4\). In \(C_4\cart K_2\) the points \((1,0),(3,1)\) dominate.
-Each column has load one and no empty part needing help, yet the
-occupied part needs the other column. Both columns have
-\(a_h=b_h=x_h=1,\ f_h=0\). In \(C_4\cart C_4\) use these parts in
-both directions and take
-\[
- (1,0),\ (1,1),\ (3,2),\ (3,3).
-\]
-Each column misses just the opposite row, supplied by a neighbor.
-The counts \((A,B,B_0,F)\) are \((4,4,4,0)\) and, in reverse,
-\((3,1,1,3)\). Indeed the two active rows occupy one and two parts
-respectively, and row \(1\) fully dominates its empty part.
-The placements are minimum by projection for the first and because
-three points cover at most \(15\) positions for the second. The two
-values of \(A+B_0\) in the square are \(8\) and \(4\).
-Transposition interchanges them, so no fixed convex weighting can
-bound the weighted count strictly below \(3M/2\) in all cases.
-Disjoint copies preserve these examples. The conclusion leaves open
-the effect of choosing the partitions adaptively.
-
-\paragraph{Packing ratios alone.}
-Keeping only \(3d-2\ge|p-q|\) and \(d\ge p+q-pq\) gives the exact
-minimum \(\max\{(2+|p-q|)/3,p+q-pq\}\) for fixed ratios.
-It equals \(2/3\) precisely at \(p=q\le1-1/\sqrt3\) in the unit
-square. Even the margins~\eqref{eq:margins} in both directions and
-the center-cross lower bound allow \(d=2/3\) for \(0<p=q\le1/3\).
-Set all partition losses to zero and take
-\[
- \begin{pmatrix}
- p^2&0&p-2p^2\\
- 0&0&p^2\\
- p-2p^2&p^2&2/3-2p+p^2
- \end{pmatrix}.
-\]
-The entries are nonnegative, each margin vector is
-\((p-p^2,p^2,2/3-p)\), and the center entry equals \(w\).
-This is a feasible array for the stated relaxation only.
-
-\paragraph{Other information in the projections.}
-The rows meeting \(D\) form a dominating set \(U\) of \(G\).
-Choose a smallest dominating set contained in \(U\), of size
-\(s\ge k\), and form its \(s\) centered parts. Replacing the centers
-of the \(b_h\) empty fully dominated parts by \(A_h\) stays within
-\(U\), and every center in \(A_h\) was already retained. Hence
-\(b_h\le x_h-|A_h\cap\{\text{chosen centers}\}|\).
-Every chosen center occurs, so \(s\ell\le2M-s\).
-Combining this with its transpose gives \(2M\ge k\ell+\max(k,\ell)\).
-Also \(Y_g\) gives a fractional dominating function on \(G\) by
-\(E_g\ge0\). This yields Fisher's bound~\cite{Fisher1994}
-\(M\ge\max\{\ell\gamma_f(G),k\gamma_f(H)\}\), where \(\gamma_f\)
-minimizes total nonnegative weight with at least unit mass on every
-closed neighborhood.
-
-Adding a nonedge can lower the domination number only by one.
-Indeed a smaller dominating set after the addition must contain one
-endpoint and miss just the other in the original graph, where adding
-the missed vertex repairs it. The orientation need not be reversible.
-On a three-vertex path and an isolate, joining the middle to the
-isolate makes only the middle universal.
-
-If a supergraph of \(G\) on the same vertices has domination number
-\(k\) and a partition into \(k\) cliques, adding its edges preserves
-product domination and every occupied cell is full. Hence \(M\ge k\ell\),
-the Barcalkin--German case~\cite{BarcalkinGerman1979}.
-More generally, give the vertices \(r\)-subsets of \(kr\) labels so
-that adjacent vertices share a label and every \(r\)-subset occurs.
-For each label take the columns with load at least \(k\) or with a point
-bearing that label. In an omitted column at least \(r\) labels are
-unused, including the specified label. A row bearing \(r\) such labels
-including it is missed, so a neighboring column supplies the label.
-Each label therefore gives a cover of \(H\), while each column is
-counted at most \(rx_h\) times. This proves \(kr\ell\le rM\).
-
-For instance, the intersection graph of all \(r\)-sets on \(kr\)
-labels, \(k\ge3,\ r\ge2\), has domination number \(k\) by unused
-labels and an equipartition, and packing number one by common neighbors.
-Every nonedge joins two disjoint sets. Extend them to an equipartition
-and omit one of the two blocks. The others miss just the omitted block,
-so adding the edge lowers the domination number. For \(r=k\) the
-fraction of vertices disjoint from a given vertex is at most
-\((1-1/k)^k<1/2\), so uniform weights of total two suffice for
-fractional domination. Thus even an unbounded gap between \(\gamma\)
-and \(\gamma_f\) is compatible with the full conjectured bound.
-
-These intersection graphs have no partition into \(k\) cliques.
-Indeed the indicator \(f\) of any one class would sum to one on
-every equipartition. For two labels \(a,b\) the difference
-\(f(S\cup\{a\})-f(S\cup\{b\})\) is the same for disjoint
-\((r-1)\)-sets \(S\) avoiding both labels, by swapping \(a,b\)
-in an equipartition. Two sets differing by one label have a common
-disjoint such set since \(kr-2-r\ge r-1\). Single swaps therefore
-make the difference independent of \(S\). These differences add
-for triples of labels by choosing \(S\) avoiding all three, so they
-are differences of label weights. By single swaps again, \(f\) is a
-constant plus the sum of the weights on each \(r\)-set.
-There are at most two weight levels, differing by one, since every
-difference is \(0\) or \(\pm1\). Two labels at each level would allow
-two swaps changing \(f\) by two. A constant is impossible, so the
-class consists of the sets containing a fixed label or their complement.
-The complement meets an equipartition \(k-1\) times, and two such
-classes of sets containing fixed labels must intersect.
-
-\subsection{Independent finite tests}
-
-The separate diagnostics of \verifier{} include \(85\) negative
-controls, each required to produce its specified distinct diagnostic.
-The following counts distinguish exact optimizations from evaluations
-on given placements.
+\paragraph{Seven specified placements.}
+Each row of the next table tests one dominating set. There is no
+minimum-size claim for these seven sets. Here \(KG(n,r)\) joins
+disjoint \(r\)-subsets, listed lexicographically, and the Petersen
+graph is \(KG(5,2)\). Use the same ordering for \(I_3\) with
+intersection adjacency. Cycles have their cyclic ordering and
+the two-label cycle in the program is \(K_2\).
+The column headed \emph{Edges} counts missing edges checked for
+insertion witnesses in the first factor. A zero means that this
+test was omitted. The final two columns count selected sets and
+targets in both orders.
 \begin{center}
 \small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrrrr@{}}
 \toprule
-Check & Count\\
+Factors&\((k,\ell)\)&Points&Product mask&Edges&Sets&Targets\\
 \midrule
-Product optima, unordered pairs of labeled graphs of orders \(0\)--\(4\)
- & \(2{,}926\)\\
-Matching deficiency identities on labeled graphs of orders \(0\)--\(5\)
- & \(1{,}100\)\\
-Cover versus matching identities on their \(2\)-limited targets
- & \(21{,}777\)\\
-Odd-component bounds with synthetic local weights & \(7{,}446\)\\
-Product optima in the named families & \(30\)\\
-Single-edge additions with a domination witness & \(343\)\\
-Affine row evaluations on \(17\) placements & \(1{,}483\)\\
+\(C_4,C_4\)&\(2,2\)&4&3075&2&32&32\\
+\(C_5,C_5\)&\(2,2\)&5&8470657&0&64&64\\
+\(C_7,C_4\)&\(3,2\)&7&8529927&0&144&144\\
+Petersen, \(C_4\)&\(3,2\)&8&143139365&0&1,040&1,040\\
+\(KG(6,2),K_2\)&\(3,1\)&6&663&0&21&4\\
+\(F_8,C_4\)&\(3,2\)&6&10748945&14&272&272\\
+\(I_3,K_2\)&\(3,1\)&4&\(M_*\)&840&90&4\\
+\midrule
+Total&&40&&856&1,663&1,560\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
+\par\smallskip
+\(M_*=\)\texttt{187072209579376420630834473978074350338254670135297}.
 \end{center}
+The separate structural checks on \(F_8\) examine both orientations
+of \(05\), all \(56\) triples and all \(70\) four-sets for cliques.
+For \(I_2,I_3\) they check orders \(6,84\), neighborhood sizes
+\(5,64\), domination numbers \(2,3\), packing numbers one and the
+existence of a common center on all \(15\) pairs and \(95{,}284\)
+triples respectively. They also test the three missing edges of
+\(I_2\).
 
-Cover search tries increasing cardinalities. At a missed vertex it
-branches on the first chosen center covering it, excluding earlier
-choices in later branches. If an earlier choice covers every currently missed vertex covered
-by a later one, it can replace the latter in the earlier branch.
-The sum of the largest remaining individual coverages bounds their
-union. Matching search leaves the first vertex unmatched or pairs it
-with each possible neighbor, while deficiency is computed separately
-over all deleted sets. The synthetic tests maximize \(f\) over all
-subsets of each target for three choices of \(m\).
+\paragraph{Scope of the directional checks.}
+The \(639\) placements give \(1{,}278\) directions. Each direction
+uses a maximum packing of each factor, tests \eqref{eq:outside}
+and the underlying column bounds, and checks the projections and
+clean incidences, including coverage of the entire block.
+For a first factor of order at most ten every \(P\) is used.
+Otherwise the choices are the empty set, the full set and all
+singletons. For each \(P\) the program takes one minimum cover of
+the complement of \(N[P]\), assigning each target to the first
+available center. It checks replacement with \(P'=P\), the split at
+\(\Delta\), the absence bound and repetitions. The total is
+\(11{,}219\) selected sets.
 
-For a nonregular example, let \(F_8\) have closed-neighborhood masks
-\((211,\allowbreak 15,\allowbreak 198,\allowbreak 58,\allowbreak 217,\allowbreak 232,\allowbreak 117,\allowbreak 181)\),
-with bit \(i\) denoting vertex
-\(i\), starting at zero. It has \(\gamma=3,\ \rho=1\), and adding
-any of its \(14\) missing edges lowers \(\gamma\). Its only triangles
-are \(\{0,4,6\},\{0,4,7\}\), so a partition into three cliques is
-impossible. Indeed two disjoint triangles would be needed, and
-there is no clique of order four. No edge can be added while
-preserving the domination number.
-The optima against \(K_2,C_4,C_5,F_8\) are \(4,6,8,11\), respectively.
-Thus both packing ratios in the square equal \(1/3\), although the
-actual optimum is \(11\) on a denominator of \(9\). The row tests
-reconstruct both partitions and all \(40\) coordinates at each
-placement's actual density, using degenerate rectangles
-\([p,p]\times[q,q]\).
-They use sixteen optimal placements and one placement of size \(16\)
-on \(L(K_8)\cart C_4\), with no optimality claim for the latter.
-These diagnostics do not enter the exclusion of density \(5/7\).
+When the second factor has order at most ten, all targets there
+are used with \(\phi_h=\min\{X_h,1/2\}\). The program checks the
+local cost bound, the weighted estimate before discarding the
+\(L_h\) term, and \eqref{eq:general} for \(t=1,\ldots,5\).
+These \(1{,}276\) directions account for \(11{,}116\) targets,
+\(11{,}211\) selected sets with extra weighted checks and \(6{,}380\)
+comparisons in \eqref{eq:general}. The two excluded second factors
+are \(KG(6,2)\) and \(I_3\). The routines \texttt{check\_barrier}
+and \texttt{obstruction} check numerical identities for the loads
+and constants of Section~\ref{sec:limits}. The arguments over the
+whole interval, including the averaging, are analytic.
+
+\paragraph{Negative controls.}
+Each of the \(64\) tests below perturbs the data or a condition and
+requires the exact built-in exception type \texttt{RuntimeError}
+with its designated message as the sole argument. The names are
+distinct and so are the messages. The table lists them in execution
+order down the left half and then the right half. Join each name
+and message by one space and successive pairs by a line feed, with
+no terminal line feed. The SHA-256 of the resulting ASCII text is
+\digest{9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\ttfamily}ll@{\qquad}>{\ttfamily}ll@{}}
+\toprule
+\normalfont Name&Expected message&\normalfont Name&Expected message\\
+\midrule
+missing\_terminal & missing record & negative\_score\_2 & high vertex\\
+empty\_row & record width & absent\_witness & record count\\
+shift\_origin & coverage & wrong\_type & outside integers\\
+invalid\_box & box range & negative\_column & outside range\\
+invalid\_operation & leaf kind & overfull\_center & center slots\\
+missing\_reverse & direction count & empty\_center & center cover\\
+mistaken\_prune & small bound & too\_many\_outside & outside packing\\
+switched\_axes & opposite intercept & no\_pairs & limited order\\
+\addlinespace[3pt]
+zero\_clean\_loss & clean intercept & excess\_overrun & partition excess\\
+overpriced\_packing & clean packing & negative\_shell & shell projection\\
+overdraw\_initial & initial incidences & negative\_outside & projection mass\\
+direct\_shift & direct intercept & lost\_separation & outside sign\\
+direct\_lift & direct weights & one\_unit & outside gaps\\
+zero\_retention & direct deficit & short\_projection & outside width\\
+asymmetric\_cap & shared charge & bad\_neighborhood & mask range\\
+unpaid\_gap & two deficits & open\_instead & closed masks\\
+\addlinespace[3pt]
+negative\_slope & slope & oriented\_edge & mask symmetry\\
+unit\_cap & price cap & noncritical\_cycle & critical edge\\
+reserve\_overflow & reserve cap & negative\_point & board range\\
+truncated\_step & step precision & no\_center & board domination\\
+forgotten\_charge & unpriced mode & fake\_factor & product test\\
+invalid\_fraction & retention & zero\_rows & missed target\\
+intercept\_reversal & cover intercept & no\_load & first total\\
+one\_sampler & sampling modes & failed\_clean & first clean\\
+\addlinespace[3pt]
+bad\_triple & triple draw & unbalanced\_pair & second total\\
+bad\_edge\_coin & mixed share & cheap\_load & second price\\
+bad\_isolate\_coin & large draw & move\_threshold & loss threshold\\
+zero\_cross\_penalty & mixed debit & remove\_leaf & leaf census\\
+zero\_large\_penalty & large debit & shallow\_tree & height census\\
+unbounded\_penalty & tail slope & census\_minus\_one\_0 & polygon census\\
+negative\_score\_0 & inactive vertex & census\_minus\_one\_1 & vertex census\\
+negative\_score\_1 & priced vertex & census\_minus\_one\_2 & midpoint census\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section*{Author contributions and use of AI}
 Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
@@ -1705,7 +2175,7 @@ M.~Aliabadi and E.~Krop,
 \bibitem{BarcalkinGerman1979}
 A.~M.~Barcalkin and L.~F.~German,
 \emph{The external stability number of the Cartesian product of graphs},
-Bul. Akad. \v{S}tiince RSS Moldoven. (1979), no.~1, 5--8.
+Bul. Akad. \v{S}tiince RSS Moldoven. \textbf{94} (1979), no.~1, 5--8.
 
 \bibitem{Berge1958}
 C.~Berge, \emph{Sur le couplage maximum d'un graphe},
@@ -1714,27 +2184,31 @@ C. R. Acad. Sci. Paris \textbf{247} (1958), 258--259.
 \bibitem{Bresar2017}
 B.~Bre\v{s}ar,
 \emph{Improving the Clark--Suen bound on the domination number of the Cartesian product of graphs},
-Discrete Math. \textbf{340} (2017), 2398--2401.
+Discrete Math. \textbf{340} (2017), no.~10, 2398--2401.
+\doi{10.1016/j.disc.2017.05.007}.
 
 \bibitem{BresarEtAl2012}
 B.~Bre\v{s}ar, P.~Dorbec, W.~Goddard, B.~L.~Hartnell, M.~A.~Henning,
 S.~Klav\v{z}ar, and D.~F.~Rall,
 \emph{Vizing's conjecture: a survey and recent results},
-J. Graph Theory \textbf{69} (2012), 46--76.
+J. Graph Theory \textbf{69} (2012), no.~1, 46--76.
+\doi{10.1002/jgt.20565}.
 
 \bibitem{ClarkSuen2000}
 W.~E.~Clark and S.~Suen,
 \emph{An inequality related to Vizing's conjecture},
-Electron. J. Combin. \textbf{7} (2000), Note~4.
+Electron. J. Combin. \textbf{7} (2000), no.~1, Note~4.
+\doi{10.37236/1542}.
 
 \bibitem{Fang2026}
 C.~Fang, \emph{Extremal packing profiles for Vizing's domination bound},
-hexagon:2612.00871v1 (2026).
+\href{https://hexagonmath.org/2612.00871v1}{hexagon:2612.00871v1} (2026).
 
 \bibitem{Fisher1994}
 D.~C.~Fisher,
 \emph{Domination, fractional domination, \(2\)-packing, and graph products},
-SIAM J. Discrete Math. \textbf{7} (1994), 493--498.
+SIAM J. Discrete Math. \textbf{7} (1994), no.~3, 493--498.
+\doi{10.1137/S0895480191217806}.
 
 \bibitem{Steiner2026}
 R.~Steiner, \emph{A constant-factor step towards Vizing's conjecture},
@@ -1743,25 +2217,32 @@ R.~Steiner, \emph{A constant-factor step towards Vizing's conjecture},
 \bibitem{SuenTarr2012}
 S.~Suen and J.~Tarr,
 \emph{An improved inequality related to Vizing's conjecture},
-Electron. J. Combin. \textbf{19} (2012), Paper~8.
+Electron. J. Combin. \textbf{19} (2012), no.~1, Paper~8.
+\doi{10.37236/15}.
 
 \bibitem{Tutte1947}
 W.~T.~Tutte, \emph{The factorization of linear graphs},
-J. London Math. Soc. \textbf{22} (1947), 107--111.
+J. London Math. Soc. \textbf{22} (1947), no.~2, 107--111.
+\doi{10.1112/jlms/s1-22.2.107}.
 
 \bibitem{Uyar2026}
 A.~Uyar,
 \emph{A universal \(1397/2000\) domination bound for Cartesian products of graphs},
-Zenodo (2026),
-\href{https://doi.org/10.5281/zenodo.24852112}{doi:10.5281/zenodo.24852112}.
+Zenodo (2026), \doi{10.5281/zenodo.24852112}.
 
 \bibitem{Vizing1963}
 V.~G.~Vizing, \emph{The Cartesian product of graphs},
-Vy\v{c}isl. Sistemy \textbf{9} (1963), 30--43.
+Vy\v{c}isl. Sistemy (1963), no.~9, 30--43.
 
 \bibitem{Vizing1968}
 V.~G.~Vizing, \emph{Some unsolved problems in graph theory},
-Uspehi Mat. Nauk \textbf{23} (1968), 117--134.
+Uspehi Mat. Nauk \textbf{23} (1968), no.~6 (144), 117--134.
+\href{https://www.mathnet.ru/eng/rm5685}{Math-Net.Ru: rm5685}.
+
+\bibitem{Zerbib2019}
+S.~Zerbib, \emph{An improved bound in Vizing's conjecture},
+Graphs and Combinatorics \textbf{35} (2019), no.~6, 1401--1404.
+\doi{10.1007/s00373-019-02083-6}.
 
 \end{thebibliography}
 \end{document}

@@ -1,69 +1,70 @@
-# A five-sevenths domination bound for Cartesian products of graphs
+# A seventy-three hundredths domination bound for Cartesian products of graphs
 
 **Peiwei Wu** ([0009-0008-3096-1669](https://orcid.org/0009-0008-3096-1669)) and **Qian Peng** ([0009-0009-2486-2485](https://orcid.org/0009-0009-2486-2485))
 
 Qian Peng is the corresponding author ([qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)).
 
-**Preprint 2.0.0** · 2026-12-13 · [Version DOI (`10.5281/zenodo.25139427`)](https://doi.org/10.5281/zenodo.25139427) · [Concept DOI (`10.5281/zenodo.25072915`)](https://doi.org/10.5281/zenodo.25072915)
+**Preprint 3.0.0** · 2026-12-13 · [Version DOI (`10.5281/zenodo.25149823`)](https://doi.org/10.5281/zenodo.25149823) · [Concept DOI (`10.5281/zenodo.25072915`)](https://doi.org/10.5281/zenodo.25072915)
 
 ## Theorem 1.1
 
-Let $\gamma(G)$ denote the domination number of a graph $G$. For every pair of finite nonempty simple undirected graphs $G,H$ we prove
+Let $\gamma(G)$ denote the domination number of a graph $G$. For all finite nonempty simple undirected graphs $G$ and $H$,
 
 $$
-\gamma(G \square H) > \frac{5}{7}\,\gamma(G)\gamma(H).
+\gamma(G \square H) > \frac{73}{100}\,\gamma(G)\gamma(H).
 $$
 
-Equivalently, the integer lower bound is
+Equivalently,
 
 $$
-\gamma(G \square H) \ge \left\lfloor\frac{5\,\gamma(G)\gamma(H)}{7}\right\rfloor+1.
+\gamma(G \square H) \ge \left\lfloor\frac{73\,\gamma(G)\gamma(H)}{100}\right\rfloor+1.
 $$
 
-The bound requires no connectivity, degree, packing or fractional domination hypothesis. If either factor is empty, the product domination number and the unrounded right-hand side are both zero. The theorem gives a partial bound toward the coefficient one in Vizing's conjecture.
+The bound applies to disconnected graphs and graphs with isolated vertices. If either factor is empty, the product domination number and the unrounded right-hand side are both zero. Vizing's conjecture asks for the lower bound $\gamma(G)\gamma(H)$.
 
 ## Proof
 
-1. Seven disjoint copies of one factor, followed by enlargement of the dominating set, reduce a putative counterexample to density exactly $5/7$.
-2. A partition identity counts the cost of overlapping closed neighborhoods for any chosen set of columns. Rows forced to dominate an entire block give a uniform charge, with separate estimates for initial and excess incidences.
-3. Removing triples that share a dominator leaves a set meeting each closed neighborhood at most twice. Correlated sampling at $\theta=1/2$ and $41/70$ bounds the charge per vertex. The Tutte–Berge formula converts the remaining cover problem into a count of odd components, with separate bounds for orders one and three.
-4. Both projections use the same $3\times3$ array of point counts. Each rectangle of packing ratios gives affine inequalities that any corresponding set of 40 graph coordinates must satisfy. An exact rational Farkas certificate covers the square with 382 leaves. Elementary bounds exclude 67 leaves, and 7,711 positive integer multipliers certify all 315 remaining leaves.
+1. **Two covering costs.** For a target $U$ in a factor $F$, let $\gamma_F(U)$ be the least number of centers anywhere in $F$ covering $U$. Maximize $3\gamma_F(U)-|U|$ over targets, first on its own and then after subtracting a weight on the entire closed neighborhood $N_F[U]$. Dividing these maxima by $\gamma(F)$ gives the two costs $D_F$ and $J_F$, respectively.
+2. **Absence and cancellation.** When a part of the rows misses a column, every column in its closed neighborhood is absent from that part's projection. Counting these absences and replacing several covering centers at once gives an upper bound on a row score. Using common weight caps in both orders of the factors lets the two score comparisons cancel the weighted terms, even when their totals differ.
+3. **Matching and sampling.** Remove triples covered by one center. The Tutte–Berge formula then reduces the covering cost to contributions from components with disjoint neighborhoods. Sampling isolated vertices and edge endpoints within each component, then adjoining unreached rows, gives the lower bound on the same score.
+4. **Exact certificate.** A subdivision into 983 boxes covers all possible pairs $(D_G/2,D_H/2)$ with $D_G\ge D_H$. One box uses an elementary bound, 196 use one direction and 786 use both. The 1,768 directional checks cover 42,528 polygons, with 173,648 vertex occurrences and one additional edge midpoint. Exact quadratic inequalities on edges, interpolation across vertical slices and monotonicity on the unbounded tails extend the calculation to every admissible load.
 
-Sections 2–10 give the proof, including the ordered inequalities and the arithmetic replay. Section 11 describes the limits of simpler projection counts and the separate graph tests.
+Sections 2–8 prove the theorem. Section 9 shows that this sufficient local test cannot certify a coefficient in $[11/15,3/4]$. The obstruction leaves $(73/100,11/15)$ open for the test and gives no counterexample to a stronger graph bound. Section 10 contains separate structural diagnostics and finite consistency checks.
 
 ## Repository contents
 
 | File | Contents |
 | --- | --- |
 | [vizing_domination_above_seven_tenths.pdf](vizing_domination_above_seven_tenths.pdf) | Compiled preprint |
-| [vizing_domination_above_seven_tenths.tex](vizing_domination_above_seven_tenths.tex) | LaTeX source |
-| [verify_vizing_5_7.py](verify_vizing_5_7.py) | Standalone verifier with the complete integer certificate and graph tests |
-| [verification.txt](verification.txt) | Archived verification output |
-| [CITATION.cff](CITATION.cff) | Citation metadata and preferred preprint citation |
+| [vizing_domination_above_seven_tenths.tex](vizing_domination_above_seven_tenths.tex) | Complete LaTeX manuscript |
+| [verify_vizing_73_100.py](verify_vizing_73_100.py) | Standalone exact-rational verifier with the embedded certificate, graph checks and negative controls |
+| [verification.txt](verification.txt) | Archived verifier output |
+| [CITATION.cff](CITATION.cff) | Citation metadata |
 | [.zenodo.json](.zenodo.json) | Zenodo metadata |
 | [LICENSE](LICENSE) | License terms for the manuscript and software |
 | [README.md](README.md) | Theorem, proof outline and reproduction instructions |
 
 ## Reproducing the calculation
 
-Run these commands from the repository root with Python 3. The verifier imports only the standard-library modules `fractions` and `itertools`. It uses exact integers and rational numbers, with no external data files, solver, floating-point arithmetic or `assert` statements.
+Run each command from the repository root with Python 3.9 or later. The verifier uses only `json`, `hashlib`, `itertools.combinations` and `fractions.Fraction` from the standard library. It uses integers and exact rationals throughout, with no floating-point arithmetic, external data files, external solvers or `assert` statements.
 
 ```sh
-PYTHONHASHSEED=0 python3 -W error -I -B verify_vizing_5_7.py
-PYTHONHASHSEED=0 python3 -W error -I -B -O verify_vizing_5_7.py
-PYTHONHASHSEED=0 python3 -W error -I -B -OO verify_vizing_5_7.py
-PYTHONHASHSEED=42 python3 -W error -I -B verify_vizing_5_7.py
+PYTHONHASHSEED=0 python3 -W error -I -B verify_vizing_73_100.py
+PYTHONHASHSEED=0 python3 -O -W error -I -B verify_vizing_73_100.py
+PYTHONHASHSEED=0 python3 -OO -W error -I -B verify_vizing_73_100.py
+PYTHONHASHSEED=42 python3 -W error -s -B verify_vizing_73_100.py
 ```
 
-Each command should print `PASS` and exit with status zero. Isolated mode (`-I`) ignores `PYTHONHASHSEED`, so the first and last commands run with the same isolation settings.
+Each command exits with status zero and writes the same 511-byte JSON line containing `"status":"PASS"`. The first three runs use isolated mode (`-I`), which ignores `PYTHONHASHSEED`. The fourth uses `-s` and honors seed 42. The checks remain active under `-O` and `-OO`.
 
-The verifier checks the dyadic cover and the positive lower bound of each retained weighted sum. The least margin occurs at path `0000110000100011` and satisfies $\lfloor 10^6\,\mathrm{margin}\rfloor=145{,}707$. The accompanying negative controls, graph searches and row evaluations are diagnostics. The reduction from arbitrary graph products to the inequalities is proved in the manuscript.
+| SHA-256 input | Digest |
+| --- | --- |
+| `verify_vizing_73_100.py` | `131f6845b7786478144490931fd60872454cf0dae0bcea75f1e647f9f22eba7e` |
+| ASCII `CERTIFICATE` without a terminal newline | `c3687dda43fb80eea90a76eb0aa8ca5b4fc467f248cd31a29a91e4762f87abed` |
+| Standard output of each run, including the final newline | `b67739b3d6e9bb901df9032a32bbf8781c8353695f9efc40c675a464f6c43e6d` |
+| 64 ordered negative-control name and message pairs | `9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37` |
 
-SHA-256 of `verify_vizing_5_7.py`
-
-```text
-30c0e5705f1d975fc08fb90a75f0c723edf1c64440d2f03a46d35bea4b041db1
-```
+The finite certificate is part of the proof. The manuscript establishes the graph reductions and explains why the rational checks cover the full continuous domain. The verifier also checks the two outside-region discrepancies, numerical constants in the obstruction, 632 minimum placements on 66 small factor pairs and seven additional specified dominating placements. The seven additional placements carry no minimality claim. These diagnostics and the 64 negative controls are independent of the universal implication.
 
 ## Author contributions and use of AI
 
@@ -71,4 +72,4 @@ Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical 
 
 ## License
 
-The manuscript and its LaTeX source are licensed under CC BY 4.0. The verification software and the embedded certificate are covered by the MIT License.
+The manuscript and its LaTeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The verification software and embedded certificate are covered by the [MIT License](LICENSE).

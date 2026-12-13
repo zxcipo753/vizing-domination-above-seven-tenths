@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the preprint when using this work."
-title: "A five-sevenths domination bound for Cartesian products of graphs"
+title: "A seventy-three hundredths domination bound for Cartesian products of graphs"
 type: software
 authors: &authors
   - family-names: Wu
@@ -13,10 +13,10 @@ authors: &authors
     orcid: "https://orcid.org/0009-0009-2486-2485"
 contact:
   - *corresponding
-version: "2.0.0"
+version: "3.0.0"
 date-released: "2026-12-13"
 repository-code: "https://github.com/zxcipo753/vizing-domination-above-seven-tenths"
-doi: "10.5281/zenodo.25139427"
+doi: "10.5281/zenodo.25149823"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25072915"
@@ -33,11 +33,11 @@ keywords:
   - matching deficiency
 preferred-citation:
   type: unpublished
-  title: "A five-sevenths domination bound for Cartesian products of graphs"
+  title: "A seventy-three hundredths domination bound for Cartesian products of graphs"
   authors: *authors
   date-released: "2026-12-13"
   year: 2026
   month: 12
-  version: "2.0.0"
-  doi: "10.5281/zenodo.25139427"
-  url: "https://zenodo.org/records/25139427"
+  version: "3.0.0"
+  doi: "10.5281/zenodo.25149823"
+  url: "https://zenodo.org/records/25149823"
