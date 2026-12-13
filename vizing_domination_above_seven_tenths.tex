@@ -132,19 +132,16 @@ also \(7/10\) when \(\max(p,q)\ge1/6\) or \(\min(p,q)\ge3/20\).
 
 \subsection{What is lost in a projection?}
 
-Consider dividing each factor into a packing, its neighbors outside
-the packing (the shell), and the region outside their union.
-A linear program can keep the masses in the nine resulting rectangles
-and a number of statistics for individual regions. There is a
-difficulty even if the estimates within each region are sharp.
-In a given packing column the rows still missed outside the packing
-neighborhoods form a \emph{single} target. Removing triples from that
-target and pairing what remains must respect the limited-set and
-packing bounds in the same region. When these two bounds are used
-separately, the relaxation can admit inconsistent data. We exhibit
-this loss for two forty-coordinate benchmarks at density
-\(71721/100000\) in Section~\ref{sub:outside}. This number is a
-test density, with no claim that it is an optimum of such programs.
+Divide each factor into a packing, its neighbors outside the packing
+(the shell), and the region outside their union. In a packing column,
+the rows still missed in the outside region form a \emph{single}
+target. Remove triples with a common center until none remain.
+The remainder is \(2\)-limited. Pair its vertices whenever they
+share a center, until the unpaired vertices form a packing.
+Separate regional estimates for packings and
+\(2\)-limited sets lose this relation. Section~\ref{sub:outside}
+gives two seven-coordinate profiles of the outside region that
+satisfy both separate estimates strictly and violate the joint bound.
 
 Our starting point is to measure a target \(U\) by the excess of
 three times its covering number over its size. This combines the two
@@ -209,6 +206,9 @@ For nonempty \(F\) define the unweighted threefold covering cost by
 A packing of size \(r\) needs exactly \(r\) centers, so
 \(D_F\ge 2\rho(F)/\gamma(F)\). The coefficient three allows us
 to remove three targets at the cost of one center.
+We use the pairing and triple-removal arguments of
+Steiner~\cite[Lemmas~2.2--2.3]{Steiner2026}, keeping both size
+bounds local to a prescribed region \(W\).
 
 \begin{lemma}[Common centers]\label{lem:common}
 Let \(W\subseteq V(F)\), and let \(L,R\) be the largest sizes of a
@@ -290,6 +290,14 @@ Since \(|U_g|\) is at least both \(\ell(1-Y_g)\) and
  \min\{W_g-1,\ W_g+2Y_g-3+D_H\}.
 \end{equation}
 
+For a packing contained in a minimum dominating set,
+Han~\cite[Section~6]{Han2026} uses sets \(Y_l^*\) of columns that
+cover a whole block without its center. In his pointwise incidence
+coupling, Uyar~\cite[Section~3]{Uyar2026} separates the nontrivial
+components from the isolates, pairs isolates and charges failures of
+block coverage to points in neighboring columns. We carry out this
+count for each row \(g\), retaining the repetition term \(\xi_g\).
+
 \begin{lemma}[Clean incidence lemma]\label{lem:clean}
 For each \(g\) there is a packing \(R_g\subseteq U_g\) satisfying
 \[
@@ -333,6 +341,17 @@ In either order of the factors,
 where the last inequality is for an \(i\)-limited set \(Z\) in \(H\)
 and \(p<1\).
 \end{lemma}
+
+The middle inequality in \eqref{eq:range} is the bound of Chen,
+Piotrowski and Shreve~\cite{ChenPiotrowskiShreve1996} divided by
+\(k\ell\). The last follows from the ordinary-domination specialization
+of Hou and Lu~\cite[Theorem~3(ii)]{HouLu2009}. For \(m=k-\rho(G)>0\)
+their lower bound is \(\rho(G)\ell+\gamma^{\{m\}}(H)\), where the
+second term is the minimum total nonnegative integer weight giving
+each closed neighborhood weight at least \(m\). Summing over the
+neighborhoods indexed by \(Z\) gives
+\(m|Z|\le i\gamma^{\{m\}}(H)\le i(d-p)k\ell\).
+We give a direct proof of all three inequalities.
 
 \begin{proof}
 For an arbitrary \(P\subseteq V(G)\) let
@@ -491,6 +510,13 @@ For a fixed \(g\), the sum over \(h\) of \((a_{gh}-1)_+\) is
 \(\ell W_g-|V_g|=\ell\xi_g\), proving the bound.
 \end{proof}
 
+The exchange in Han~\cite[Section~6]{Han2026} and
+Uyar~\cite[Section~3]{Uyar2026} replaces centers of covered blocks
+and parts together. Here the trial set \(P\) is arbitrary, so the
+blocks may overlap. Keeping the excess \(\Delta\) explicit lets us
+combine this exchange with the charge on each \(N_H[F_i]\) in
+\eqref{eq:weighted} and couple the weighted costs in the two orders.
+
 \begin{lemma}\label{lem:replace}
 For any \(P'\subseteq P\), put \(t_h=\#\{g\in P':h\in R_g\}\).
 Then
@@ -584,13 +610,14 @@ gives \(0\le2y-\delta<0\). Transposition excludes \(2x\le\delta_0\)
 as well. In deriving the estimates below we can therefore suppose
 both upper bounds exceed \(\delta_0\).
 
-Inequality~\eqref{eq:replace} pays for all clean incidences in a
-column except possibly the first \(\Delta\). To pay for these, we
-want a weight per incidence bounded by one and also by a multiple
-of the column load \(X_h\). The latter bound makes the total cost
-of the first \(\Delta\) incidences proportional to \(\Delta\).
-A packing estimate in \(H\) shows how much of this weight is
-available in each row.
+Uyar~\cite[Section~3]{Uyar2026} separates an initial group of
+incidences from the rest in his frequency count. Here
+\eqref{eq:replace} pays for all clean incidences in a column except
+possibly the first \(\Delta\). We give each incidence a weight
+bounded by one and by a multiple of the column load \(X_h\).
+The latter bound controls the cost of the first \(\Delta\) incidences.
+Applying a packing estimate in \(H\) and then interchanging the
+factors improves that same estimate.
 
 \subsection{An improved packing estimate}
 
@@ -1411,12 +1438,16 @@ All divisors are positive. Thus \eqref{eq:six} asks precisely for
 Since each quotient is affine on the polygon, \(A_0\) is concave
 and \(P\) is convex.
 
-The function \texttt{stats\_at} evaluates at \((i,j,n)\) with the
-integer representation \(SnF\) of \(F\). It takes the minimum
+In \texttt{stats\_at}, the triple \texttt{(y,q,n)} represents
+\((i,j,n)\), hence \((u,v)=(i/n,j/n)\). The sampler tuple
+\texttt{(k,u,j,d,e,l)} stores \(S(K,U,J,B,E,L)\).
+The local variables \texttt{F} and \texttt{J} hold \(SnF\) and
+\(SnI\), respectively. The function takes the minimum
 of the six mode \(0\) quotients rounded down to units \(1/(Sn)\).
 This yields \(\underline A_0=\lfloor Sn A_0\rfloor/(Sn)\).
 In line three subtracting a ceiling implements this floor.
-It computes \(P\) exactly in units \(1/(6S^3n)\). Indeed the largest
+It computes the required credit \(P\) exactly in units of
+\(1/(6S^3n)\). Indeed the largest
 parameter product is of degree three in scaled quantities, in
 \(J^2 I\). The factors two and three from coefficients and divisors
 are absorbed by six, and divisors of five in the retention terms
@@ -1459,7 +1490,8 @@ need additional checks between vertices.
 \paragraph{Direct evaluation.}
 At every tested point the function \texttt{expanded} also evaluates
 the six inequalities in each mode without division by the sampling
-parameters. In the active case it uses
+parameters. Here \texttt{d} is the denominator \(n\) and
+\texttt{bar} stores \(\widehat B\). In the active case it uses
 \(R=\min\{\underline A_0,F-3v,a(v)u\}\) in mode \(0\) and \(b'=P\)
 in mode \(1\), with the other entry zero in each mode.
 These are bounds on the two entries for the common weight just
@@ -1535,7 +1567,7 @@ constants. Each expression in \eqref{eq:quad}, written with all terms
 on the left, is concave in \(v\), hence nonnegative throughout.
 This proves the continuous test including the interior.
 
-\subsection{Replay and conclusion}
+\subsection{Replay and conclusion}\label{sub:replay}
 
 The following are the counts for the string identified above.
 The maximum tree depth is \(17\).
@@ -1565,11 +1597,28 @@ Total&42,528&173,648&1\\
 \bottomrule
 \end{tabular}
 \end{center}
-The branch counts include repeated boundary evaluations. The
-program checks the terminal histogram, maximum depth, three geometric
-totals and one area identity per direction. The breakdown by load
-test counts the corresponding branches of \texttt{check\_cell}.
-There are \(12(173648+1)=2{,}083{,}788\) expanded sampling comparisons.
+The verifier enforces the leaf counts by type, the maximum tree
+depth, the totals for polygons, vertex occurrences and extra
+midpoints, and one area identity per direction. It also requires
+exactly \(64\) negative controls and the digest in
+Section~\ref{sub:census}. We independently tabulated the breakdown
+by load test from the branches of \texttt{check\_cell} during replay,
+counting repeated boundary evaluations. There are
+\(12(173648+1)=2{,}083{,}788\) expanded sampling comparisons.
+
+The only edge subdivision occurs in the first directional group of
+record \(735\) of \(983\), for the paired box
+\[
+ [445312/10^6,451171/10^6]\times[392577/10^6,398437/10^6].
+\]
+The edge has homogeneous endpoints
+\[
+ (273021,282500,500000),\qquad
+ (504006381089,584038237822,951401500000).
+\]
+Its midpoint in reduced coordinates is
+\((511755779476,560790042661,951401500000)\).
+Both halves pass the edge test.
 
 \begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
 Suppose that \(D\) has density at most \(73/100\). By
@@ -1743,7 +1792,7 @@ This contradicts the exact difference
 This obstruction concerns the stated sufficient local test. It
 requires no graph realizing the specified costs or the two loads,
 and gives no counterexample to a stronger domination inequality.
-The interval \((73/100,11/15)\) remains open for this test.
+The certificate and obstruction do not determine the optimal coefficient of this sufficient test.
 
 \subsection{Disjoint copies and uniform errors}
 
@@ -1808,11 +1857,29 @@ Summing the two bounds over \(P_H\) and dividing by \(n\) yields
  q\left[3(1-p+\eta_G)-\frac{L_W+3R_W}{2}\right]\le3A'+F' .
 \end{equation}
 
-For a numerical diagnostic, consider two benchmark vectors in a
-forty-coordinate linear relaxation at \(d=71721/100000\).
-The relaxation records masses for packing, shell and outside regions
-and auxiliary quantities for each projection. Only seven coordinates
-besides \(p=q=89/500\) are needed for \eqref{eq:outside}.
+To compare the joint bound with two separate estimates, put
+\[
+ g=1-p+\eta_G-A'/q,\qquad u=F'/q \qquad(q>0).
+\]
+The preceding bounds give
+\[
+ \frac{1}{qn}\sum_{h\in P_H}\gamma_G(U_h)\ge g,\qquad
+ \frac{1}{qn}\sum_{h\in P_H}|U_h|\le u .
+\]
+Pairing alone gives \(\gamma_G(U_h)\le (|U_h|+R_W k)/2\).
+Summing yields \(2g-u\le R_W\).
+Alternatively, remove \(b_h\) triples with common centers until the
+remainder \(Z\subseteq W_G\) is \(2\)-limited. Covering its vertices
+one at a time gives \(\gamma_G(U_h)\le b_h+|Z|\). Since
+\(|U_h|=3b_h+|Z|\),
+\[
+ 3\gamma_G(U_h)-|U_h|\le 2|Z|\le 2L_W k .
+\]
+Thus \(3g-u\le 2L_W\). Pairing within this same remainder gives
+the joint bound \eqref{eq:outside}, equivalently
+\(3g-u\le (L_W+3R_W)/2\).
+
+Consider two seven-coordinate outside profiles with \(p=q=89/500\).
 Here \(P,b\) are the point counts in \(P_G\times P_H\) and
 \(P_G\times\Sigma_H\), respectively, divided by \(n\). In this
 subsection let
@@ -1824,47 +1891,49 @@ The total mass over \(N[P_H]\) is \(q+e\) by disjointness.
 That over \(P_H\) is \(q-pq-e+j\), so the shell mass is \(pq+2e-j\).
 Consequently \(A'=q-pq-e+j-P\) and \(F'=pq+2e-j-b\).
 
-The table gives the entries of \texttt{WITNESSES} in units of
+The two rows of \texttt{WITNESSES} are given below in units of
 \(10^{-10}\), in their stored order.
+\begin{samepage}
 \begin{center}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}crrrrrrr@{}}
 \toprule
- &\(b\)&\(P\)&\(e\)&\(j\)&\(\eta_G\)&\(L_W\)&\(R_W\)\\
+Profile&\(b\)&\(P\)&\(e\)&\(j\)&\(\eta_G\)&\(L_W\)&\(R_W\)\\
 \midrule
  1&13486168&298399388&484706082&121979973&206&4088780996&1624643187\\
  2&9097081&299568539&484937873&120149320&900000&4108391595&1659723755\\
 \bottomrule
 \end{tabular}
 \end{center}
-For \(q>0\), compare \(3(1-p+\eta_G)-(3A'+F')/q\) with
-\((L_W+3R_W)/2\). The last column below is \(q\) times their
-difference, the left side of \eqref{eq:outside} minus the right.
+The pairing and \(2\)-limited slacks are \(q(R_W-2g+u)\) and
+\(q(2L_W-3g+u)\), respectively. The joint violation is
+\(q(3g-u-(L_W+3R_W)/2)\), the left side of \eqref{eq:outside}
+minus the right.
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.18}
-\begin{tabular}{@{}cccc@{}}
+\begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{\qquad}c@{}}
 \toprule
- &Required cost at least&Allowed cost at most&Violation\\
+Profile&Pairing slack&\(2\)-limited slack&Joint violation\\
 \midrule
- 1&\(208147644501/445000000000\)&\(8962710557/20000000000\)&
- \(34909338431/10^{13}\)\\
- 2&\(836082531/1780000000\)&\(454378143/10^9\)&
- \(1364471823/(5\cdot10^{11})\)\\
+\addlinespace[2pt]
+ 1&\(\dfrac{2354428859}{200000000000}\)&
+ \(\dfrac{155753864143}{2500000000000}\)&
+ \(\dfrac{34909338431}{10^{13}}\)\\
+\addlinespace[6pt]
+ 2&\(\dfrac{12386558939}{10^{12}}\)&
+ \(\dfrac{31325243841}{500000000000}\)&
+ \(\dfrac{1364471823}{5\cdot10^{11}}\)\\
+\addlinespace[2pt]
 \bottomrule
 \end{tabular}
 \end{center}
-Both violations are positive. The routine \texttt{witness} multiplies
-by \(2(10^{10})^2\) to check these differences with integers.
-The first benchmark illustrates the loss in separate regional
-estimates. The second retains that loss even with simultaneous
-replacement constraints. The packing left by pairing must belong to
-the very same residual set obtained by removing triples. Imposing
-both size budgets on this target excludes both vectors, independently
-of \(d\), even at density one. This calculation uses only the
-displayed projections. It neither certifies feasibility of a complete
-linear program nor locates a sharp threshold for it.
+\end{samepage}
+Each profile satisfies both separate bounds with strictly positive
+slack and violates the joint bound, independently of \(d\).
+The routine \texttt{verify\_inputs} checks the slacks at scale
+\(10^{20}\) by integer cross-multiplication and the joint violations
+returned by \texttt{witness} at scale \(2\cdot10^{20}\).
 
 \subsection{Completed factors}
 
@@ -2083,9 +2152,11 @@ triples respectively. They also test the three missing edges of
 \(I_2\).
 
 \paragraph{Scope of the directional checks.}
-The \(639\) placements give \(1{,}278\) directions. Each direction
-uses a maximum packing of each factor, tests \eqref{eq:outside}
-and the underlying column bounds, and checks the projections and
+The \(639\) placements give \(1{,}278\) directions. In each direction
+\texttt{outside\_test} uses a maximum packing of each factor to check
+the per-column cover and joint-cost bounds, the aggregate missed-row
+bound \(\sum_{h\in P_H}|U_h|\le nF'\), and \eqref{eq:outside}.
+The routine \texttt{audit\_direction} also checks the projections and
 clean incidences, including coverage of the entire block.
 For a first factor of order at most ten every \(P\) is used.
 Otherwise the choices are the empty set, the full set and all
@@ -2107,7 +2178,15 @@ and \texttt{obstruction} check numerical identities for the loads
 and constants of Section~\ref{sec:limits}. The arguments over the
 whole interval, including the averaging, are analytic.
 
-\paragraph{Negative controls.}
+\paragraph{Runtime checks and negative controls.}
+The routine \texttt{verify\_histogram} enforces the leaf counts by
+type, the maximum depth and the aggregate counts of polygons, vertex
+occurrences and extra midpoints. The breakdown by load test in
+Section~\ref{sub:replay} was tabulated independently from the replay.
+Before reporting success, \texttt{run} checks both the exact count
+of \(64\) negative controls and the digest of their ordered names
+and messages.
+
 Each of the \(64\) tests below perturbs the data or a condition and
 requires the exact built-in exception type \texttt{RuntimeError}
 with its designated message as the sole argument. The names are
@@ -2170,7 +2249,7 @@ Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical 
 \bibitem{AliabadiKrop2026}
 M.~Aliabadi and E.~Krop,
 \emph{A \(2/3\) bound for Vizing's conjecture},
-\href{https://arxiv.org/abs/2607.01109v3}{arXiv:2607.01109v3} (2026).
+\href{https://arxiv.org/abs/2607.01109}{arXiv:2607.01109} (2026).
 
 \bibitem{BarcalkinGerman1979}
 A.~M.~Barcalkin and L.~F.~German,
@@ -2194,6 +2273,12 @@ S.~Klav\v{z}ar, and D.~F.~Rall,
 J. Graph Theory \textbf{69} (2012), no.~1, 46--76.
 \doi{10.1002/jgt.20565}.
 
+\bibitem{ChenPiotrowskiShreve1996}
+G.~Chen, W.~Piotrowski, and W.~Shreve,
+\emph{A partition approach to Vizing's conjecture},
+J. Graph Theory \textbf{21} (1996), no.~1, 103--111.\newline
+\href{https://doi.org/10.1002/(SICI)1097-0118(199601)21:1\%3C103::AID-JGT13\%3E3.0.CO;2-M}{doi:10.1002/(SICI)1097-0118(199601)21:1<103::AID-JGT13>3.0.CO;2-M}.
+
 \bibitem{ClarkSuen2000}
 W.~E.~Clark and S.~Suen,
 \emph{An inequality related to Vizing's conjecture},
@@ -2202,7 +2287,7 @@ Electron. J. Combin. \textbf{7} (2000), no.~1, Note~4.
 
 \bibitem{Fang2026}
 C.~Fang, \emph{Extremal packing profiles for Vizing's domination bound},
-\href{https://hexagonmath.org/2612.00871v1}{hexagon:2612.00871v1} (2026).
+\href{https://hexagonmath.org/2612.00871}{hexagon:2612.00871} (2026).
 
 \bibitem{Fisher1994}
 D.~C.~Fisher,
@@ -2210,9 +2295,21 @@ D.~C.~Fisher,
 SIAM J. Discrete Math. \textbf{7} (1994), no.~3, 493--498.
 \doi{10.1137/S0895480191217806}.
 
+\bibitem{Han2026}
+M.~Han,
+\emph{Three results on Vizing's conjecture: certificates for domination
+number four, fractional clique partitions, and a packing bound},
+Zenodo (2026), \doi{10.5281/zenodo.24539624}.
+
+\bibitem{HouLu2009}
+X.~Hou and Y.~Lu,
+\emph{On the \(\{k\}\)-domination number of Cartesian products of graphs},
+Discrete Math. \textbf{309} (2009), no.~10, 3413--3419.
+\doi{10.1016/j.disc.2008.07.030}.
+
 \bibitem{Steiner2026}
 R.~Steiner, \emph{A constant-factor step towards Vizing's conjecture},
-\href{https://arxiv.org/abs/2606.14414v1}{arXiv:2606.14414v1} (2026).
+\href{https://arxiv.org/abs/2606.14414}{arXiv:2606.14414} (2026).
 
 \bibitem{SuenTarr2012}
 S.~Suen and J.~Tarr,

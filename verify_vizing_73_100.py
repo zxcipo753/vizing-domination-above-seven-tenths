@@ -27,7 +27,8 @@ def reduce_point(x, y, d):
 
 
 def cut(poly, line):
-    # Nonnegative half plane. Points are homogeneous (y,q,denominator).
+    # Keep the nonnegative half-plane. Homogeneous (y,q,n) is the paper's
+    # (i,j,n), representing the load (u,v) = (i/n,j/n).
     if not poly:
         return ()
     a, b, c = line
@@ -99,10 +100,12 @@ def nonnegative(a,b,c):
 
 def stats_at(point, f, U, V, active, config):
     z, cap, t0, t1, choices = config
+    # (y,q,n) = (i,j,n). Each (k,u,j,d,e,l) is S times (K,U,J,B,E,L).
+    # The local J below is SnI, distinct from the sampler parameter j = S*J.
     y,q,n=point
     F=f[0]*y+f[1]*q+f[2]*n
-    # Evaluate at scale 6 S^3 n. The first six entries have been
-    # divided by the coefficient of lambda or the credit y phi.
+    # Divide by the coefficient of lambda (mode 0) or b_* (mode 1).
+    # Round the mode 0 quotients down in units of 1/(S n).
     price=0
     low=30*S*n
     for idx,(k,u,j,d,e,l) in enumerate(choices):
@@ -111,7 +114,7 @@ def stats_at(point, f, U, V, active, config):
         A=F-W*q
         J=(T-W)*q
         if idx:
-            # Maximum needed credit, rounded up to units of 1/(6 S^3 n).
+            # Exact required credit in units of 1/(6 S^3 n).
             price=max(0,6*S*S*(2*t*n-F),
                       S*((6*t*n-3*J)*S-2*k*(F-3*S*q)),
                       3*S*(2*S*(d*n-F)+u*J),
@@ -141,6 +144,8 @@ def stats_at(point, f, U, V, active, config):
 
 def expanded(point,f,U,funding,cfg,P):
     # Direct sampling expectations with no division by a probability.
+    # Here (y,q,d) = (i,j,n) and (k,u,j,bar,e,l) = S*(K,U,J,B,E,L).
+    # B stores SnF and adj stores 6 S^3 n I.
     z,cap,t0,t1,choices=cfg
     y,q,d=point
     B=f[0]*y+f[1]*q+f[2]*d
@@ -319,15 +324,24 @@ def digest(s):
     return hashlib.sha256(s.encode('ascii')).hexdigest()
 
 
+OUTSIDE_SCALE=10**10
+
+
+def outside_terms(row):
+    # p = q = 89/500. The inputs, q, pq, A' and F' use the same scale.
+    scale=OUTSIDE_SCALE
+    q,pq=1780000000,316840000
+    b,P,e,j,eta,L,R=row
+    A=q-pq-e+j-P
+    F=pq+2*e-j-b
+    # Return qg, qu, qL_W and qR_W multiplied by scale squared.
+    return q*(scale-q+eta)-scale*A, scale*F, q*L, q*R
+
+
 def witness(row):
-    scale=10**10
-    p=1780000000
-    w=316840000
-    B,P,e,j,eta,L,R=row
-    x=p-w-e+j-P
-    z=w+2*e-j-B
-    # Twice the violation times the square of the input scale.
-    return (6*(scale-p+eta)-L-3*R)*p-2*scale*(3*x+z)
+    qg,qu,qL,qR=outside_terms(row)
+    # Twice the joint violation times the square of the input scale.
+    return 2*(3*qg-qu)-qL-3*qR
 
 
 WITNESSES=(
@@ -467,11 +481,14 @@ def outside_test(A,B,cols):
     s=card(minimum(A,W))
     center=sum(card(cols[h] & ~P) for h in indices(Q))
     shell=sum(card(cols[h] & ~P) for h in indices(neighborhood(B,Q) ^ Q))
+    missed_total = 0
     for h in indices(Q):
         U=W & ~neighborhood(A,cols[h])
+        missed_total += card(U)
         c=card(minimum(A,U))
         require(c+card(cols[h] & ~P)>=s,'outside cover')
         require(2*(3*c-card(U))<=L+3*R,'outside joint cost')
+    require(missed_total <= shell, 'outside missed')
     require(card(Q)*(6*s-L-3*R)<=2*(3*center+shell),'outside columns')
 
 
@@ -1742,7 +1759,7 @@ CERTIFICATE="""0 23437 0 23437 1
 726562 738281 726562 738281 2 1523438 1523438 1271695 582899 0 0 0 961084 961084 2010000 826667 830000 1081161 520010 760000 2010000 826667 830000 1081161 520010 760000
 738281 750000 726562 750000 2 1500000 1500000 1232866 583563 0 0 0 961701 961701 2010000 833333 840000 1073705 500010 760000 2010000 833333 840000 1073705 500010 760000"""
 def check_barrier(a,b,c,d):
-    # First pair uses units 1/7, second pair uses units 1/12.
+    # First load: (a,b)=(7u,7v). Second load: (c,d)=(12u,12(u+v)).
     require(a+b==7,'first total')
     require(a+7>=2*7-1,'first clean')
     require(3*(7+2*a)>=49,'first price')
@@ -1785,10 +1802,13 @@ def obstruction(delta):
 
 def verify_inputs(recs):
     require(len(recs)==2,'record count')
+    # Exact q-scaled pairing and 2-limited slacks, as numerator/denominator pairs.
+    slacks=(((2354428859,200000000000),(155753864143,2500000000000)),
+            ((12386558939,10**12),(31325243841,500000000000)))
     for ordinal,row in enumerate(recs):
         require(len(row)==7,'outside width')
         require(all(type(i) is int for i in row),'outside integers')
-        require(all(0<=x<=10**10 for x in row),'outside range')
+        require(all(0<=x<=OUTSIDE_SCALE for x in row),'outside range')
         b,p,e,j,t,l,r=row
         require(p<=316840000,'center slots')
         require(p+2*b>=316840000,'center cover')
@@ -1800,6 +1820,12 @@ def verify_inputs(recs):
         require(witness(row)>0,'outside sign')
         require(witness(row)==(698186768620000000,545788729200000000)[ordinal],
                 'outside gaps')
+        qg,qu,qL,qR=outside_terms(row)
+        pairing=qR-2*qg+qu
+        limited=2*qL-3*qg+qu
+        (pn,pd),(ln,ld)=slacks[ordinal]
+        require(pairing>0 and pairing*pd==pn*OUTSIDE_SCALE**2,'outside pairing slack')
+        require(limited>0 and limited*ld==ln*OUTSIDE_SCALE**2,'outside limited slack')
     return list(map(witness,recs))
 
 
@@ -1917,11 +1943,14 @@ def run():
     verify_histogram(hist)
     sample=tiny()
     require(sample==[11,66,19578,8136,632,206,9556,9556,896,16932],'tiny census')
+    neg = controls(CERTIFICATE, hist)
+    require(neg == (64, '9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37'),
+            'control digest')
     report=dict(status='PASS',certificate=hist,threshold=[73,100],
                 obstruction=obstruction(Fraction(1,15)),
                 structural=structural(),
                 outside=verify_inputs(WITNESSES),loads=check_barrier(6,1,7,14),
-                tiny=sample,boards=named(),negative=controls(CERTIFICATE,hist))
+                tiny=sample,boards=named(),negative=neg)
     print(json.dumps(report,separators=(',',':'),sort_keys=True))
 
 

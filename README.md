@@ -4,7 +4,7 @@
 
 Qian Peng is the corresponding author ([qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)).
 
-**Preprint 3.0.0** · 2026-12-13 · [Version DOI (`10.5281/zenodo.25149823`)](https://doi.org/10.5281/zenodo.25149823) · [Concept DOI (`10.5281/zenodo.25072915`)](https://doi.org/10.5281/zenodo.25072915)
+**Preprint 3.1.0** · 2026-12-13 · [Version DOI (`10.5281/zenodo.25150546`)](https://doi.org/10.5281/zenodo.25150546) · [Concept DOI (`10.5281/zenodo.25072915`)](https://doi.org/10.5281/zenodo.25072915)
 
 ## Theorem 1.1
 
@@ -29,7 +29,7 @@ The bound applies to disconnected graphs and graphs with isolated vertices. If e
 3. **Matching and sampling.** Remove triples covered by one center. The Tutte–Berge formula then reduces the covering cost to contributions from components with disjoint neighborhoods. Sampling isolated vertices and edge endpoints within each component, then adjoining unreached rows, gives the lower bound on the same score.
 4. **Exact certificate.** A subdivision into 983 boxes covers all possible pairs $(D_G/2,D_H/2)$ with $D_G\ge D_H$. One box uses an elementary bound, 196 use one direction and 786 use both. The 1,768 directional checks cover 42,528 polygons, with 173,648 vertex occurrences and one additional edge midpoint. Exact quadratic inequalities on edges, interpolation across vertical slices and monotonicity on the unbounded tails extend the calculation to every admissible load.
 
-Sections 2–8 prove the theorem. Section 9 shows that this sufficient local test cannot certify a coefficient in $[11/15,3/4]$. The obstruction leaves $(73/100,11/15)$ open for the test and gives no counterexample to a stronger graph bound. Section 10 contains separate structural diagnostics and finite consistency checks.
+Sections 2–8 prove the theorem. Section 9 shows that this sufficient local test cannot certify a coefficient in $[11/15,3/4]$. The certificate and obstruction do not determine the optimal coefficient of this sufficient test. The obstruction gives no counterexample to a stronger graph bound. Section 10 contains separate structural diagnostics and finite consistency checks.
 
 ## Repository contents
 
@@ -59,12 +59,12 @@ Each command exits with status zero and writes the same 511-byte JSON line conta
 
 | SHA-256 input | Digest |
 | --- | --- |
-| `verify_vizing_73_100.py` | `131f6845b7786478144490931fd60872454cf0dae0bcea75f1e647f9f22eba7e` |
+| `verify_vizing_73_100.py` | `1c1c5ee0720c0e7544c9a58cd1f96ee7fceaa6371cbedfe4c79aa08c5ef91bf7` |
 | ASCII `CERTIFICATE` without a terminal newline | `c3687dda43fb80eea90a76eb0aa8ca5b4fc467f248cd31a29a91e4762f87abed` |
 | Standard output of each run, including the final newline | `b67739b3d6e9bb901df9032a32bbf8781c8353695f9efc40c675a464f6c43e6d` |
 | 64 ordered negative-control name and message pairs | `9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37` |
 
-The finite certificate is part of the proof. The manuscript establishes the graph reductions and explains why the rational checks cover the full continuous domain. The verifier also checks the two outside-region discrepancies, numerical constants in the obstruction, 632 minimum placements on 66 small factor pairs and seven additional specified dominating placements. The seven additional placements carry no minimality claim. These diagnostics and the 64 negative controls are independent of the universal implication.
+The finite certificate is part of the proof. The manuscript establishes the graph reductions and explains why the rational checks cover the full continuous domain. For each of the two outside profiles, the verifier checks the positive slacks in the separate bounds and the violation of the joint bound. It also checks numerical constants in the obstruction, 632 minimum placements on 66 small factor pairs and seven additional specified dominating placements. The seven additional placements carry no minimality claim. These diagnostics and the 64 negative controls are independent of the universal implication.
 
 ## Author contributions and use of AI
 

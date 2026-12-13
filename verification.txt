@@ -2,7 +2,7 @@ Standalone verification transcript for verify_vizing_73_100.py
 ==============================================================
 
 Script SHA-256:
-131f6845b7786478144490931fd60872454cf0dae0bcea75f1e647f9f22eba7e
+1c1c5ee0720c0e7544c9a58cd1f96ee7fceaa6371cbedfe4c79aa08c5ef91bf7
 
 Embedded CERTIFICATE SHA-256 (ASCII, without terminal newline):
 c3687dda43fb80eea90a76eb0aa8ca5b4fc467f248cd31a29a91e4762f87abed
@@ -16,10 +16,10 @@ Static AST audit:
 
 Deterministic replay invocations (all exit 0, empty stderr, byte-identical 511-byte JSON stdout,
 stdout SHA-256 b67739b3d6e9bb901df9032a32bbf8781c8353695f9efc40c675a464f6c43e6d):
-1. PYTHONHASHSEED=0  python3 -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.70s, peak RSS 22.31 MiB)
-2. PYTHONHASHSEED=0  python3 -O -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.62s, peak RSS 21.80 MiB)
-3. PYTHONHASHSEED=0  python3 -OO -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.71s, peak RSS 24.28 MiB)
-4. PYTHONHASHSEED=42 python3 -W error -s -B verify_vizing_73_100.py -> PASS (wall 2.94s, peak RSS 23.77 MiB)
+1. PYTHONHASHSEED=0  python3 -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.08s, peak RSS 20.95 MiB)
+2. PYTHONHASHSEED=0  python3 -O -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.07s, peak RSS 22.28 MiB)
+3. PYTHONHASHSEED=0  python3 -OO -W error -I -B verify_vizing_73_100.py -> PASS (wall 2.04s, peak RSS 21.23 MiB)
+4. PYTHONHASHSEED=42 python3 -W error -s -B verify_vizing_73_100.py -> PASS (wall 2.03s, peak RSS 21.69 MiB)
 
 Exact JSON output:
 {"boards":[[4,4,2,2,4,2,32,32],[5,5,2,2,5,0,64,64],[7,4,3,2,7,0,144,144],[10,4,3,2,8,0,1040,1040],[15,2,3,1,6,0,21,4],[8,4,3,2,6,14,272,272],[84,2,3,1,4,840,90,4]],"certificate":[[1,196,786],17,[42528,173648,1]],"loads":[10,33,3,14],"negative":[64,"9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37"],"obstruction":[9709,4586670],"outside":[698186768620000000,545788729200000000],"status":"PASS","structural":[15,95284],"threshold":[73,100],"tiny":[11,66,19578,8136,632,206,9556,9556,896,16932]}
@@ -28,10 +28,10 @@ Verified certificate and diagnostic summary:
 - Box subdivision of ordered region {(x,y) in [0, 3/4]^2 : y <= x}: 983 leaves (1 small, 196 direct, 786 paired), max depth 17
 - Directional checks and exact polygon-area identities: 1,768
 - Clipped polygons checked: 42,528 (13,856 zero-price, 20,812 active quadratic, 7,860 high-u)
-- Vertex occurrences checked in dual mode (stats_at + expanded): 173,648 plus 1 exact edge midpoint
+- Vertex occurrences checked in dual mode (stats_at + expanded): 173,648 plus 1 exact edge midpoint (record 735)
 - Exact obstruction gap on [11/15, 3/4]: 9709/4586670 (at d_0 = 11/15); two-load barrier at 3/4 verified
-- Benchmark outside-region violations (2 vectors at p = q = 89/500): 34909338431/10^13 and 1364471823/(5*10^11)
-- Semantic negative controls: 64 distinct named controls (ordered pair SHA-256 9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37)
+- Outside-region profiles (2 vectors at p = q = 89/500): positive separate-bound slacks and joint violations 34909338431/10^13 and 1364471823/(5*10^11) verified
+- Runtime-enforced semantic negative controls: 64 distinct named controls (ordered pair SHA-256 9809e87ef9bd3612782da2551ee06ac0348479bff6ddc46b554c4d90b667aa37)
 - Independent finite consistency checks: 75 graphs of orders 1-4 (1,098 targets, 896 2-limited, 16,932 extension pairs),
-  66 factor pairs of orders 1-3 (19,578 subsets, 8,136 dominating, 632 minimum placements), 7 named placements,
+  66 factor pairs of orders 1-3 (19,578 subsets, 8,136 dominating, 632 minimum placements), 7 named placements (with aggregate missed-row check),
   and completed-factor structural checks on F_8, I_2, and I_3.
