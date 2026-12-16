@@ -13,10 +13,10 @@ authors: &authors
     orcid: "https://orcid.org/0009-0009-2486-2485"
 contact:
   - *corresponding
-version: "3.1.0"
-date-released: "2026-12-13"
+version: "3.2.0"
+date-released: "2026-12-16"
 repository-code: "https://github.com/zxcipo753/vizing-domination-above-seven-tenths"
-doi: "10.5281/zenodo.25150546"
+doi: "10.5281/zenodo.25285945"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25072915"
@@ -35,9 +35,9 @@ preferred-citation:
   type: unpublished
   title: "A seventy-three hundredths domination bound for Cartesian products of graphs"
   authors: *authors
-  date-released: "2026-12-13"
+  date-released: "2026-12-16"
   year: 2026
   month: 12
-  version: "3.1.0"
-  doi: "10.5281/zenodo.25150546"
-  url: "https://zenodo.org/records/25150546"
+  version: "3.2.0"
+  doi: "10.5281/zenodo.25285945"
+  url: "https://zenodo.org/records/25285945"

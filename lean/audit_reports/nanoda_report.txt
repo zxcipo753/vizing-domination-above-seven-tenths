@@ -1,0 +1,16 @@
+Vizing73 Quadruple-Kernel & nanoda_bin Verification Report
+=============================================================
+Lean version: 4.35.0
+Export SHA-256: a519c64739fc579599b4f27e9a5866f54dfeeb7a94e3ddec4a3e0a08fea0a490
+Exported targets: Vizing73.Audit.spec_gate_bidirectional_coupling, Vizing73.Audit.spec_gate_common_center_matching, Vizing73.Audit.spec_gate_tutte_berge_formula, Vizing73.Audit.spec_gate_vizing_domination_above_73_100, Vizing73.Audit.spec_gate_vizing_domination_floor_succ, Vizing73.Audit.verified_bundle, Vizing73.Cert.all_loads, Vizing73.Cert.balance_sound, Vizing73.Cert.certificate_coverage_valid, Vizing73.Cert.certificate_ok, Vizing73.Cert.edge_sound, Vizing73.Cert.expanded_sound, Vizing73.Cert.gcdFuel_dvd, Vizing73.Cert.gcdFuel_pos, Vizing73.Cert.interior_test, Vizing73.Cert.polygon_principle, Vizing73.Cert.quadOK_sound, Vizing73.Cert.reducePoint_exact, Vizing73.Cert.replay_sound, Vizing73.LocalData.component, Vizing73.Matching.tutte_barrier, Vizing73.Parts.absence, Vizing73.Parts.replacement, Vizing73.bidirectional_coupling, Vizing73.clean_incidence, Vizing73.common_center_component_reduction, Vizing73.common_center_matching, Vizing73.common_centers, Vizing73.domination_of_principles, Vizing73.exclude_box, Vizing73.floor_succ_iff, Vizing73.improved_packing, Vizing73.local_sampling_lower_bound, Vizing73.partition_range, Vizing73.recover_weights, Vizing73.reservation, Vizing73.sampling_components, Vizing73.sampling_principle, Vizing73.separated_floor, Vizing73.square_range, Vizing73.structural_results, Vizing73.transferred_upper, Vizing73.tutte_berge_formula, Vizing73.vizing_domination_above_73_100, Vizing73.vizing_domination_floor_succ, Vizing73.weighted_partition_inequality
+Exported axioms: Classical.choice, Quot.sound, propext
+Total exported declarations: 22125
+leanchecker --from-export: PASS (4333.49s)
+leanchecker-paranoid --from-export: PASS (5893.63s)
+nanoda_bin: PASS (684.0s) — axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 22125 declarations with no errors

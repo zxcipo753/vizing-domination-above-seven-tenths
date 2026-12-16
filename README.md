@@ -1,10 +1,12 @@
 # A seventy-three hundredths domination bound for Cartesian products of graphs
 
+[![Lean 4 + nanoda_bin](https://img.shields.io/badge/Lean%204.35.0-4%2F4%20Kernels%20%2B%20nanoda__bin-brightgreen)](lean/audit_reports/nanoda_report.txt)
+
 **Peiwei Wu** ([0009-0008-3096-1669](https://orcid.org/0009-0008-3096-1669)) and **Qian Peng** ([0009-0009-2486-2485](https://orcid.org/0009-0009-2486-2485))
 
 Qian Peng is the corresponding author ([qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au)).
 
-**Preprint 3.1.0** · 2026-12-13 · [Version DOI (`10.5281/zenodo.25150546`)](https://doi.org/10.5281/zenodo.25150546) · [Concept DOI (`10.5281/zenodo.25072915`)](https://doi.org/10.5281/zenodo.25072915)
+**Preprint 3.2.0** · 2026-12-16 · [Version DOI (`10.5281/zenodo.25285945`)](https://doi.org/10.5281/zenodo.25285945) · [Concept DOI (`10.5281/zenodo.25072915`)](https://doi.org/10.5281/zenodo.25072915)
 
 ## Theorem 1.1
 
@@ -38,6 +40,7 @@ Sections 2–8 prove the theorem. Section 9 shows that this sufficient local tes
 | [vizing_domination_above_seven_tenths.pdf](vizing_domination_above_seven_tenths.pdf) | Compiled preprint |
 | [vizing_domination_above_seven_tenths.tex](vizing_domination_above_seven_tenths.tex) | Complete LaTeX manuscript |
 | [verify_vizing_73_100.py](verify_vizing_73_100.py) | Standalone exact-rational verifier with the embedded certificate, graph checks and negative controls |
+| [lean/](lean/) | End-to-end Lean 4 formalization (`Vizing73`, 53 files, 12,766 lines) and quadruple-kernel audit reports (`leanchecker`, `leanchecker-paranoid`, `nanoda_bin`) |
 | [verification.txt](verification.txt) | Archived verifier output |
 | [CITATION.cff](CITATION.cff) | Citation metadata |
 | [.zenodo.json](.zenodo.json) | Zenodo metadata |
@@ -66,9 +69,13 @@ Each command exits with status zero and writes the same 511-byte JSON line conta
 
 The finite certificate is part of the proof. The manuscript establishes the graph reductions and explains why the rational checks cover the full continuous domain. For each of the two outside profiles, the verifier checks the positive slacks in the separate bounds and the violation of the joint bound. It also checks numerical constants in the obstruction, 632 minimum placements on 66 small factor pairs and seven additional specified dominating placements. The seven additional placements carry no minimality claim. These diagnostics and the 64 negative controls are independent of the universal implication.
 
+## Lean 4 formalization
+
+The directory [`lean/`](lean/) contains the complete Lean 4 (`v4.35.0` + `Mathlib`) formalization `Vizing73` (53 files, 12,766 lines, 46 audited targets including `Vizing73.vizing_domination_above_73_100`, `Vizing73.vizing_domination_floor_succ`, five native Mathlib `rfl` specification gates, and `Vizing73.Audit.verified_bundle`), with zero `sorry`, zero custom axioms, zero `native_decide`, and zero compiler warnings (standard axioms `propext`, `Classical.choice`, `Quot.sound` only). The full export (22,125 declarations; raw NDJSON SHA-256 `a519c64739fc579599b4f27e9a5866f54dfeeb7a94e3ddec4a3e0a08fea0a490`) passed `lake --wfail build Vizing73`, `leanchecker --from-export`, `leanchecker-paranoid --from-export`, and the independent Rust kernel `nanoda_bin` with zero errors. The compressed export archive `vizing73_export.ndjson.gz` is attached to the GitHub `v3.2.0` release.
+
 ## Author contributions and use of AI
 
-Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+Peiwei Wu and Qian Peng conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
 
 ## License
 

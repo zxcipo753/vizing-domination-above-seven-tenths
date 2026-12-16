@@ -2,10 +2,10 @@
   "title": "A seventy-three hundredths domination bound for Cartesian products of graphs",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-13",
-  "version": "3.1.0",
-  "doi": "10.5281/zenodo.25150546",
-  "description": "<p>For all finite nonempty simple undirected graphs <i>G</i> and <i>H</i>, we prove that γ(<i>G</i> □ <i>H</i>) &gt; (73/100) γ(<i>G</i>)γ(<i>H</i>), where γ is the domination number. Equivalently, γ(<i>G</i> □ <i>H</i>) ≥ ⌊73γ(<i>G</i>)γ(<i>H</i>)/100⌋ + 1.</p><p>For each factor, we compare the unweighted threefold covering cost max<sub><i>U</i></sub>(3γ(<i>U</i>) − |<i>U</i>|) with a weighted covering cost that subtracts a vertex weight on the entire closed neighborhood <i>N</i>[<i>U</i>]. When a part of the rows misses a column, every column in that column's closed neighborhood is absent from the part's projection; counting these absences together with simultaneous center replacement yields an upper bound on a row score. After removing triples covered by a single center, the Tutte–Berge matching formula reduces covering costs to components with disjoint closed neighborhoods, where local sampling and unreached-row extension yield a matching lower bound.</p><p>Sharing the weight caps across both orders of the factors cancels the weighted terms even when the factor totals differ. An exact rational certificate on 983 boxes covering {(<i>x</i>, <i>y</i>) ∈ [0, 3/4]<sup>2</sup> : <i>y</i> ≤ <i>x</i>}—comprising 1 small-bound leaf, 196 one-direction leaves, and 786 paired leaves—completes the proof via 1,768 directional checks, 42,528 polygons, 173,648 vertex occurrences, and one exact edge midpoint. We also prove an obstruction showing that this local-test scheme cannot reach coefficients in [11/15, 3/4]. This revision expands the bibliographic attribution for packing, reservation, and incidence bounds, sharpens the outside-region diagnostic comparison with explicit separate-bound slacks alongside the joint violations, and records the exact provenance of the single subdivided edge midpoint.</p>",
+  "publication_date": "2026-12-16",
+  "version": "3.2.0",
+  "doi": "10.5281/zenodo.25285945",
+  "description": "<p>For all finite nonempty simple undirected graphs <i>G</i> and <i>H</i>, we prove that γ(<i>G</i> □ <i>H</i>) &gt; (73/100) γ(<i>G</i>)γ(<i>H</i>), where γ is the domination number. Equivalently, γ(<i>G</i> □ <i>H</i>) ≥ ⌊73γ(<i>G</i>)γ(<i>H</i>)/100⌋ + 1.</p><p>For each factor, we compare the unweighted threefold covering cost max<sub><i>U</i></sub>(3γ(<i>U</i>) − |<i>U</i>|) with a weighted covering cost that subtracts a vertex weight on the entire closed neighborhood <i>N</i>[<i>U</i>]. When a part of the rows misses a column, every column in that column's closed neighborhood is absent from the part's projection; counting these absences together with simultaneous center replacement yields an upper bound on a row score. After removing triples covered by a single center, the Tutte–Berge matching formula reduces covering costs to components with disjoint closed neighborhoods, where local sampling and unreached-row extension yield a matching lower bound.</p><p>Sharing the weight caps across both orders of the factors cancels the weighted terms even when the factor totals differ. An exact rational certificate on 983 boxes covering {(<i>x</i>, <i>y</i>) ∈ [0, 3/4]<sup>2</sup> : <i>y</i> ≤ <i>x</i>}—comprising 1 small-bound leaf, 196 one-direction leaves, and 786 paired leaves—completes the proof via 1,768 directional checks, 42,528 polygons, 173,648 vertex occurrences, and one exact edge midpoint. We also prove an obstruction showing that this local-test scheme cannot reach coefficients in [11/15, 3/4].</p>",
   "creators": [
     {
       "name": "Wu, Peiwei",
@@ -30,7 +30,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/vizing-domination-above-seven-tenths/tree/v3.1.0",
+      "identifier": "https://github.com/zxcipo753/vizing-domination-above-seven-tenths/tree/v3.2.0",
       "scheme": "url",
       "relation": "isSupplementTo",
       "resource_type": "software"

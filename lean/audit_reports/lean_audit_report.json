@@ -1,0 +1,502 @@
+{
+  "archive_sha256": "e401a86502e2c6577d8530f64d23a04e35e15b7b88c4cdd6a6910f3d7266aea0",
+  "axioms": {
+    "Vizing73.Audit.spec_gate_bidirectional_coupling": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Audit.spec_gate_common_center_matching": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Audit.spec_gate_tutte_berge_formula": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Audit.spec_gate_vizing_domination_above_73_100": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Audit.spec_gate_vizing_domination_floor_succ": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Audit.verified_bundle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.all_loads": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.balance_sound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.certificate_coverage_valid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.certificate_ok": [
+      "propext"
+    ],
+    "Vizing73.Cert.edge_sound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.expanded_sound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.gcdFuel_dvd": [
+      "propext"
+    ],
+    "Vizing73.Cert.gcdFuel_pos": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.interior_test": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.polygon_principle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.quadOK_sound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.reducePoint_exact": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Cert.replay_sound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.LocalData.component": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Matching.tutte_barrier": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Parts.absence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.Parts.replacement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.bidirectional_coupling": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.clean_incidence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.common_center_component_reduction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.common_center_matching": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.common_centers": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.domination_of_principles": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.exclude_box": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.floor_succ_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.improved_packing": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.local_sampling_lower_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.partition_range": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.recover_weights": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.reservation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.sampling_components": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.sampling_principle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.separated_floor": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.square_range": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.structural_results": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.transferred_upper": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.tutte_berge_formula": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.vizing_domination_above_73_100": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.vizing_domination_floor_succ": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Vizing73.weighted_partition_inequality": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "build": {
+    "exit_code": 0,
+    "seconds": 695.95,
+    "warnings": 0
+  },
+  "elapsed_seconds": 11650.29,
+  "explicit_audit_targets": [
+    "Vizing73.Audit.spec_gate_bidirectional_coupling",
+    "Vizing73.Audit.spec_gate_common_center_matching",
+    "Vizing73.Audit.spec_gate_tutte_berge_formula",
+    "Vizing73.Audit.spec_gate_vizing_domination_above_73_100",
+    "Vizing73.Audit.spec_gate_vizing_domination_floor_succ",
+    "Vizing73.Audit.verified_bundle",
+    "Vizing73.Cert.all_loads",
+    "Vizing73.Cert.balance_sound",
+    "Vizing73.Cert.certificate_coverage_valid",
+    "Vizing73.Cert.certificate_ok",
+    "Vizing73.Cert.edge_sound",
+    "Vizing73.Cert.expanded_sound",
+    "Vizing73.Cert.gcdFuel_dvd",
+    "Vizing73.Cert.gcdFuel_pos",
+    "Vizing73.Cert.interior_test",
+    "Vizing73.Cert.polygon_principle",
+    "Vizing73.Cert.quadOK_sound",
+    "Vizing73.Cert.reducePoint_exact",
+    "Vizing73.Cert.replay_sound",
+    "Vizing73.LocalData.component",
+    "Vizing73.Matching.tutte_barrier",
+    "Vizing73.Parts.absence",
+    "Vizing73.Parts.replacement",
+    "Vizing73.bidirectional_coupling",
+    "Vizing73.clean_incidence",
+    "Vizing73.common_center_component_reduction",
+    "Vizing73.common_center_matching",
+    "Vizing73.common_centers",
+    "Vizing73.domination_of_principles",
+    "Vizing73.exclude_box",
+    "Vizing73.floor_succ_iff",
+    "Vizing73.improved_packing",
+    "Vizing73.local_sampling_lower_bound",
+    "Vizing73.partition_range",
+    "Vizing73.recover_weights",
+    "Vizing73.reservation",
+    "Vizing73.sampling_components",
+    "Vizing73.sampling_principle",
+    "Vizing73.separated_floor",
+    "Vizing73.square_range",
+    "Vizing73.structural_results",
+    "Vizing73.transferred_upper",
+    "Vizing73.tutte_berge_formula",
+    "Vizing73.vizing_domination_above_73_100",
+    "Vizing73.vizing_domination_floor_succ",
+    "Vizing73.weighted_partition_inequality"
+  ],
+  "export": {
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "bytes": 105478611,
+    "decl_counts": {
+      "axiom": 3,
+      "ctors": 586,
+      "def": 6548,
+      "opaque": 2,
+      "quot": 4,
+      "recs": 514,
+      "thm": 13956,
+      "types": 512
+    },
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean_githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+    "lean_version": "4.35.0",
+    "lines": 2012685,
+    "seconds": 12.89,
+    "sha256": "a519c64739fc579599b4f27e9a5866f54dfeeb7a94e3ddec4a3e0a08fea0a490",
+    "targets": [
+      "Vizing73.Audit.spec_gate_bidirectional_coupling",
+      "Vizing73.Audit.spec_gate_common_center_matching",
+      "Vizing73.Audit.spec_gate_tutte_berge_formula",
+      "Vizing73.Audit.spec_gate_vizing_domination_above_73_100",
+      "Vizing73.Audit.spec_gate_vizing_domination_floor_succ",
+      "Vizing73.Audit.verified_bundle",
+      "Vizing73.Cert.all_loads",
+      "Vizing73.Cert.balance_sound",
+      "Vizing73.Cert.certificate_coverage_valid",
+      "Vizing73.Cert.certificate_ok",
+      "Vizing73.Cert.edge_sound",
+      "Vizing73.Cert.expanded_sound",
+      "Vizing73.Cert.gcdFuel_dvd",
+      "Vizing73.Cert.gcdFuel_pos",
+      "Vizing73.Cert.interior_test",
+      "Vizing73.Cert.polygon_principle",
+      "Vizing73.Cert.quadOK_sound",
+      "Vizing73.Cert.reducePoint_exact",
+      "Vizing73.Cert.replay_sound",
+      "Vizing73.LocalData.component",
+      "Vizing73.Matching.tutte_barrier",
+      "Vizing73.Parts.absence",
+      "Vizing73.Parts.replacement",
+      "Vizing73.bidirectional_coupling",
+      "Vizing73.clean_incidence",
+      "Vizing73.common_center_component_reduction",
+      "Vizing73.common_center_matching",
+      "Vizing73.common_centers",
+      "Vizing73.domination_of_principles",
+      "Vizing73.exclude_box",
+      "Vizing73.floor_succ_iff",
+      "Vizing73.improved_packing",
+      "Vizing73.local_sampling_lower_bound",
+      "Vizing73.partition_range",
+      "Vizing73.recover_weights",
+      "Vizing73.reservation",
+      "Vizing73.sampling_components",
+      "Vizing73.sampling_principle",
+      "Vizing73.separated_floor",
+      "Vizing73.square_range",
+      "Vizing73.structural_results",
+      "Vizing73.transferred_upper",
+      "Vizing73.tutte_berge_formula",
+      "Vizing73.vizing_domination_above_73_100",
+      "Vizing73.vizing_domination_floor_succ",
+      "Vizing73.weighted_partition_inequality"
+    ],
+    "total_exported_decls": 22125
+  },
+  "file_count": 53,
+  "forbidden_constructs": 0,
+  "leanchecker-paranoid_from_export": {
+    "exit_code": 0,
+    "output": "Lean default kernel accepts the solution",
+    "seconds": 5893.63
+  },
+  "leanchecker_from_export": {
+    "exit_code": 0,
+    "output": "Lean default kernel accepts the solution",
+    "seconds": 4333.49
+  },
+  "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "nanoda_bin": {
+    "declarations": 22125,
+    "errors": 0,
+    "exit_code": 0,
+    "output": "axiom propext {a b : Prop} : Iff a b \u2192 Eq a b\n\naxiom Quot.sound.{u} {\u03b1 : Sort u} {r : \u03b1 \u2192 \u03b1 \u2192 Prop} {a b : \u03b1} : r a b \u2192 Eq (Quot.mk r a) (Quot.mk r b)\n\naxiom Classical.choice.{u} {\u03b1 : Sort u} : Nonempty \u03b1 \u2192 \u03b1\n\nChecked 22125 declarations with no errors",
+    "seconds": 684.0,
+    "threads": 8
+  },
+  "native_statement_sha256": {
+    "bidirectional_coupling": "8c8dd872586efdff1f485a6799a117e86bf2066b96cd5e6a3a266920a3f8613c",
+    "common_center_matching": "522b557241a8649b70eaa10278f76fb9e560dc80c70d1b810ae3f9fde943b830",
+    "tutte_berge_formula": "0cf71014084cf9d9bfea3e9654c2a9077fa47e2dcc8caea9f55b3804b7847ec9",
+    "vizing_domination_above_73_100": "120c7f88c83adb6938351067632ea71838d90971651148d8f3724893c0e8aa97",
+    "vizing_domination_floor_succ": "43c6ee72d04fcb8b9cbe585de498e21fa45e1279d403be173dce308d26090a0e"
+  },
+  "per_file_lines": {
+    "Vizing73.lean": 5,
+    "Vizing73/Allocation.lean": 192,
+    "Vizing73/Audit.lean": 147,
+    "Vizing73/Averaging.lean": 212,
+    "Vizing73/Bootstrap.lean": 142,
+    "Vizing73/BoxTree.lean": 77,
+    "Vizing73/CertReplay.lean": 3965,
+    "Vizing73/CertShards/Shard01.lean": 159,
+    "Vizing73/CertShards/Shard02.lean": 159,
+    "Vizing73/CertShards/Shard03.lean": 159,
+    "Vizing73/CertShards/Shard04.lean": 162,
+    "Vizing73/CertShards/Shard05.lean": 159,
+    "Vizing73/CertShards/Shard06.lean": 159,
+    "Vizing73/CertShards/Shard07.lean": 159,
+    "Vizing73/CertShards/Shard08.lean": 159,
+    "Vizing73/CertShards/Shard09.lean": 159,
+    "Vizing73/CertShards/Shard10.lean": 162,
+    "Vizing73/CertShards/Shard11.lean": 159,
+    "Vizing73/CertShards/Shard12.lean": 159,
+    "Vizing73/CertShards/Shard13.lean": 159,
+    "Vizing73/CertShards/Shard14.lean": 159,
+    "Vizing73/CertShards/Shard15.lean": 159,
+    "Vizing73/CertShards/Shard16.lean": 159,
+    "Vizing73/CertShards/Shard17.lean": 162,
+    "Vizing73/CertShards/Shard18.lean": 159,
+    "Vizing73/CertShards/Shard19.lean": 159,
+    "Vizing73/CertShards/Shard20.lean": 159,
+    "Vizing73/Components.lean": 187,
+    "Vizing73/Coupling.lean": 184,
+    "Vizing73/CoveringCosts.lean": 197,
+    "Vizing73/Edges.lean": 166,
+    "Vizing73/GraphCore.lean": 504,
+    "Vizing73/Interpolation.lean": 196,
+    "Vizing73/KernelArithmetic.lean": 105,
+    "Vizing73/Loads.lean": 203,
+    "Vizing73/LocalSampling.lean": 206,
+    "Vizing73/Main.lean": 52,
+    "Vizing73/Partition.lean": 217,
+    "Vizing73/PolygonCert.lean": 353,
+    "Vizing73/PriceBands.lean": 150,
+    "Vizing73/Range.lean": 191,
+    "Vizing73/RayBalance.lean": 182,
+    "Vizing73/Recovery.lean": 209,
+    "Vizing73/SamplingPlans.lean": 134,
+    "Vizing73/SamplingTest.lean": 190,
+    "Vizing73/Slices.lean": 153,
+    "Vizing73/SpecGates.lean": 82,
+    "Vizing73/Square.lean": 113,
+    "Vizing73/Tails.lean": 105,
+    "Vizing73/Transfer.lean": 179,
+    "Vizing73/TutteBerge.lean": 165,
+    "Vizing73/TutteFormula.lean": 239,
+    "Vizing73/WeightedPartition.lean": 175
+  },
+  "source_sha256": {
+    "Vizing73.lean": "c5848993cf6b79b56ebc04c2bba24824ba50a6bae166359e6107accea63f86df",
+    "Vizing73/Allocation.lean": "02582f041072a252888d04dd25b6dee9a17d7684aecad3cce4debecaa375412b",
+    "Vizing73/Audit.lean": "4199ac0bb27124475e92534bae2a1bcbabe6d2ae59466496917b5dc312bf6291",
+    "Vizing73/Averaging.lean": "177e1270805ca60558257d80f76d58978e132c040acd1464737f2ea4bc7fccd4",
+    "Vizing73/Bootstrap.lean": "4430b979ee6e0f1f58b88978c9e807475191205d744167ba741f5beb072f6ac3",
+    "Vizing73/BoxTree.lean": "4fb60f6d8297a70cfa3d0453c96165c3fc50d54c27d8251d79880089b1b15e73",
+    "Vizing73/CertReplay.lean": "8130615da4247ec67d358714dc7f4f866333707c607b09153d357d7108bec26f",
+    "Vizing73/CertShards/Shard01.lean": "f2f0a52abcc467889c2097846a01d39ea451a7f2f63f52d4fa6dea334022f092",
+    "Vizing73/CertShards/Shard02.lean": "daef6cf8609d5890e7a69c0fb38368b48b41989e4a340e0ac9788cf06198d525",
+    "Vizing73/CertShards/Shard03.lean": "f205dd76101e9b83ef553b9458aa5925bd5c9197ae2fd41e7abb46bf156ac96c",
+    "Vizing73/CertShards/Shard04.lean": "bcc4828a6b3d1f7da0dd0a44be937b2ed982174c278bc4d2141041beb65f1d8a",
+    "Vizing73/CertShards/Shard05.lean": "15396f228c70aeaf73b1362dc63339a4f847435ebdeebe523d2fc1343dc93704",
+    "Vizing73/CertShards/Shard06.lean": "9d4dd14b4fd4280995eb73649f2eb7661fb4a292fd11a05f620c6afbc9920784",
+    "Vizing73/CertShards/Shard07.lean": "b946b3bc1959c46f1359f6406256a3eaf5cd5106b91e339ef6813f91c4fa37bc",
+    "Vizing73/CertShards/Shard08.lean": "f6fcbbd92378377ce2701be43b59ecafed77bf597af1ef7608564c162251342b",
+    "Vizing73/CertShards/Shard09.lean": "2bd78647261273eb6a2b31c75c18b8aa5b3206e19d8e8b7a1de43ffb86f89295",
+    "Vizing73/CertShards/Shard10.lean": "70560066f27d679ee5866f5342d18f383da1095cdaaaecfe79f5b26bc3378695",
+    "Vizing73/CertShards/Shard11.lean": "c5e2dd1ca6ff50b3537d49abbc0f35e6c2a576f7c14962f403f44b6311f772b4",
+    "Vizing73/CertShards/Shard12.lean": "2ffad475ae3718d8adaaaee73602c1755c71e333fe645ffd32ba8f1cf1678568",
+    "Vizing73/CertShards/Shard13.lean": "b41b40c5f96e312c7e8f01283792fc371839ba5b1a3485b681eac147ba57369b",
+    "Vizing73/CertShards/Shard14.lean": "2d16fb224d841e3898037d1358a7acbfe0a89370bb7aec29b86749c238bf7a13",
+    "Vizing73/CertShards/Shard15.lean": "137c760603bc9260f942924e4f0d1bf4716dc780b73cc9a1fce3d75f9d2e4882",
+    "Vizing73/CertShards/Shard16.lean": "9bd9341fec3b9f48b05275a89c0cf216bd2372d8774fbcd8fc10a1e8889ad18a",
+    "Vizing73/CertShards/Shard17.lean": "65dbee8f022a3fde78076c3e855c581cdd79850e0f4206001b58702d0e5c4449",
+    "Vizing73/CertShards/Shard18.lean": "63b67467322bccfdf842ed73b3e54ada4b8743d70ac8cdee8b31a3d6cb97e457",
+    "Vizing73/CertShards/Shard19.lean": "c7a1bd94fc8c8bd8ecf5fba68673863a5960500be2c8a319cc253920b211ca6c",
+    "Vizing73/CertShards/Shard20.lean": "abfaf7c74fdb3d6e886a23104b8eca84d269723eea3b0f291e1651850d318f24",
+    "Vizing73/Components.lean": "eae35c5d5b4680bc34023ea43a96502b86c1de4578be9a921252b8de7a953710",
+    "Vizing73/Coupling.lean": "605e94543dbd30223a0344d20db87c488eab77a0d198ed01ae150f85917a4971",
+    "Vizing73/CoveringCosts.lean": "2c3797d506968bc1359cea5238e90f54e167d7b50ccd1a1ca193870e06467c4d",
+    "Vizing73/Edges.lean": "8da3b07b6f0b0b8660efa34db48c6d7dc8d298534d26880cde3e0a1043e042eb",
+    "Vizing73/GraphCore.lean": "711a4bac80d068d75b10dee66bf6987c2d4bd9206c891dc7fef55a37e681295e",
+    "Vizing73/Interpolation.lean": "236c0a307abf7beb5e5da7999b95008542e2c64e73afcb6a2ba801bf942dc47f",
+    "Vizing73/KernelArithmetic.lean": "1d1be53b54cf784975d91313feff50bb28d7022bb815245cdbfa4242c9e89ace",
+    "Vizing73/Loads.lean": "0ea4ab1545b73d7e09c01e8673b62612d72d71afa01c843bb5f31e86b2c7dfcd",
+    "Vizing73/LocalSampling.lean": "29e1e00b886db3c23041979f202f62b95538f648f53f2ff261fb86165031d51c",
+    "Vizing73/Main.lean": "930d05e27a25666e52e673768f02c1c8c8e0be9c478e6492f08c23f533564e5b",
+    "Vizing73/Partition.lean": "68efe65de36fc54ede4d8def9aec0a97e83fc1719a25b2b34e8da3bdb7781e87",
+    "Vizing73/PolygonCert.lean": "69d05e52d8a895bb16b44ae85096ac3afeeb576646db93cda35ab109f15d6f69",
+    "Vizing73/PriceBands.lean": "4cfbfaa7dab0a756f2b179086322c135fcc7ab6568731ee81e3f69ed67ae66b6",
+    "Vizing73/Range.lean": "fb0f904f5a1ec71594394ec2814aa90bbdb04d49ffb1aa9eb23553162b308fab",
+    "Vizing73/RayBalance.lean": "1369c5eb3dbe4435957749d4422540c485d748a7b64977e6412f34529a1effa7",
+    "Vizing73/Recovery.lean": "026a08706bbdae1a054ee5f5d7d906ffea246dec10380e96550b4eb7cb0184dd",
+    "Vizing73/SamplingPlans.lean": "7c146bf133483a7d058733dd8d45aa4d8f93a6e3a24e6dd3d3401fe06412ff36",
+    "Vizing73/SamplingTest.lean": "da866ad1e703ad0eddc033df35ef4dad3be5f9beda53fd600cc4dfebc8cadc9d",
+    "Vizing73/Slices.lean": "4059cafb81587f935930e04a511e01c5586b476a13c5096488f8656fa70ccae3",
+    "Vizing73/SpecGates.lean": "a5b6c4d18c8110fc15b83b188afe18e978be54a501419bc9caa4ae3cca35d6b4",
+    "Vizing73/Square.lean": "af6946845f3996844eaf3e38125906710d7444a885f647a20fe3eca05c82358b",
+    "Vizing73/Tails.lean": "f1d128ded81196623ec372a70e48eb2fdd9ae6a3cb10307391f8f8531c3da9ae",
+    "Vizing73/Transfer.lean": "9d2bad1ee6634ecf0f659f8498951aa313dd7f1eb723c5bfdd27436199f97445",
+    "Vizing73/TutteBerge.lean": "438be1001cc9b60331f3847d60b7f5a7c26ebb3444dd5e365b54b07ab217e182",
+    "Vizing73/TutteFormula.lean": "b9f942b324f14571e658889844aaa17027f271c99174f6bc203f1c2b8fc8bb37",
+    "Vizing73/WeightedPartition.lean": "b338356f5abc1a698910790b59918e21b109eb1e6ebc031d4e03d6e8f71eb353"
+  },
+  "static_targets": 46,
+  "total_lines": 12766
+}
